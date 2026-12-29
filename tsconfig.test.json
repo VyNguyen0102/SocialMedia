@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".tsbuild/test",
+    "tsBuildInfoFile": ".tsbuild/test/tsconfig.tsbuildinfo",
+    "types": ["node"]
+  },
+  "include": [
+    "tests/unit/**/*",
+    "tests/e2e/helpers/**/*",
+    "src/main/**/*",
+    "src/preload/**/*",
+    "src/shared/**/*",
+    "package.json"
+  ]
+}
