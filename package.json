@@ -1,7 +1,7 @@
 {
   "name": "social-media-manager",
   "productName": "Social Media Manager",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Desktop app to manage many social media accounts at once",
   "private": true,
   "main": "./out/main/index.js",
