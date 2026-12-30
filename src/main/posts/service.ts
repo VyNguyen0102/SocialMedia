@@ -233,7 +233,15 @@ export function createPostsService({
 
     createDrafts: (drafts, source) =>
       getDb().transaction(() =>
-        drafts.map((draft) => save({ id: null, mediaIds: [], ...draft }, source)),
+        drafts.map(({ sampleIds = [], ...draft }) => {
+          const id = save({ id: null, mediaIds: [], ...draft }, source);
+          // Samples that were deleted meanwhile are left out.
+          const link = getDb().prepare(
+            'INSERT OR IGNORE INTO post_samples SELECT ?, id FROM samples WHERE id = ?',
+          );
+          for (const sampleId of sampleIds) link.run(id, sampleId);
+          return id;
+        }),
       )(),
 
     attachMedia: (postId, accountId, mediaId) =>

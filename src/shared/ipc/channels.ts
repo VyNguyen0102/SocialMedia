@@ -26,6 +26,18 @@ import type { ImportCheck, ImportOutcome } from '../import/types';
 import type { LogLevel, LogPage } from '../logging/types';
 import type { DeleteMediaResult, ImportResult, MediaItem } from '../media/types';
 import type { DeletePostResult, Post, PostInput } from '../posts/types';
+import type { Product, ProductInput } from '../maker/product';
+import type { ReviewInput, ReviewResult } from '../maker/review';
+import type { MakerDraft, WriteInput, WriteResult } from '../maker/write';
+import type { SampleImportCheck, SampleImportOutcome } from '../samples/import';
+import type { Analysis, AnalyzeResult } from '../samples/analysis';
+import type {
+  Sample,
+  SampleInput,
+  SamplePlatform,
+  SaveSampleResult,
+  PublishedPost,
+} from '../samples/types';
 import type { VideoRule } from '../media/video-rules';
 import type { AssistedInfo, AssistedOutcome } from '../assisted/types';
 import type { QueueRules } from '../scheduler/slots';
@@ -128,6 +140,29 @@ export interface IpcChannelMap {
   /** Returns the id of the post. */
   'posts:save': ChannelSpec<[PostInput], IpcResult<string>>;
   'posts:delete': ChannelSpec<[{ id: string; confirmed: boolean }], IpcResult<DeletePostResult>>;
+  'samples:list': ChannelSpec<[], IpcResult<Sample[]>>;
+  /** merge: a new sample updates the one with the same text, if there is one. */
+  'samples:save': ChannelSpec<
+    [{ input: SampleInput; merge: boolean }],
+    IpcResult<SaveSampleResult>
+  >;
+  /** Asks the default text provider about a post. Saves nothing. */
+  'samples:analyze': ChannelSpec<
+    [{ text: string; platform: SamplePlatform }],
+    IpcResult<AnalyzeResult>
+  >;
+  'samples:saveAnalysis': ChannelSpec<[{ id: string; analysis: Analysis }], IpcResult<void>>;
+  'samples:setFavorite': ChannelSpec<[{ id: string; favorite: boolean }], IpcResult<void>>;
+  'samples:delete': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  /** Opens the original post in the user's own browser. */
+  'samples:openLink': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  /** Lets the user choose a file; null if canceled. */
+  'samples:chooseFile': ChannelSpec<[], IpcResult<SampleImportCheck | null>>;
+  /** Saves the valid rows of a check. */
+  'samples:import': ChannelSpec<[{ id: string }], IpcResult<SampleImportOutcome>>;
+  /** These two return false if the user cancels. */
+  'samples:saveTemplate': ChannelSpec<[], IpcResult<boolean>>;
+  'samples:saveReport': ChannelSpec<[{ id: string }], IpcResult<boolean>>;
   /** at is an ISO time. */
   'targets:schedule': ChannelSpec<
     [{ ids: string[]; at: string; atomic?: boolean }],
@@ -196,6 +231,16 @@ export interface IpcChannelMap {
   'backup:close': ChannelSpec<[], IpcResult<void>>;
   /** Replaces all data; the app starts again. */
   'backup:restore': ChannelSpec<[{ id: string; password: string | null }], IpcResult<void>>;
+  'products:list': ChannelSpec<[], IpcResult<Product[]>>;
+  /** Returns the id of the product. */
+  'products:save': ChannelSpec<[ProductInput], IpcResult<string>>;
+  'products:delete': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  /** Asks the default text provider for versions of a post. Saves nothing. */
+  'maker:review': ChannelSpec<[ReviewInput], IpcResult<ReviewResult>>;
+  'samples:fromPost': ChannelSpec<[{ targetId: string }], IpcResult<PublishedPost>>;
+  'maker:write': ChannelSpec<[WriteInput], IpcResult<WriteResult>>;
+  /** Saves all drafts or none. Returns the ids of the posts. */
+  'maker:saveDrafts': ChannelSpec<[MakerDraft[]], IpcResult<string[]>>;
   'stats:get': ChannelSpec<[{ range: StatsRange }], IpcResult<StatsData>>;
   /** keys: the accounts to include. Returns false if the user cancels. */
   'stats:export': ChannelSpec<[{ range: StatsRange; keys: string[] }], IpcResult<boolean>>;
@@ -221,6 +266,8 @@ export interface IpcEventMap {
   'update:changed': null;
   'media:changed': null;
   'posts:changed': null;
+  'samples:changed': null;
+  'products:changed': null;
   'browser:changed': null;
   /** AI providers changed. */
   'ai:changed': null;
@@ -292,6 +339,24 @@ export const IPC_CHANNELS = {
   'posts:get': true,
   'posts:save': true,
   'posts:delete': true,
+  'products:list': true,
+  'products:save': true,
+  'products:delete': true,
+  'maker:review': true,
+  'samples:fromPost': true,
+  'maker:write': true,
+  'maker:saveDrafts': true,
+  'samples:list': true,
+  'samples:save': true,
+  'samples:analyze': true,
+  'samples:saveAnalysis': true,
+  'samples:setFavorite': true,
+  'samples:delete': true,
+  'samples:openLink': true,
+  'samples:chooseFile': true,
+  'samples:import': true,
+  'samples:saveTemplate': true,
+  'samples:saveReport': true,
   'targets:schedule': true,
   'targets:list': true,
   'targets:between': true,
@@ -358,6 +423,8 @@ export const IPC_EVENTS = {
   'update:changed': true,
   'media:changed': true,
   'posts:changed': true,
+  'samples:changed': true,
+  'products:changed': true,
   'browser:changed': true,
   'assisted:changed': true,
   'ai:changed': true,

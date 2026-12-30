@@ -150,7 +150,9 @@
     "BACKUP_TOO_NEW": "Bản sao lưu được tạo từ phiên bản app mới hơn",
     "BACKUP_BUSY": "Đang có lượt sao lưu hoặc khôi phục khác",
     "WRONG_PASSWORD": "Sai mật khẩu",
-    "DISK_FULL": "Không đủ dung lượng ổ đĩa"
+    "DISK_FULL": "Không đủ dung lượng ổ đĩa",
+    "INVALID_SAMPLE": "Không lưu được bài mẫu này. Hãy kiểm tra các ô.",
+    "INVALID_PRODUCT": "Nhập tên sản phẩm và kiểm tra độ dài các ô."
   },
   "accounts": {
     "addFanpage": "Thêm fanpage",
@@ -276,7 +278,8 @@
     "deleteDrafts": "Các bản nháp sau sẽ mất mục này:",
     "deleteAnyway": "Vẫn xóa",
     "duration": "Thời lượng",
-    "codec": "Bộ mã hóa"
+    "codec": "Bộ mã hóa",
+    "deleteSamples": "Các bài mẫu này sẽ mất ảnh:"
   },
   "posts": {
     "untitled": "Bài chưa có nội dung",
@@ -331,6 +334,344 @@
     "deleteAnyway": "Vẫn xóa",
     "tabPosts": "Bài viết",
     "tabStatus": "Trạng thái"
+  },
+  "samples": {
+    "tab": "Bài mẫu",
+    "new": "Thêm bài mẫu",
+    "edit": "Sửa bài mẫu",
+    "back": "← Tất cả bài mẫu",
+    "emptyTitle": "Chưa có bài mẫu nào",
+    "emptyText": "Dán các bài của người thật có kết quả tốt vào đây. Bài được lưu lại để tham khảo khi viết bài mới.",
+    "search": "Tìm bài mẫu",
+    "platform": "Nền tảng",
+    "allPlatforms": "Mọi nền tảng",
+    "channel": "Trang hoặc người đăng",
+    "allChannels": "Mọi trang và người đăng",
+    "tag": "Nhãn",
+    "allTags": "Mọi nhãn",
+    "favoriteOnly": "Chỉ bài yêu thích",
+    "noMatch": "Không có bài mẫu nào khớp bộ lọc.",
+    "count_other": "{{count}} bài mẫu",
+    "showMore": "Xem thêm",
+    "addFavorite": "Thêm vào yêu thích",
+    "removeFavorite": "Bỏ khỏi yêu thích",
+    "open": "Mở bài gốc",
+    "text": "Nội dung bài",
+    "link": "Liên kết bài gốc",
+    "publishedOn": "Ngày đăng",
+    "tags": "Nhãn",
+    "tagsHint": "Cách nhau bằng dấu phẩy, ví dụ: Tết, đánh giá",
+    "note": "Ghi chú",
+    "images": "Ảnh",
+    "addImages": "Thêm ảnh",
+    "optional": "Các ô bên dưới không bắt buộc.",
+    "metrics": "Số liệu",
+    "metricsHint": "Để trống nếu không biết con số.",
+    "metric": {
+      "views": "Lượt xem",
+      "likes": "Lượt thích",
+      "comments": "Bình luận",
+      "shares": "Chia sẻ"
+    },
+    "recordedOn": "ghi ngày {{day}}",
+    "duplicate": "Bài này đã có trong thư viện.",
+    "duplicateHint": "Bạn có thể thêm thông tin mới vào bài đã lưu. Ô để trống thì giữ thông tin cũ; số liệu mới thay toàn bộ số liệu cũ.",
+    "merge": "Cập nhật bài đã lưu",
+    "openSaved": "Mở bài đã lưu",
+    "deleteTitle": "Xóa bài mẫu",
+    "deleteConfirm": "Xóa bài mẫu này cùng số liệu của nó? Không thể hoàn tác.",
+    "problem": {
+      "emptyText": "Nhập nội dung bài",
+      "textTooLong": "Nội dung quá dài",
+      "badLink": "Nhập liên kết http hoặc https hợp lệ",
+      "badDate": "Nhập ngày hợp lệ",
+      "futureDate": "Ngày này ở tương lai",
+      "badMetric": "Số liệu phải là số nguyên, không âm",
+      "badTags": "Tối đa 20 nhãn, mỗi nhãn 30 ký tự",
+      "tooLong": "Tên trang, ghi chú hoặc số ảnh vượt giới hạn",
+      "badPlatform": "Dùng Facebook hoặc Threads",
+      "badLabel": "Có nhãn phân tích không nằm trong danh sách",
+      "badQuote": "Có đoạn trích trong phần phân tích không có trong bài. Hãy chép đúng nguyên văn hoặc xóa đi",
+      "skeletonTooLong": "Khung mẫu quá dài"
+    },
+    "result": "Kết quả",
+    "automatic": "Tự động, theo số liệu",
+    "allResults": "Mọi kết quả",
+    "results": {
+      "win": "Thắng",
+      "average": "Trung bình",
+      "lose": "Thua",
+      "unknown": "Chưa đủ dữ liệu"
+    },
+    "measure": {
+      "views": "lượt xem",
+      "engagement": "lượt thích, bình luận và chia sẻ"
+    },
+    "reason": {
+      "manual": "do bạn đặt",
+      "channel": "gấp {{ratio}} lần mức trung vị của {{count}} bài gần nhất cùng trang, theo {{measure}}",
+      "platform": "gấp {{ratio}} lần mức trung vị của cả {{count}} bài cùng nền tảng, theo {{measure}}",
+      "noNumbers": "chưa có số liệu",
+      "tooFewPosts": "quá ít bài để so sánh",
+      "medianZero": "ít nhất một nửa số bài để so sánh có số liệu bằng 0"
+    },
+    "rules": {
+      "open": "Cách phân loại",
+      "title": "Cách phân loại thắng/thua",
+      "hint": "Mỗi bài được so với mức trung vị của các bài gần nhất cùng trang. Nếu trang chưa đủ số bài đó thì so với mọi bài cùng nền tảng.",
+      "winFactor": "Thắng khi gấp mức trung vị từ ({{min}} đến {{max}} lần)",
+      "recentPosts": "Số bài gần nhất cùng trang để so ({{min}} đến {{max}})",
+      "minPosts": "Số bài tối thiểu để có kết quả ({{min}} đến {{max}})",
+      "invalid": "Hãy kiểm tra các số. Số bài tối thiểu không được lớn hơn số bài gần nhất.",
+      "reset": "Dùng mặc định"
+    },
+    "import": {
+      "title": "Nhập bài mẫu",
+      "hint": "Điền vào file mẫu, mỗi bài một dòng. Sau này nhập lại file để cập nhật số liệu.",
+      "summary": "{{added}} bài mới, {{updated}} bài cập nhật, {{invalid}} dòng lỗi",
+      "done": "Đã thêm {{added}} bài, cập nhật {{updated}} bài.",
+      "show": "Xem bài mẫu"
+    },
+    "analysis": {
+      "title": "Phân tích",
+      "hint": "Điều làm nên hiệu quả của bài. Dùng để tìm bài mẫu phù hợp khi viết bài mới. Mọi ô đều không bắt buộc.",
+      "notSet": "Chưa chọn",
+      "more": "Phân tích thêm",
+      "quote": "Đoạn trong bài cho thấy điều này",
+      "quoteHint": "Chép đúng nguyên văn từ bài.",
+      "skeleton": "Khung mẫu",
+      "skeletonHint": "Vai trò của từng phần, ví dụ: [Nêu sai lầm] + [Giải thích ngắn] + [Bằng chứng] + [Lời mời nhẹ]",
+      "basic": "Bắt đầu từ khung có sẵn",
+      "withAi": "Phân tích bằng AI",
+      "running": "Đang phân tích…",
+      "chatbot": {
+        "title": "Dùng chatbot khác",
+        "hint": "Chép câu lệnh vào ChatGPT, Gemini hoặc chatbot bất kỳ. Sau đó dán toàn bộ câu trả lời vào đây.",
+        "copy": "Chép câu lệnh",
+        "copied": "Đã chép",
+        "answer": "Câu trả lời của chatbot",
+        "read": "Điền từ câu trả lời",
+        "unreadable": "Câu trả lời này không có phần phân tích. Hãy chép toàn bộ câu trả lời, gồm cả khối mã."
+      },
+      "filled": "Đã điền. Hãy xem lại rồi lưu.",
+      "issues": "Các phần sau chưa được điền. Hãy tự chọn nếu cần:",
+      "issue": {
+        "missing": "không có trong câu trả lời",
+        "badValue": "\"{{value}}\" không có trong danh sách",
+        "noQuote": "câu trả lời không trích dẫn bài",
+        "badQuote": "\"{{value}}\" không có trong bài",
+        "tooLong": "quá dài"
+      },
+      "filter": "Kiểu bài",
+      "all": "Mọi kiểu bài",
+      "none": "Chưa phân tích",
+      "many": {
+        "title": "Phân tích nhiều bài",
+        "hint_other": "AI sẽ phân tích {{count}} bài chưa có phân tích. Mỗi bài là một lần gọi nhà cung cấp AI của bạn.",
+        "noAi": "Không có AI thì mở từng bài để tự phân tích hoặc dùng chatbot khác.",
+        "start": "Bắt đầu",
+        "progress": "Đã xong {{done}}/{{total}} bài",
+        "stop": "Dừng",
+        "stopped": "Đã dừng vì có lỗi: {{error}}",
+        "open_other": "Phân tích {{count}} bài",
+        "saved_other": "Đã phân tích {{count}} bài.",
+        "partly_other": "{{count}} bài trong số đó còn thiếu vài phần. Mở bài để bổ sung.",
+        "failed_other": "{{count}} bài không phân tích được."
+      }
+    },
+    "skeletons": {
+      "PAS": "[Nêu vấn đề] + [Cho thấy hậu quả] + [Đưa giải pháp] + [Lời mời]",
+      "AIDA": "[Gây chú ý] + [Nói vì sao đáng quan tâm] + [Khơi mong muốn] + [Kêu gọi hành động]",
+      "BAB": "[Trước đây] + [Bây giờ] + [Cách để đạt được] + [Lời mời]",
+      "Listicle": "[Lời hứa của danh sách] + [3 đến 5 ý ngắn] + [Tóm lại] + [Mời lưu bài]",
+      "Review_Unbox": "[Vì sao mua] + [Ấn tượng đầu] + [Điểm tốt] + [Điểm chưa tốt] + [Hợp với ai]"
+    },
+    "label": {
+      "funnel_stage": {
+        "title": "Giai đoạn của người đọc",
+        "TOFU": "Mới biết đến",
+        "MOFU": "Đang cân nhắc",
+        "BOFU": "Sắp mua"
+      },
+      "hook_type": {
+        "title": "Kiểu mở đầu",
+        "pain_callout": "Gọi tên nỗi khổ",
+        "contrarian_claim": "Nói ngược số đông",
+        "curiosity_gap": "Bỏ lửng gây tò mò",
+        "open_question": "Hỏi người đọc",
+        "proof_first": "Đưa bằng chứng trước",
+        "story_relatable": "Chuyện đời thường",
+        "hot_take": "Quan điểm gắt"
+      },
+      "content_pillar": {
+        "title": "Loại nội dung",
+        "educational": "Chia sẻ kiến thức",
+        "case_study": "Câu chuyện thực tế",
+        "personal_opinion": "Quan điểm cá nhân",
+        "behind_the_scenes": "Hậu trường",
+        "news_trend": "Tin tức, xu hướng"
+      },
+      "objective": {
+        "title": "Mục tiêu",
+        "viral_reach": "Tiếp cận nhiều người",
+        "conversion": "Bán hàng",
+        "hybrid": "Cả hai"
+      },
+      "content_angle": {
+        "title": "Góc tiếp cận",
+        "debate": "Gây tranh luận",
+        "empathy": "Đồng cảm",
+        "step_by_step": "Hướng dẫn từng bước",
+        "mistake_warning": "Cảnh báo sai lầm",
+        "storytelling": "Kể chuyện"
+      },
+      "psych_triggers": {
+        "title": "Động lực chính",
+        "loss_aversion": "Sợ mất mát",
+        "social_proof": "Nhiều người đã dùng",
+        "authority": "Tin chuyên gia",
+        "scarcity_urgency": "Sắp hết hàng, hết hạn",
+        "curiosity": "Tò mò",
+        "contrast_anchoring": "So sánh tương phản",
+        "identity_belonging": "Thuộc về một nhóm",
+        "reciprocity": "Cho đi trước"
+      },
+      "psych_secondary_1": {
+        "title": "Động lực phụ 1"
+      },
+      "psych_secondary_2": {
+        "title": "Động lực phụ 2"
+      },
+      "narrative_framework": {
+        "title": "Công thức viết",
+        "PAS": "Vấn đề, khoét sâu, giải pháp (PAS)",
+        "AIDA": "Chú ý, quan tâm, mong muốn, hành động (AIDA)",
+        "BAB": "Trước, sau, cầu nối (BAB)",
+        "FAB": "Tính năng, ưu điểm, lợi ích (FAB)",
+        "Listicle": "Danh sách",
+        "Review_Unbox": "Đánh giá, mở hộp"
+      },
+      "objection_type": {
+        "title": "Băn khoăn được giải đáp",
+        "price_too_high": "Giá cao",
+        "trust_doubt": "Không biết có uy tín không",
+        "efficacy_doubt": "Không biết có hiệu quả không",
+        "not_suitable_for_me": "Không hợp với mình",
+        "convenience_friction": "Bất tiện, phiền phức",
+        "timing_delay": "Để sau",
+        "none": "Không có"
+      },
+      "proof_type": {
+        "title": "Bằng chứng",
+        "screenshot_review": "Ảnh chụp đánh giá",
+        "stats_data": "Số liệu",
+        "before_after_photo": "Ảnh trước và sau",
+        "third_party_cert": "Chứng nhận của bên thứ ba",
+        "personal_story": "Trải nghiệm cá nhân",
+        "none": "Không có"
+      },
+      "pitch_style": {
+        "title": "Cách chào hàng",
+        "soft_native": "Nhắc nhẹ nhàng",
+        "demo_proof": "Cho xem kết quả dùng",
+        "comparison_anchor": "So sánh",
+        "offer_stack": "Gộp nhiều ưu đãi",
+        "objection_handle": "Giải đáp băn khoăn",
+        "no_pitch": "Không chào hàng"
+      },
+      "cta_type": {
+        "title": "Lời kêu gọi",
+        "buy_now": "Mua ngay",
+        "comment_keyword": "Bình luận từ khóa",
+        "follow_save": "Theo dõi hoặc lưu bài",
+        "click_bio": "Bấm vào liên kết",
+        "none": "Không có"
+      },
+      "compliance_risk": {
+        "title": "Rủi ro về lời hứa",
+        "safe": "An toàn",
+        "caution_soft_claim": "Cần cẩn thận",
+        "high_risk_banned_claim": "Dễ vi phạm quy định"
+      },
+      "text_format": {
+        "title": "Hình thức bài",
+        "text_only": "Chỉ có chữ",
+        "single_image_long_text": "Một ảnh và bài dài",
+        "carousel_text": "Nhiều ảnh có chữ",
+        "thread_chain": "Chuỗi bài nối tiếp",
+        "screenshot_proof": "Ảnh chụp làm bằng chứng"
+      },
+      "reading_structure": {
+        "title": "Bố cục",
+        "short_punchy_lines": "Câu ngắn, xuống dòng nhiều",
+        "numbered_list": "Danh sách đánh số",
+        "story_arc": "Theo mạch truyện",
+        "contrast_before_after": "Trước và sau",
+        "qa_dialogue": "Hỏi đáp",
+        "mini_essay": "Bài luận ngắn"
+      },
+      "attachment_type": {
+        "title": "Ảnh đi kèm",
+        "none": "Không có",
+        "meme_relatable": "Ảnh chế",
+        "chat_screenshot": "Ảnh chụp tin nhắn",
+        "result_photo": "Ảnh kết quả",
+        "infographic_slide": "Ảnh thông tin",
+        "product_photo": "Ảnh sản phẩm"
+      },
+      "engagement_driver": {
+        "title": "Lý do tương tác",
+        "debate": "Để tranh luận",
+        "relatable_tag": "Để gắn thẻ bạn bè",
+        "save_utility": "Để lưu lại dùng",
+        "social_currency": "Chia sẻ để thể hiện mình",
+        "curiosity_comment": "Bình luận để hỏi thêm"
+      },
+      "voice_tone": {
+        "title": "Giọng văn",
+        "casual_friend": "Thân mật như bạn bè",
+        "expert_calm": "Chuyên gia điềm tĩnh",
+        "sarcastic": "Châm biếm",
+        "urgent_news": "Tin nóng",
+        "vulnerable_confession": "Thú nhận chân thành"
+      }
+    },
+    "labelHelp": {
+      "funnel_stage": {
+        "TOFU": "Chưa biết sản phẩm; bài viết để thu hút chú ý",
+        "MOFU": "Đã biết vấn đề và đang so sánh các giải pháp",
+        "BOFU": "Chỉ cần một lý do để mua ngay"
+      },
+      "hook_type": {
+        "pain_callout": "Bắt đầu bằng vấn đề người đọc đang gặp",
+        "contrarian_claim": "Phản bác có lập luận một lời khuyên phổ biến",
+        "curiosity_gap": "Câu khẳng định giấu đi phần quan trọng",
+        "open_question": "Câu hỏi trực tiếp cho người đọc",
+        "proof_first": "Bắt đầu bằng kết quả hoặc con số",
+        "story_relatable": "Bắt đầu bằng câu chuyện ai cũng từng gặp",
+        "hot_take": "Ý kiến cá nhân ngắn và sắc"
+      },
+      "content_pillar": {
+        "educational": "Người đọc học được cách làm một việc",
+        "case_study": "Kể kết quả của một khách hàng hoặc dự án",
+        "personal_opinion": "Góc nhìn riêng của người viết",
+        "behind_the_scenes": "Cho xem công việc diễn ra thế nào",
+        "news_trend": "Nói về điều mọi người đang bàn tán"
+      }
+    },
+    "use": "Viết từ bài này",
+    "used_other": "Đã dùng cho {{count}} bài",
+    "fromPost": "Đã điền sẵn từ bài bạn đã đăng. Thêm số liệu để app biết bài hiệu quả đến đâu.",
+    "patterns": {
+      "open": "Kiểu bài hay thắng",
+      "title": "Kiểu bài hay thắng",
+      "hint": "{{wins}}/{{count}} bài đã gắn nhãn và có kết quả là bài thắng ({{share}}). Nhóm dưới {{min}} bài không được tính. Ít bài thì chỉ nên xem là gợi ý.",
+      "none": "Chưa đủ dữ liệu. Cần ít nhất {{min}} bài cùng nhãn đã có kết quả, trong đó có bài thắng.",
+      "labels": "Nhãn",
+      "wins": "Bài thắng",
+      "of": "{{wins}}/{{count}} bài",
+      "use": "Viết theo kiểu này"
+    }
   },
   "browser": {
     "title": "Trình duyệt",
@@ -453,7 +794,8 @@
     "futureTime": "Hãy chọn thời gian trong tương lai",
     "rescheduled": "Đã đổi giờ {{changed}}, bỏ qua {{skipped}}",
     "unscheduled": "Đã hủy lịch {{changed}}, bỏ qua {{skipped}}",
-    "deleted": "Đã xóa {{changed}}, bỏ qua {{skipped}}"
+    "deleted": "Đã xóa {{changed}}, bỏ qua {{skipped}}",
+    "saveAsSample": "Lưu làm bài mẫu"
   },
   "assisted": {
     "start": "Đăng có hỗ trợ",
@@ -823,5 +1165,102 @@
     "later": "Để sau",
     "waiting": "Đang chờ đăng xong bài…",
     "busy": "App đang bận đăng bài. Hãy thử lại sau giây lát."
+  },
+  "maker": {
+    "title": "Viết từ bài mẫu",
+    "back": "← Tất cả bài viết",
+    "hint": "Bài mới dựa trên bài thật đã có kết quả tốt. Mọi bài đều được lưu thành bản nháp để bạn duyệt.",
+    "any": "Bất kỳ",
+    "brief": "Bài này nói về điều gì?",
+    "briefExample": "Ví dụ một trend, một dịp lễ hoặc một ý muốn nói. Không bắt buộc.",
+    "outline": "Khung có sẵn",
+    "noOutline": "Chỉ dùng khung của bài mẫu",
+    "save_other": "Lưu {{count}} bản nháp",
+    "product": {
+      "title": "1. Sản phẩm",
+      "hint": "AI chỉ được dùng thông tin ở đây, nên chỉ ghi những điều có thật.",
+      "saved": "Sản phẩm đã lưu",
+      "new": "Sản phẩm mới",
+      "name": "Tên",
+      "highlights": "Điểm nổi bật có thật",
+      "audience": "Đối tượng",
+      "problem": "Vấn đề của khách",
+      "offer": "Ưu đãi",
+      "save": "Lưu sản phẩm",
+      "delete": "Xóa sản phẩm",
+      "deleteConfirm": "Xóa “{{name}}”? Các bài viết của bạn vẫn còn.",
+      "example": {
+        "name": "Ví dụ: Kem chống nắng A",
+        "highlights": "Ví dụ: SPF 50, khô sau 1 phút, tuýp 50 ml",
+        "audience": "Ví dụ: dân văn phòng da dầu",
+        "problem": "Ví dụ: kem chống nắng hay bết dính, để lại vệt trắng",
+        "offer": "Ví dụ: miễn phí vận chuyển tuần này"
+      }
+    },
+    "samples": {
+      "title": "2. Bài mẫu",
+      "hint": "Chọn tối đa {{count}} bài. Gợi ý thay đổi theo sản phẩm và các lựa chọn ở trên.",
+      "suggested": "Bài mẫu gợi ý",
+      "search": "Tìm bài mẫu khác",
+      "found": "Bài mẫu tìm được",
+      "nothing": "Không có bài mẫu nào khác khớp.",
+      "none": "Thư viện còn trống, hãy chọn một khung có sẵn ở dưới.",
+      "open": "Thêm bài mẫu",
+      "own": "Do bạn chọn",
+      "reason": {
+        "words": "cùng nói về {{words}}",
+        "win": "bài thắng",
+        "recent": "bài mới",
+        "unused": "chưa dùng lần nào",
+        "platform": "cùng {{platform}}"
+      }
+    },
+    "write": {
+      "title": "3. Viết bài",
+      "hint": "Tự viết bên cạnh bài gốc, hoặc để AI viết vài phương án rồi bạn sửa.",
+      "count": "Số phương án",
+      "withAi": "Viết bằng AI",
+      "running": "Đang viết…",
+      "notReady": "Để dùng AI hoặc chatbot, hãy nhập tên sản phẩm và chọn một bài mẫu hoặc khung.",
+      "version": "Phương án {{number}}",
+      "remove": "Bỏ",
+      "add": "Thêm phương án trống",
+      "originals": "Bài gốc",
+      "noOriginals": "Bài mẫu và khung đã chọn hiện ở đây."
+    },
+    "chatbot": {
+      "read": "Thêm các phương án",
+      "unreadable": "Câu trả lời này không có bài viết nào. Hãy chép toàn bộ câu trả lời, gồm cả khối mã."
+    },
+    "check": {
+      "of": "Kiểm tra {{name}}",
+      "nothing": "Kiểm tra tự động không thấy vấn đề. Bạn vẫn nên đọc lại bài.",
+      "copied": "Trùng câu chữ với bài mẫu: {{text}}",
+      "similar": "{{percent}}% câu chữ giống một bài mẫu.",
+      "cliche": "Từ sáo rỗng: {{words}}",
+      "number": "Con số không có trong thông tin sản phẩm: {{numbers}}",
+      "longSentence": "Dài với Threads, một câu có {{words}} từ: {{text}}",
+      "longParagraph": "Dài với Threads, một đoạn khoảng {{lines}} dòng: {{text}}",
+      "self": {
+        "title": "Tự soát lại",
+        "facts": "Mọi công dụng, con số và ưu đãi đều có thật.",
+        "promises": "Bài không cam kết chắc chắn có kết quả.",
+        "voice": "Đọc thành tiếng nghe như người thật nói.",
+        "ownStory": "Câu chuyện là của mình, không phải của bài mẫu."
+      },
+      "ai": {
+        "start": "Kiểm tra thông tin bằng AI",
+        "running": "Đang kiểm tra…",
+        "nothing": "AI không thấy thông tin bịa hay cam kết quá đà. AI vẫn có thể bỏ sót.",
+        "invented": "Không có trong thông tin sản phẩm",
+        "risky": "Cam kết quá đà"
+      }
+    },
+    "cliches": {
+      "open": "Từ sáo rỗng",
+      "title": "Từ sáo rỗng",
+      "hint": "Mỗi dòng một từ hoặc cụm từ",
+      "invalid": "Tối đa {{count}} dòng, mỗi dòng không quá {{length}} ký tự."
+    }
   }
 }

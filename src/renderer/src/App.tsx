@@ -9,10 +9,14 @@ import { Icon } from './components/Icon';
 import { JobsLink } from './jobs/JobsLink';
 import { JobsPage } from './jobs/JobsPage';
 import { ImportPage } from './import/ImportPage';
+import { MakerPage } from './maker/MakerPage';
 import { MediaPage } from './media/MediaPage';
 import { PostEditorPage } from './posts/PostEditorPage';
 import { PostsPage } from './posts/PostsPage';
 import { StatusPage } from './posts/StatusPage';
+import { SampleEditorPage } from './samples/SampleEditorPage';
+import { SampleImportPage } from './samples/SampleImportPage';
+import { SamplesPage } from './samples/SamplesPage';
 import { SchedulerBanner } from './scheduler/SchedulerBanner';
 import { WaitingPage } from './scheduler/WaitingPage';
 import { StatsPage } from './stats/StatsPage';
@@ -59,6 +63,10 @@ export function App({ version }: { version: string }): React.JSX.Element {
             <Route path="/posts/stats" element={<StatsPage />} />
             <Route path="/posts/waiting" element={<WaitingPage />} />
             <Route path="/posts/import" element={<ImportPage />} />
+            <Route path="/posts/maker" element={<MakerPage />} />
+            <Route path="/posts/samples" element={<SamplesPage />} />
+            <Route path="/posts/samples/import" element={<SampleImportPage />} />
+            <Route path="/posts/samples/:sampleId" element={<SampleEditorPage />} />
             <Route path="/posts/:postId" element={<PostEditorPage />} />
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/media" element={<MediaPage />} />

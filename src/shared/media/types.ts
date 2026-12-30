@@ -43,8 +43,8 @@ export interface BlockingUsage {
 export type DeleteMediaResult =
   | { status: 'deleted' }
   | { status: 'blocked'; usages: BlockingUsage[] }
-  /** The titles of the drafts that would lose the media. */
-  | { status: 'needs_confirm'; drafts: string[] };
+  /** The titles of the drafts and the texts of the samples that would lose the media. */
+  | { status: 'needs_confirm'; drafts: string[]; samples: string[] };
 
 export const MAX_IMAGE_BYTES = 30 * 1024 * 1024;
 

@@ -12,6 +12,7 @@ import {
   type StatusFilter,
   type TargetRow,
 } from '../../../shared/scheduler/types';
+import { SAMPLE_PLATFORMS } from '../../../shared/samples/types';
 import { Avatar } from '../accounts/Avatar';
 import { useAccounts } from '../accounts/useAccounts';
 import { Dialog } from '../components/Dialog';
@@ -31,6 +32,9 @@ type OpenDialog =
   | { kind: 'deleteDrafts' }
   /** retry: the only target can be planned at the suggested time. */
   | { kind: 'result'; text: string; result: ChangeResult; retry: boolean };
+
+const isSamplePlatform = (platform: string): boolean =>
+  (SAMPLE_PLATFORMS as readonly string[]).includes(platform);
 
 interface RowActionsProps {
   row: TargetRow;
@@ -78,6 +82,11 @@ function RowActions({
         ) : (
           <span className="muted">{t('status.postedManually')}</span>
         ))}
+      {row.status === 'posted' && isSamplePlatform(row.platform) && (
+        <Link className="button" to={`/posts/samples/new?post=${row.id}`}>
+          {t('status.saveAsSample')}
+        </Link>
+      )}
       {canSchedule(row.status) && (
         <Link className="button" to={`/posts/${row.postId}`}>
           {t('status.edit')}

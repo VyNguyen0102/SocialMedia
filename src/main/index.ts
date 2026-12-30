@@ -41,7 +41,7 @@ import {
 import { createFallbackFolders } from './assisted/fallback';
 import { createAiHandlers } from './ai/handlers';
 import type { AiFetch } from './ai/http';
-import { generateText, testText } from './ai/llm';
+import { generateText, testText, type GenerateRequest, type GenerateResult } from './ai/llm';
 import { createImageHandlers, createImageStudio } from './ai/image-studio';
 import { testRemote } from './ai/images';
 import { createPostWriter } from './ai/post-writer';
@@ -100,6 +100,15 @@ import { createMediaService } from './media/service';
 import { createPostsHandlers } from './posts/handlers';
 import { resolveContent, type PostContent } from './posts/resolve-content';
 import { createPostsService } from './posts/service';
+import { describeLabel } from '../shared/samples/label-text';
+import { createMakerHandlers } from './maker/handlers';
+import { createProductsRepository } from './maker/products';
+import { createPublishedPostReader } from './samples/from-post';
+import { createDraftReviewer, createSampleWriter } from './maker/writer';
+import { createSampleAnalyzer } from './samples/analyzer';
+import { createSampleImport } from './samples/import';
+import { createSamplesHandlers } from './samples/handlers';
+import { createSamplesService } from './samples/service';
 import { createSchedulerHandlers } from './scheduler/handlers';
 import { createNotifyHandlers } from './notify/handlers';
 import { netFetch } from './ai/net-fetch';
@@ -216,6 +225,8 @@ async function start(): Promise<void> {
       | 'accounts:changed'
       | 'media:changed'
       | 'posts:changed'
+      | 'samples:changed'
+      | 'products:changed'
       | 'browser:changed'
       | 'update:changed'
       | 'assisted:changed'
@@ -369,7 +380,14 @@ async function start(): Promise<void> {
     ...{ getDb, accounts, media },
     cancelAssisted: (targetId) => assisted.finish(targetId, 'cancelled'),
   });
-  media.setUsageProvider(posts.mediaUsage);
+  const samples = createSamplesService(getDb);
+  media.setUsageProvider({
+    getUsage: (id) => ({
+      ...posts.mediaUsage.getUsage(id),
+      samples: samples.textsWithMedia(id),
+    }),
+    release: (item) => posts.mediaUsage.release(item),
+  });
   deletion.addHook(posts.accountDeleteHook);
 
   const videoRules = loadVideoRules(
@@ -485,13 +503,13 @@ async function start(): Promise<void> {
     return accountId === null ? post.text : contentOf(postId, accounts.get(accountId)).text;
   };
   const prompts = createPromptsRepository(getDb);
+  const generate = async (request: GenerateRequest): Promise<GenerateResult> => {
+    const provider = ai.getDefault('llm');
+    if (!provider) throw new CodedError('NO_AI_PROVIDER', 'No default text provider');
+    return generateText(aiFetch, provider, request);
+  };
   const writer = createPostWriter({
-    ...{ prompts, posts, accounts, getLanguage: () => settings.get('ui.language') },
-    generate: async (request) => {
-      const provider = ai.getDefault('llm');
-      if (!provider) throw new CodedError('NO_AI_PROVIDER', 'No default text provider');
-      return generateText(aiFetch, provider, request);
-    },
+    ...{ prompts, posts, accounts, generate, getLanguage: () => settings.get('ui.language') },
   });
   const isPaused = (): boolean => settings.get('scheduler.paused');
   let restarting = false;
@@ -593,6 +611,17 @@ async function start(): Promise<void> {
   });
   const backupFilter = [{ name: 'Social Media Manager', extensions: ['smmbackup'] }];
   const xlsxFilter = [{ name: 'Excel', extensions: ['xlsx'] }];
+  const xlsxDialogs = {
+    chooseFile: async () => {
+      const options: OpenDialogOptions = { properties: ['openFile'], filters: xlsxFilter };
+      return (await dialog.showOpenDialog(options)).filePaths[0] ?? null;
+    },
+    chooseTarget: async (name: string) => {
+      const defaultPath = join(app.getPath('downloads'), name);
+      const result = await dialog.showSaveDialog({ defaultPath, filters: xlsxFilter });
+      return result.filePath || null;
+    },
+  };
 
   registerAvatarProtocol();
   protocol.handle('media', (request) =>
@@ -616,12 +645,36 @@ async function start(): Promise<void> {
     ...createBrowserHandlers(browser),
     ...createFacebookHandlers(facebook, (url) => shell.openExternal(url), notifyAccountsChanged),
     ...createThreadsHandlers(threads, notifyAccountsChanged),
-    ...createMediaHandlers(media, videoRules, createImageCropper(media, mediaFolder), () =>
-      notify('media:changed'),
-    ),
+    ...createMediaHandlers(media, videoRules, createImageCropper(media, mediaFolder), () => {
+      notify('media:changed');
+      notify('samples:changed');
+    }),
+    ...createSamplesHandlers({
+      ...{ samples, ...xlsxDialogs, getLanguage: mainI18n.getLanguage },
+      readPost: createPublishedPostReader({ getDb, posts, media }),
+      importer: createSampleImport({ samples, i18n: mainI18n }),
+      analyzer: createSampleAnalyzer({
+        ...{ generate, getLanguage: mainI18n.getLanguage },
+        describe: describeLabel(mainI18n.t),
+      }),
+      openExternal: (url) => shell.openExternal(url),
+      onChanged: () => notify('samples:changed'),
+    }),
     ...createPostsHandlers(posts, (savedId) => {
       if (savedId !== undefined) targets.recheck(savedId);
+      // A deleted post no longer counts for its samples.
+      else notify('samples:changed');
       notify('posts:changed');
+    }),
+    ...createMakerHandlers({
+      ...{ posts, products: createProductsRepository(getDb) },
+      write: createSampleWriter({ generate, getLanguage: mainI18n.getLanguage }),
+      review: createDraftReviewer({ generate, getLanguage: mainI18n.getLanguage }),
+      onProductsChanged: () => notify('products:changed'),
+      onPostsCreated: () => {
+        notify('posts:changed');
+        notify('samples:changed');
+      },
     }),
     ...createAiHandlers(
       ai,
@@ -635,15 +688,7 @@ async function start(): Promise<void> {
     ...createPromptHandlers(prompts, () => notify('prompts:changed')),
     ...createImportHandlers({
       service: importer,
-      chooseFile: async () => {
-        const options: OpenDialogOptions = { properties: ['openFile'], filters: xlsxFilter };
-        return (await dialog.showOpenDialog(options)).filePaths[0] ?? null;
-      },
-      chooseTarget: async (name) => {
-        const defaultPath = join(app.getPath('downloads'), name);
-        const result = await dialog.showSaveDialog({ defaultPath, filters: xlsxFilter });
-        return result.filePath || null;
-      },
+      ...xlsxDialogs,
       getLanguage: mainI18n.getLanguage,
       onImported: () => {
         notify('media:changed');

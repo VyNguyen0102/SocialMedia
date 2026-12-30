@@ -151,7 +151,9 @@
     "BACKUP_TOO_NEW": "The backup is from a newer app version",
     "BACKUP_BUSY": "Another backup or restore is running",
     "WRONG_PASSWORD": "Wrong password",
-    "DISK_FULL": "Not enough free disk space"
+    "DISK_FULL": "Not enough free disk space",
+    "INVALID_SAMPLE": "This sample cannot be saved. Check its fields.",
+    "INVALID_PRODUCT": "Enter a product name and check the lengths."
   },
   "accounts": {
     "addFanpage": "Add fanpage",
@@ -281,7 +283,8 @@
     "deleteDrafts": "These drafts will lose this media:",
     "deleteAnyway": "Delete anyway",
     "duration": "Duration",
-    "codec": "Codec"
+    "codec": "Codec",
+    "deleteSamples": "These sample posts will lose this media:"
   },
   "posts": {
     "untitled": "Untitled post",
@@ -337,6 +340,351 @@
     "deleteAnyway": "Delete anyway",
     "tabPosts": "Posts",
     "tabStatus": "Status"
+  },
+  "samples": {
+    "tab": "Samples",
+    "new": "Add sample",
+    "edit": "Edit sample",
+    "back": "← All samples",
+    "emptyTitle": "No sample posts yet",
+    "emptyText": "Paste posts of real people that worked well. They stay here as a reference for your new posts.",
+    "search": "Search samples",
+    "platform": "Platform",
+    "allPlatforms": "All platforms",
+    "channel": "Page or person",
+    "allChannels": "All pages and people",
+    "tag": "Tag",
+    "allTags": "All tags",
+    "favoriteOnly": "Favorites only",
+    "noMatch": "No sample matches your filters.",
+    "count_one": "{{count}} sample",
+    "count_other": "{{count}} samples",
+    "showMore": "Show more",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites",
+    "open": "Open original",
+    "text": "Text of the post",
+    "link": "Link to the original",
+    "publishedOn": "Posted on",
+    "tags": "Tags",
+    "tagsHint": "Separate tags with commas, for example: new year, reviews",
+    "note": "Note",
+    "images": "Images",
+    "addImages": "Add images",
+    "optional": "Everything below is optional.",
+    "metrics": "Numbers",
+    "metricsHint": "Leave a field empty if you do not know the number.",
+    "metric": {
+      "views": "Views",
+      "likes": "Likes",
+      "comments": "Comments",
+      "shares": "Shares"
+    },
+    "recordedOn": "as of {{day}}",
+    "duplicate": "This post is already in the library.",
+    "duplicateHint": "You can add the new details to the saved sample. Empty fields keep what is saved; new numbers replace all old ones.",
+    "merge": "Update saved sample",
+    "openSaved": "Open saved sample",
+    "deleteTitle": "Delete sample",
+    "deleteConfirm": "Delete this sample and its numbers? This cannot be undone.",
+    "problem": {
+      "emptyText": "Enter the text of the post",
+      "textTooLong": "The text is too long",
+      "badLink": "Enter a valid http or https link",
+      "badDate": "Enter a valid date",
+      "futureDate": "The date is in the future",
+      "badMetric": "Numbers must be whole and not negative",
+      "badTags": "Up to 20 tags of 30 characters each",
+      "tooLong": "The page name, note or number of images is over the limit",
+      "badPlatform": "Use Facebook or Threads",
+      "badLabel": "One of the labels is not in the list",
+      "badQuote": "A quote in the analysis is not in the post. Copy it exactly or clear it",
+      "skeletonTooLong": "The outline is too long"
+    },
+    "result": "Result",
+    "automatic": "Automatic, from the numbers",
+    "allResults": "All results",
+    "results": {
+      "win": "Winner",
+      "average": "Average",
+      "lose": "Loser",
+      "unknown": "Not enough data"
+    },
+    "measure": {
+      "views": "views",
+      "engagement": "likes, comments and shares"
+    },
+    "reason": {
+      "manual": "set by you",
+      "channel": "{{ratio}}× the median of the latest {{count}} posts of this page, by {{measure}}",
+      "platform": "{{ratio}}× the median of all {{count}} posts of this platform, by {{measure}}",
+      "noNumbers": "no numbers yet",
+      "tooFewPosts": "too few posts to compare with",
+      "medianZero": "at least half of the posts to compare with have 0"
+    },
+    "rules": {
+      "open": "Winner rules",
+      "title": "Winner rules",
+      "hint": "A post is compared with the median of the latest posts of its page. If the page has fewer posts than that, it is compared with all posts of the platform.",
+      "winFactor": "Winner from this many times the median ({{min}} to {{max}})",
+      "recentPosts": "Latest posts of a page to compare with ({{min}} to {{max}})",
+      "minPosts": "Fewest posts needed for a result ({{min}} to {{max}})",
+      "invalid": "Check the numbers. The fewest posts cannot be more than the latest posts.",
+      "reset": "Use defaults"
+    },
+    "import": {
+      "title": "Import sample posts",
+      "hint": "Fill in the template, one post per row. Import the file again later to update the numbers.",
+      "summary": "{{added}} new, {{updated}} updated, {{invalid}} with errors",
+      "done": "{{added}} added, {{updated}} updated.",
+      "show": "Show samples"
+    },
+    "analysis": {
+      "title": "Analysis",
+      "hint": "What makes this post work. Used later to find a fitting sample for a new post. Everything is optional.",
+      "notSet": "Not set",
+      "more": "More labels",
+      "quote": "Words of the post that show this",
+      "quoteHint": "Copy them exactly from the post.",
+      "skeleton": "Outline",
+      "skeletonHint": "The role of each part, for example: [Name a mistake] + [Short reason] + [Proof] + [Soft invitation]",
+      "basic": "Start from a basic outline",
+      "withAi": "Analyze with AI",
+      "running": "Analyzing…",
+      "chatbot": {
+        "title": "Use another chatbot",
+        "hint": "Copy the prompt into ChatGPT, Gemini or any other chatbot. Then paste its whole answer here.",
+        "copy": "Copy prompt",
+        "copied": "Copied",
+        "answer": "Answer of the chatbot",
+        "read": "Fill in from the answer",
+        "unreadable": "There is no analysis in this answer. Copy the whole answer, including the code block."
+      },
+      "filled": "Filled in. Check it, then save.",
+      "issues": "These parts were not filled in. Set them yourself if needed:",
+      "issue": {
+        "missing": "not in the answer",
+        "badValue": "\"{{value}}\" is not in the list",
+        "noQuote": "the answer did not quote the post",
+        "badQuote": "\"{{value}}\" is not in the post",
+        "tooLong": "too long"
+      },
+      "filter": "Kind of post",
+      "all": "All kinds",
+      "none": "Not analyzed yet",
+      "many": {
+        "title": "Analyze posts",
+        "hint_one": "AI analyzes {{count}} post that has no analysis yet. Each post is one request to your provider.",
+        "hint_other": "AI analyzes {{count}} posts that have no analysis yet. Each post is one request to your provider.",
+        "noAi": "Without AI, open a post to analyze it yourself or with another chatbot.",
+        "start": "Start",
+        "progress": "{{done}} of {{total}} posts done",
+        "stop": "Stop",
+        "stopped": "Stopped because of an error: {{error}}",
+        "open_one": "Analyze {{count}} post",
+        "open_other": "Analyze {{count}} posts",
+        "saved_one": "{{count}} post analyzed.",
+        "saved_other": "{{count}} posts analyzed.",
+        "partly_one": "{{count}} of them is missing some parts. Open it to complete it.",
+        "partly_other": "{{count}} of them are missing some parts. Open them to complete them.",
+        "failed_one": "{{count}} post could not be analyzed.",
+        "failed_other": "{{count}} posts could not be analyzed."
+      }
+    },
+    "skeletons": {
+      "PAS": "[Name the problem] + [Show what it costs] + [Offer the solution] + [Invitation]",
+      "AIDA": "[Catch attention] + [Say why it matters] + [Make them want it] + [Call to action]",
+      "BAB": "[Life before] + [Life after] + [How to get there] + [Invitation]",
+      "Listicle": "[Promise of the list] + [3 to 5 short points] + [Summary] + [Ask to save it]",
+      "Review_Unbox": "[Why I bought it] + [First impression] + [What is good] + [What is not] + [Who it is for]"
+    },
+    "label": {
+      "funnel_stage": {
+        "title": "Reader's stage",
+        "TOFU": "Just discovering",
+        "MOFU": "Considering",
+        "BOFU": "Ready to buy"
+      },
+      "hook_type": {
+        "title": "Opening",
+        "pain_callout": "Names a pain",
+        "contrarian_claim": "Goes against a belief",
+        "curiosity_gap": "Holds something back",
+        "open_question": "Asks the reader",
+        "proof_first": "Proof first",
+        "story_relatable": "Relatable story",
+        "hot_take": "Sharp opinion"
+      },
+      "content_pillar": {
+        "title": "Kind of content",
+        "educational": "Teaches something",
+        "case_study": "Real case",
+        "personal_opinion": "Personal opinion",
+        "behind_the_scenes": "Behind the scenes",
+        "news_trend": "News or trend"
+      },
+      "objective": {
+        "title": "Goal",
+        "viral_reach": "Reach many people",
+        "conversion": "Sell",
+        "hybrid": "Both"
+      },
+      "content_angle": {
+        "title": "Angle",
+        "debate": "Starts a debate",
+        "empathy": "Shows understanding",
+        "step_by_step": "Step by step",
+        "mistake_warning": "Warns of a mistake",
+        "storytelling": "Tells a story"
+      },
+      "psych_triggers": {
+        "title": "Main motive",
+        "loss_aversion": "Fear of losing",
+        "social_proof": "Others do it too",
+        "authority": "Trust in an expert",
+        "scarcity_urgency": "Little time or stock left",
+        "curiosity": "Curiosity",
+        "contrast_anchoring": "Contrast with something else",
+        "identity_belonging": "Belonging to a group",
+        "reciprocity": "Giving first"
+      },
+      "psych_secondary_1": {
+        "title": "Second motive"
+      },
+      "psych_secondary_2": {
+        "title": "Third motive"
+      },
+      "narrative_framework": {
+        "title": "Writing formula",
+        "PAS": "Problem, agitate, solve (PAS)",
+        "AIDA": "Attention, interest, desire, action (AIDA)",
+        "BAB": "Before, after, bridge (BAB)",
+        "FAB": "Features, advantages, benefits (FAB)",
+        "Listicle": "List",
+        "Review_Unbox": "Review"
+      },
+      "objection_type": {
+        "title": "Doubt it answers",
+        "price_too_high": "Too expensive",
+        "trust_doubt": "Can I trust them?",
+        "efficacy_doubt": "Does it work?",
+        "not_suitable_for_me": "Not right for me",
+        "convenience_friction": "Too much trouble",
+        "timing_delay": "Later",
+        "none": "None"
+      },
+      "proof_type": {
+        "title": "Proof",
+        "screenshot_review": "Screenshot of a review",
+        "stats_data": "Numbers",
+        "before_after_photo": "Before and after photo",
+        "third_party_cert": "Certificate from others",
+        "personal_story": "Own experience",
+        "none": "None"
+      },
+      "pitch_style": {
+        "title": "Way of selling",
+        "soft_native": "Soft mention",
+        "demo_proof": "Shows it working",
+        "comparison_anchor": "Compares",
+        "offer_stack": "Stacks up offers",
+        "objection_handle": "Answers doubts",
+        "no_pitch": "Does not sell"
+      },
+      "cta_type": {
+        "title": "Call to action",
+        "buy_now": "Buy now",
+        "comment_keyword": "Comment a word",
+        "follow_save": "Follow or save",
+        "click_bio": "Open the link",
+        "none": "None"
+      },
+      "compliance_risk": {
+        "title": "Risk of its claims",
+        "safe": "Safe",
+        "caution_soft_claim": "Take care",
+        "high_risk_banned_claim": "Likely not allowed"
+      },
+      "text_format": {
+        "title": "Format",
+        "text_only": "Only text",
+        "single_image_long_text": "One image and a long text",
+        "carousel_text": "Series of images with text",
+        "thread_chain": "Chain of posts",
+        "screenshot_proof": "Screenshot as proof"
+      },
+      "reading_structure": {
+        "title": "Structure",
+        "short_punchy_lines": "Short lines",
+        "numbered_list": "Numbered list",
+        "story_arc": "Story",
+        "contrast_before_after": "Before and after",
+        "qa_dialogue": "Questions and answers",
+        "mini_essay": "Short essay"
+      },
+      "attachment_type": {
+        "title": "Attached image",
+        "none": "None",
+        "meme_relatable": "Meme",
+        "chat_screenshot": "Screenshot of a chat",
+        "result_photo": "Photo of the result",
+        "infographic_slide": "Infographic",
+        "product_photo": "Photo of the product"
+      },
+      "engagement_driver": {
+        "title": "Why people react",
+        "debate": "To argue",
+        "relatable_tag": "To tag a friend",
+        "save_utility": "To save it for later",
+        "social_currency": "To look good by sharing",
+        "curiosity_comment": "To ask for more"
+      },
+      "voice_tone": {
+        "title": "Tone",
+        "casual_friend": "Like a friend",
+        "expert_calm": "Calm expert",
+        "sarcastic": "Sarcastic",
+        "urgent_news": "Urgent news",
+        "vulnerable_confession": "Honest confession"
+      }
+    },
+    "labelHelp": {
+      "funnel_stage": {
+        "TOFU": "Does not know the product yet; the post draws attention",
+        "MOFU": "Knows the problem and compares solutions",
+        "BOFU": "Only needs a reason to buy now"
+      },
+      "hook_type": {
+        "pain_callout": "Starts with a problem the reader has",
+        "contrarian_claim": "Argues against common advice",
+        "curiosity_gap": "A statement that leaves the key part open",
+        "open_question": "A direct question to the reader",
+        "proof_first": "Starts with a result or a number",
+        "story_relatable": "Starts with a story the reader knows from life",
+        "hot_take": "A short, personal and sharp opinion"
+      },
+      "content_pillar": {
+        "educational": "The reader learns how to do something",
+        "case_study": "Tells what happened to a customer or project",
+        "personal_opinion": "The writer's own view",
+        "behind_the_scenes": "Shows how the work is done",
+        "news_trend": "About something people talk about now"
+      }
+    },
+    "use": "Write from it",
+    "used_one": "Used for {{count}} post",
+    "used_other": "Used for {{count}} posts",
+    "fromPost": "Filled in from your published post. Add its numbers so the app can tell how well it did.",
+    "patterns": {
+      "open": "What wins",
+      "title": "What wins most often",
+      "hint": "{{wins}} of {{count}} labeled posts with a result are winners ({{share}}). Groups with fewer than {{min}} posts are left out. Few posts are only a hint.",
+      "none": "Not enough yet. It needs at least {{min}} posts with the same label and a result, and one of them has to be a winner.",
+      "labels": "Labels",
+      "wins": "Winners",
+      "of": "{{wins}} of {{count}} posts",
+      "use": "Write like this"
+    }
   },
   "browser": {
     "title": "Browser",
@@ -462,7 +810,8 @@
     "futureTime": "Choose a future time",
     "rescheduled": "{{changed}} rescheduled, {{skipped}} skipped",
     "unscheduled": "{{changed}} unscheduled, {{skipped}} skipped",
-    "deleted": "{{changed}} deleted, {{skipped}} skipped"
+    "deleted": "{{changed}} deleted, {{skipped}} skipped",
+    "saveAsSample": "Save as sample"
   },
   "assisted": {
     "start": "Post assisted",
@@ -843,5 +1192,103 @@
     "later": "Later",
     "waiting": "Waiting for posts to finish…",
     "busy": "Publishing in progress. Try again in a moment."
+  },
+  "maker": {
+    "title": "Write from samples",
+    "back": "← All posts",
+    "hint": "New posts based on real posts that did well. Everything is saved as a draft for you to check.",
+    "any": "Any",
+    "brief": "What is this post about?",
+    "briefExample": "For example a trend, an occasion or one point to make. Optional.",
+    "outline": "Basic outline",
+    "noOutline": "Only the outlines of the samples",
+    "save_one": "Save draft",
+    "save_other": "Save {{count}} drafts",
+    "product": {
+      "title": "1. Product",
+      "hint": "AI may only use facts from here, so write only what is true.",
+      "saved": "Saved products",
+      "new": "New product",
+      "name": "Name",
+      "highlights": "Real strengths",
+      "audience": "For whom",
+      "problem": "Problem of the customer",
+      "offer": "Offer",
+      "save": "Save product",
+      "delete": "Delete product",
+      "deleteConfirm": "Delete “{{name}}”? Your posts stay.",
+      "example": {
+        "name": "For example: Sunscreen A",
+        "highlights": "For example: SPF 50, dries in 1 minute, 50 ml",
+        "audience": "For example: office workers with oily skin",
+        "problem": "For example: sunscreen feels sticky and leaves white marks",
+        "offer": "For example: free shipping this week"
+      }
+    },
+    "samples": {
+      "title": "2. Samples",
+      "hint": "Pick up to {{count}}. The suggestions change with the product and the choices above.",
+      "suggested": "Suggested samples",
+      "search": "Find another sample",
+      "found": "Found samples",
+      "nothing": "No other sample matches.",
+      "none": "The library is empty, so choose a basic outline below.",
+      "open": "Add samples",
+      "own": "Picked by you",
+      "reason": {
+        "words": "also about {{words}}",
+        "win": "winner",
+        "recent": "recent",
+        "unused": "not used yet",
+        "platform": "from {{platform}}"
+      }
+    },
+    "write": {
+      "title": "3. Write",
+      "hint": "Write it yourself next to the originals, or let AI write versions and edit them.",
+      "count": "Versions",
+      "withAi": "Write with AI",
+      "running": "Writing…",
+      "notReady": "For AI or a chatbot, enter the product name and pick a sample or an outline.",
+      "version": "Version {{number}}",
+      "remove": "Remove",
+      "add": "Add an empty version",
+      "originals": "Originals",
+      "noOriginals": "Picked samples and outlines appear here."
+    },
+    "chatbot": {
+      "read": "Add the versions",
+      "unreadable": "There are no posts in this answer. Copy the whole answer, including the code block."
+    },
+    "check": {
+      "of": "Check of {{name}}",
+      "nothing": "The automatic check found nothing. Please still read the post.",
+      "copied": "Same words as a sample: {{text}}",
+      "similar": "{{percent}}% of the wording is like one of the samples.",
+      "cliche": "Worn-out words: {{words}}",
+      "number": "Numbers that are not in the product facts: {{numbers}}",
+      "longSentence": "Long for Threads, {{words}} words in one sentence: {{text}}",
+      "longParagraph": "Long for Threads, about {{lines}} lines in one paragraph: {{text}}",
+      "self": {
+        "title": "Check it yourself",
+        "facts": "Every effect, number and offer is true.",
+        "promises": "It promises no certain result.",
+        "voice": "Read aloud, it sounds like a real person.",
+        "ownStory": "The story is ours, not that of the sample."
+      },
+      "ai": {
+        "start": "Check facts with AI",
+        "running": "Checking…",
+        "nothing": "AI found no invented facts or risky promises. It can miss some.",
+        "invented": "Not in the product facts",
+        "risky": "Promises too much"
+      }
+    },
+    "cliches": {
+      "open": "Worn-out words",
+      "title": "Worn-out words",
+      "hint": "One word or phrase per line",
+      "invalid": "Use at most {{count}} lines of up to {{length}} characters."
+    }
   }
 }

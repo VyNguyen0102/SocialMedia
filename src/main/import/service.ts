@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createWriteStream, existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
@@ -24,7 +24,7 @@ import { CodedError } from '../ipc/result';
 import type { MediaService } from '../media/service';
 import type { PostsService } from '../posts/service';
 import type { TargetsRepository } from '../scheduler/targets';
-import { createReport, readWorkbook } from './workbook';
+import { createReport, readPostsFile } from './workbook';
 
 export interface ImportService {
   checkFile(path: string): Promise<ImportCheck>;
@@ -52,7 +52,6 @@ interface CheckedRow extends SourceRow {
   errors: RowError[];
 }
 
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 10 * 60_000;
 const same = (a: string, b: string): boolean =>
   a.normalize('NFC').toLowerCase() === b.normalize('NFC').toLowerCase();
@@ -180,12 +179,7 @@ export function createImportService({
   };
 
   return {
-    async checkFile(path) {
-      if (extname(path).toLowerCase() !== '.xlsx' || (await stat(path)).size > MAX_FILE_BYTES) {
-        return { status: 'rejected', code: 'notXlsx' };
-      }
-      return check(await readWorkbook(await readFile(path)), dirname(path));
-    },
+    checkFile: async (path) => check(await readPostsFile(path), dirname(path)),
     checkAnswer: (answer) => check(parseAnswer(answer), null),
 
     async run(id) {

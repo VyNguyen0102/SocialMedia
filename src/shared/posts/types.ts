@@ -61,6 +61,8 @@ export interface DraftInput {
   link: string;
   accountIds: string[];
   mediaIds?: string[];
+  /** Samples the post is based on. */
+  sampleIds?: string[];
 }
 
 export interface PostInput {

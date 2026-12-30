@@ -1,4 +1,6 @@
 import { isTabsState, NO_TABS, type TabsState } from '../browser/tabs';
+import { DEFAULT_CLICHES, isClicheList } from '../maker/check';
+import { DEFAULT_RESULT_RULES, isResultRules, type ResultRules } from '../samples/result';
 import { isSection, type Section } from '../sections';
 
 /**
@@ -38,6 +40,10 @@ export interface SettingValues {
   'telegram.chatId': string;
   /** Empty means the system's proxy. */
   'telegram.proxyUrl': string;
+  /** When a sample post counts as a winner. */
+  'samples.resultRules': ResultRules;
+  /** Words that a new post should not have. */
+  'maker.cliches': string[];
 }
 
 export type SettingKey = keyof SettingValues;
@@ -75,6 +81,8 @@ export const SETTINGS_SCHEMA: { [K in SettingKey]: SettingDefinition<SettingValu
     validate: matches(/^(https?|socks5):\/\/[^\s/@]+:\d{1,5}$/),
     default: '',
   },
+  'samples.resultRules': { validate: isResultRules, default: DEFAULT_RESULT_RULES },
+  'maker.cliches': { validate: isClicheList, default: DEFAULT_CLICHES },
 };
 
 export function isSettingKey(key: unknown): key is SettingKey {

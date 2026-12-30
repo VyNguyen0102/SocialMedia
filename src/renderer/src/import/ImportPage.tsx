@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { ImportCheck, ImportOutcome } from '../../../shared/import/types';
 import { call, errorText } from '../ipc';
+import { RejectionText, RowErrors } from './CheckResult';
 import { ChatbotPanel } from './ChatbotPanel';
-
-const ERRORS_SHOWN = 100;
 
 export function ImportPage(): React.JSX.Element {
   const { t } = useTranslation();
@@ -73,47 +72,16 @@ export function ImportPage(): React.JSX.Element {
       </details>
 
       {error && <p role="alert">{error}</p>}
-      {check?.status === 'rejected' && (
-        <div role="alert">
-          {check.code !== 'badColumns' && <p>{t(`import.rejected.${check.code}`)}</p>}
-          {check.code === 'badColumns' && check.missing.length > 0 && (
-            <p>{t('import.rejected.missing', { columns: check.missing.join(', ') })}</p>
-          )}
-          {check.code === 'badColumns' && check.unknown.length > 0 && (
-            <p>{t('import.rejected.unknown', { columns: check.unknown.join(', ') })}</p>
-          )}
-        </div>
-      )}
+      {check?.status === 'rejected' && <RejectionText rejection={check} />}
       {preview && !outcome && (
         <section aria-label={t('import.result')}>
           <h2>{t('import.summary', { valid: preview.valid, invalid: preview.invalid })}</h2>
-          {preview.errors.length > 0 && (
-            <table className="status-table">
-              <thead>
-                <tr>
-                  <th>{t('import.row')}</th>
-                  <th>{t('import.column')}</th>
-                  <th>{t('import.problem')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {preview.errors
-                  .slice(0, ERRORS_SHOWN)
-                  .map(({ row, column, code, value }, index) => (
-                    <tr key={index}>
-                      <td>{row}</td>
-                      <td>{column}</td>
-                      <td>{t(`import.error.${code}`, { value })}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          )}
-          {preview.errors.length > ERRORS_SHOWN && (
-            <p className="muted">
-              {t('import.more', { count: preview.errors.length - ERRORS_SHOWN })}
-            </p>
-          )}
+          <RowErrors
+            errors={preview.errors.map(({ row, column, code, value }) => ({
+              ...{ row, column },
+              text: t(`import.error.${code}`, { value }),
+            }))}
+          />
           <div className="actions">
             <button
               className="button primary"

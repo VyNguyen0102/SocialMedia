@@ -1,7 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { AiError } from '../../../src/main/ai/http';
 import type { GenerateRequest } from '../../../src/main/ai/llm';
-import { cleanText, createPostWriter, parsePosts } from '../../../src/main/ai/post-writer';
+import { cleanText, createPostWriter } from '../../../src/main/ai/post-writer';
+import { parsePosts } from '../../../src/shared/ai/posts';
 import { createPromptsRepository } from '../../../src/main/ai/prompts';
 import { runLimited } from '../../../src/shared/ai/generate';
 import { builtInPrompts, mediaPrompt, renderPrompt } from '../../../src/shared/ai/prompts';

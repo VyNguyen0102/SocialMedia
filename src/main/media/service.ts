@@ -21,8 +21,11 @@ const THUMB_SIZE = 320;
 
 /** Implemented by the features that show media in posts. */
 export interface MediaUsageProvider {
-  /** blocking: unfinished posts that need the media. drafts: titles of drafts with it. */
-  getUsage(mediaId: string): { blocking: BlockingUsage[]; drafts: string[] };
+  /**
+   * blocking: unfinished posts that need the media. drafts: titles of drafts with it.
+   * samples: texts of samples with it.
+   */
+  getUsage(mediaId: string): { blocking: BlockingUsage[]; drafts: string[]; samples?: string[] };
   /**
    * Removes the media from drafts and leaves its name in finished posts. Runs in
    * the transaction that deletes the media.
@@ -44,7 +47,7 @@ export interface MediaService {
   /** Copies a file into the library. Never rejects. */
   importFile(path: string, origin?: MediaOrigin): Promise<ImportResult>;
   importData(data: Buffer, name: string, origin: MediaOrigin): Promise<ImportResult>;
-  /** Asks for confirmation if drafts would lose the media. */
+  /** Asks for confirmation if drafts or samples would lose the media. */
   delete(id: string, confirmed: boolean): Promise<DeleteMediaResult>;
   setUsageProvider(provider: MediaUsageProvider): void;
 }
@@ -278,9 +281,11 @@ export function createMediaService({
     delete: (id, confirmed) =>
       inQueue(async () => {
         const item = get(id);
-        const { blocking, drafts } = usageProvider.getUsage(id);
+        const { blocking, drafts, samples = [] } = usageProvider.getUsage(id);
         if (blocking.length > 0) return { status: 'blocked', usages: blocking };
-        if (drafts.length > 0 && !confirmed) return { status: 'needs_confirm', drafts };
+        if (drafts.length + samples.length > 0 && !confirmed) {
+          return { status: 'needs_confirm', drafts, samples };
+        }
 
         const db = getDb();
         db.transaction(() => {

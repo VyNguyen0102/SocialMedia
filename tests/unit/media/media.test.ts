@@ -190,7 +190,7 @@ describe('delete', () => {
   it('TC-7: drafts need a confirmation', async () => {
     const t = await withItem({ blocking: [], drafts: ['One', 'Two'] });
     const asked = await t.media.delete(t.item.id, false);
-    expect(asked).toEqual({ status: 'needs_confirm', drafts: ['One', 'Two'] });
+    expect(asked).toEqual({ status: 'needs_confirm', drafts: ['One', 'Two'], samples: [] });
     expect(t.files()).toHaveLength(2);
     expect(await t.media.delete(t.item.id, true)).toEqual({ status: 'deleted' });
     expect(t.release.mock.calls).toEqual([[t.item]]);

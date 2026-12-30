@@ -96,6 +96,9 @@ export function PostsPage(): React.JSX.Element {
   return (
     <>
       <PostsHeader>
+        <Link className="button" to="/posts/maker">
+          {t('maker.title')}
+        </Link>
         <AiButton kind="llm" onClick={() => setGenerating(true)}>
           {t('generate.open')}
         </AiButton>

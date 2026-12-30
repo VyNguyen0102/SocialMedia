@@ -47,12 +47,28 @@ export function DeleteMediaDialog({ item, onClose }: DeleteMediaDialogProps): Re
         </>
       ) : result?.status === 'needs_confirm' ? (
         <>
-          <p>{t('media.deleteDrafts')}</p>
-          <ul>
-            {result.drafts.map((title, index) => (
-              <li key={index}>{title || t('posts.untitled')}</li>
-            ))}
-          </ul>
+          {result.drafts.length > 0 && (
+            <>
+              <p>{t('media.deleteDrafts')}</p>
+              <ul>
+                {result.drafts.map((title, index) => (
+                  <li key={index}>{title || t('posts.untitled')}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {result.samples.length > 0 && (
+            <>
+              <p>{t('media.deleteSamples')}</p>
+              <ul>
+                {result.samples.map((text, index) => (
+                  <li key={index} className="post-text">
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       ) : (
         <p>{t('media.deleteConfirm', { name: item.originalName })}</p>

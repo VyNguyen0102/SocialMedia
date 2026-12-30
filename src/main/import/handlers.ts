@@ -15,15 +15,20 @@ export interface ImportHandlerDeps {
   onImported: () => void;
 }
 
+/** Asks where to save a file. Returns false if the user cancels. */
+export async function saveAs(
+  chooseTarget: ImportHandlerDeps['chooseTarget'],
+  name: string,
+  create: () => Promise<Buffer>,
+): Promise<boolean> {
+  const path = await chooseTarget(name);
+  if (path === null) return false;
+  await writeFile(path, await create());
+  return true;
+}
+
 export function createImportHandlers(deps: ImportHandlerDeps): IpcHandlers {
   const { service, chooseFile, chooseTarget, getLanguage, onImported } = deps;
-  /** Returns whether the file was saved. */
-  const saveAs = async (name: string, create: () => Promise<Buffer>): Promise<boolean> => {
-    const path = await chooseTarget(name);
-    if (path === null) return false;
-    await writeFile(path, await create());
-    return true;
-  };
   return {
     'import:chooseFile': () =>
       toIpcResultAsync(async (): Promise<ImportCheck | null> => {
@@ -38,8 +43,10 @@ export function createImportHandlers(deps: ImportHandlerDeps): IpcHandlers {
         return outcome;
       }),
     'import:saveTemplate': () =>
-      toIpcResultAsync(() => saveAs('posts-template.xlsx', () => createTemplate(getLanguage()))),
+      toIpcResultAsync(() =>
+        saveAs(chooseTarget, 'posts-template.xlsx', () => createTemplate(getLanguage())),
+      ),
     'import:saveReport': (_event, { id }) =>
-      toIpcResultAsync(() => saveAs('import-errors.xlsx', () => service.report(id))),
+      toIpcResultAsync(() => saveAs(chooseTarget, 'import-errors.xlsx', () => service.report(id))),
   };
 }

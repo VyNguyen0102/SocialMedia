@@ -144,6 +144,7 @@ describe('deleting accounts and media', () => {
     expect(await t.media.delete(two, false)).toEqual({
       status: 'needs_confirm',
       drafts: ['Draft'],
+      samples: [],
     });
     expect(await t.media.delete(two, true)).toEqual({ status: 'deleted' });
     expect(t.posts.get(id).media.map((item) => item.id)).toEqual([one, three]);

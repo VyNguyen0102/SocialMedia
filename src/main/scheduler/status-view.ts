@@ -48,7 +48,7 @@ type Row = Omit<TargetRow, 'title' | 'hasPermalink'> & {
 
 const TIME = "CASE t.status WHEN 'posted' THEN t.posted_at ELSE t.scheduled_at END";
 const SELECT = `SELECT t.id, t.post_id AS postId, t.account_id AS accountId,
-  t.account_name AS accountName, t.status, ${TIME} AS time, t.last_error AS lastError,
+  t.account_name AS accountName, t.account_platform AS platform, t.status, ${TIME} AS time, t.last_error AS lastError,
   t.last_error_code AS lastErrorCode, t.permalink, p.text, p.link
   FROM post_targets t JOIN posts p ON p.id = t.post_id`;
 

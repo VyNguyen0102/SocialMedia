@@ -4,11 +4,11 @@ import {
   type GeneratePostsResult,
   type VariationResult,
 } from '../../shared/ai/generate';
+import { parsePosts } from '../../shared/ai/posts';
 import { builtInPromptId, renderPrompt } from '../../shared/ai/prompts';
 import type { Account } from '../../shared/accounts/types';
 import { PLATFORM_NAMES } from '../../shared/accounts/types';
 import { TEXT_MAX } from '../../shared/platforms/limits';
-import { countCharacters, isWebLink } from '../../shared/posts/rules';
 import type { UiLanguage } from '../../shared/settings/schema';
 import { CodedError } from '../ipc/result';
 import type { PostsService } from '../posts/service';
@@ -31,65 +31,12 @@ export interface PostWriter {
   writeVariation(baseText: string, accountId: string): Promise<VariationResult>;
 }
 
-interface PostIdea {
-  text: string;
-  link: string;
-}
-
 const MAX_TOKENS = 8192;
 const RAW_LENGTH = 2000;
 const SYSTEM =
   'Reply with only a JSON array of objects {"text": string, "link"?: string}, one object per post. No other text.';
 const correction = (count: number): string =>
   `Your previous reply was not a valid JSON array. Reply with only a JSON array of ${count} objects, each with a "text" field.`;
-
-/** The end of the array that starts at the given bracket, or -1. */
-function arrayEnd(text: string, start: number): number {
-  let depth = 0;
-  let inString = false;
-  for (let index = start; index < text.length; index++) {
-    const char = text[index];
-    if (inString) {
-      if (char === '\\') index++;
-      else if (char === '"') inString = false;
-    } else if (char === '"') inString = true;
-    else if (char === '[') depth++;
-    else if (char === ']' && --depth === 0) return index;
-  }
-  return -1;
-}
-
-function toIdea(item: unknown): PostIdea | null {
-  const object = (typeof item === 'string' ? { text: item } : item) as {
-    text?: unknown;
-    link?: unknown;
-  } | null;
-  if (typeof object?.text !== 'string') return null;
-  const text = object.text.trim();
-  if (text === '' || countCharacters(text) > TEXT_MAX.facebook) return null;
-  if (object.link === undefined || object.link === null || object.link === '') {
-    return { text, link: '' };
-  }
-  return typeof object.link === 'string' && isWebLink(object.link.trim())
-    ? { text, link: object.link.trim() }
-    : null;
-}
-
-/** Posts from the first array in an answer that has any. Prose and code fences are ignored. */
-export function parsePosts(answer: string, count: number): PostIdea[] {
-  for (let start = answer.indexOf('['); start >= 0; start = answer.indexOf('[', start + 1)) {
-    const end = arrayEnd(answer, start);
-    if (end < 0) continue;
-    try {
-      const items = JSON.parse(answer.slice(start, end + 1)) as unknown[];
-      const ideas = items.flatMap((item) => toIdea(item) ?? []);
-      if (ideas.length > 0) return ideas.slice(0, count);
-    } catch {
-      // A bracket in the prose.
-    }
-  }
-  return [];
-}
 
 /** Removes the code fence or the quotes some models put around a text. */
 export function cleanText(answer: string): string {

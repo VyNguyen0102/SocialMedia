@@ -1,3 +1,4 @@
+import type { Platform } from '../accounts/types';
 import type { VideoViolation } from '../media/video-rules';
 import type { PostStatus } from '../posts/types';
 import type { QueueRules, SlotProblem } from './slots';
@@ -83,6 +84,7 @@ export interface TargetRow {
   title: string;
   accountId: string | null;
   accountName: string;
+  platform: Platform;
   status: PostStatus;
   /** When it goes out, or went out if it is posted. ISO time. */
   time: string | null;
