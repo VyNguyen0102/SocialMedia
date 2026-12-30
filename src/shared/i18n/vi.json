@@ -457,6 +457,8 @@
   },
   "assisted": {
     "start": "Đăng có hỗ trợ",
+    "continue": "Tiếp tục đăng",
+    "cancel": "Hủy đăng",
     "working": "Đang điền bài…",
     "review": "Hãy xem lại rồi tự bấm Đăng trên Facebook",
     "posted": "Tôi đã đăng",

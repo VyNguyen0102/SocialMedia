@@ -466,6 +466,8 @@
   },
   "assisted": {
     "start": "Post assisted",
+    "continue": "Continue posting",
+    "cancel": "Cancel posting",
     "working": "Filling in the post…",
     "review": "Review and click Post on Facebook",
     "posted": "I posted it",

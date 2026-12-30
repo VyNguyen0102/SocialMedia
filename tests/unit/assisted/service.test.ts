@@ -66,6 +66,21 @@ it.each(['draft', 'scheduled', 'due', 'overdue'] as const)(
   },
 );
 
+it('a post that waits for the user can be deleted once confirmed', async () => {
+  const t = setup();
+  const id = t.target(t.lan);
+  const postId = String(t.row(id)['post_id']);
+  t.assisted.start(id);
+  await t.review();
+  expect(t.posts.delete(postId, false)).toEqual({
+    status: 'needs_confirm',
+    counts: { publishing: 1 },
+  });
+  expect(t.assisted.list()).toHaveLength(1);
+  expect(t.posts.delete(postId, true)).toEqual({ status: 'deleted' });
+  expect(t.row(id)).toBeUndefined();
+});
+
 it.each<PostStatus>(['publishing', 'posted', 'failed', 'skipped'])(
   'TC-11: does not start from %s',
   (status) => {

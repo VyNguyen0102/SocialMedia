@@ -139,6 +139,34 @@ for (const roles of [true, false]) {
   });
 }
 
+test('SOC-15: a post left on the website can be continued, cancelled or deleted', async () => {
+  facebook.setHome(composerPage());
+  seed('draft');
+  const page = await launch();
+  const posts = page.getByRole('link', { name: 'Posts', exact: true });
+  await start(page);
+  await review(page);
+  await posts.click();
+  await takeScreenshot(page, 'SOC-15-left');
+  await page.getByRole('button', { name: 'Continue posting: Lan' }).click();
+  await review(page);
+  await posts.click();
+  await page.getByRole('button', { name: 'Cancel posting: Lan' }).click();
+  await expect(page.locator('.post .badge').first()).toHaveText('Draft');
+
+  await page.getByRole('button', { name: 'Post assisted: Lan' }).click();
+  await review(page);
+  await posts.click();
+  await page.locator('.post').getByRole('button', { name: 'Delete' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Delete anyway' }).click();
+  await expect(page.locator('.post')).toHaveCount(0);
+  await page.evaluate("location.hash = '#/accounts/browser'");
+  await expect(page.locator('.browser-tab')).toHaveCount(1);
+  await expect(banner(page)).toHaveCount(0);
+});
+
 test('SOC-15: without a composer, the post is handed to the user', async () => {
   facebook.setHome('<h1>Nothing here</h1>');
   seed();

@@ -351,7 +351,10 @@ async function start(): Promise<void> {
 
   const mediaFolder = join(app.getPath('userData'), 'media');
   const media = createMediaService({ getDb, folder: mediaFolder });
-  const posts = createPostsService({ getDb, accounts, media });
+  const posts = createPostsService({
+    ...{ getDb, accounts, media },
+    cancelAssisted: (targetId) => assisted.finish(targetId, 'cancelled'),
+  });
   media.setUsageProvider(posts.mediaUsage);
   deletion.addHook(posts.accountDeleteHook);
 

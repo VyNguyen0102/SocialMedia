@@ -45,12 +45,19 @@ export interface PostsServiceDeps {
   getDb: () => Db;
   accounts: Pick<AccountsRepository, 'get'>;
   media: Pick<MediaService, 'get'>;
+  /** Ends posting by hand, if it is going on for this target. */
+  cancelAssisted?: (targetId: string) => void;
 }
 
 const NEEDS_ACCOUNT: PostStatus[] = ['scheduled', 'due', 'overdue', 'publishing'];
 const NEEDS_MEDIA: PostStatus[] = [...NEEDS_ACCOUNT, 'failed'];
 
-export function createPostsService({ getDb, accounts, media }: PostsServiceDeps): PostsService {
+export function createPostsService({
+  getDb,
+  accounts,
+  media,
+  cancelAssisted = () => undefined,
+}: PostsServiceDeps): PostsService {
   const mediaOf = (id: string): PostMedia =>
     getDb()
       .prepare<[string], PostMedia>(
@@ -257,10 +264,18 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
 
     delete(id, confirmed) {
       const { targets } = get(id);
-      if (contentLock(targets) === 'publishing') return { status: 'publishing' };
+      // Posting by hand waits for the user, so only the app's own publishing blocks.
+      const automatic = getDb()
+        .prepare(
+          `SELECT 1 FROM post_targets
+           WHERE post_id = ? AND status = 'publishing' AND assisted_from_status IS NULL`,
+        )
+        .get(id);
+      if (automatic) return { status: 'publishing' };
       if (!isDraft(targets) && !confirmed) {
         return { status: 'needs_confirm', counts: countStatuses(targets) };
       }
+      for (const target of targets) cancelAssisted(target.id);
       getDb().prepare('DELETE FROM posts WHERE id = ?').run(id);
       return { status: 'deleted' };
     },
