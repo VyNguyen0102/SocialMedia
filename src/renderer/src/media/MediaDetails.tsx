@@ -1,0 +1,54 @@
+import { useTranslation } from 'react-i18next';
+import { mediaUrl, type MediaItem } from '../../../shared/media/types';
+import { formatSize } from './useMedia';
+
+interface MediaDetailsProps {
+  item: MediaItem;
+  parent: MediaItem | undefined;
+  onOpen: (id: string) => void;
+  onDelete: () => void;
+}
+
+export function MediaDetails({
+  item,
+  parent,
+  onOpen,
+  onDelete,
+}: MediaDetailsProps): React.JSX.Element {
+  const { t, i18n } = useTranslation();
+  const rows = [
+    [t('media.dimensions'), `${item.width}×${item.height}`],
+    [t('media.size'), formatSize(item.size, i18n.language)],
+    [t('media.type'), item.mime],
+    [t('media.sourceLabel'), t(`media.source.${item.source}`)],
+    [t('media.added'), new Date(item.createdAt).toLocaleString(i18n.language)],
+    ...(item.prompt === null ? [] : [[t('media.prompt'), item.prompt]]),
+  ];
+  return (
+    <aside className="media-details" aria-label={t('media.details')}>
+      <img src={mediaUrl(item)} alt={item.originalName} />
+      <h2>{item.originalName}</h2>
+      <dl>
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt className="muted">{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+        {parent && (
+          <div>
+            <dt className="muted">{t('media.parent')}</dt>
+            <dd>
+              <button className="link" onClick={() => onOpen(parent.id)}>
+                {parent.originalName}
+              </button>
+            </dd>
+          </div>
+        )}
+      </dl>
+      <button className="button danger" onClick={onDelete}>
+        {t('common.delete')}
+      </button>
+    </aside>
+  );
+}

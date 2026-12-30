@@ -1,0 +1,263 @@
+{
+  "nav": {
+    "main": "Chính",
+    "accounts": "Tài khoản",
+    "posts": "Bài viết",
+    "calendar": "Lịch",
+    "media": "Thư viện",
+    "settings": "Cài đặt"
+  },
+  "app": {
+    "version": "Phiên bản {{version}}"
+  },
+  "placeholder": {
+    "calendar": "Nơi xem và dời lịch đăng bài. Trang này chưa được làm."
+  },
+  "settings": {
+    "general": {
+      "title": "Chung",
+      "language": "Ngôn ngữ",
+      "languageHint": "Thay đổi có hiệu lực ngay."
+    },
+    "facebook": {
+      "title": "Facebook",
+      "appId": "Meta App ID",
+      "appSecret": "App Secret",
+      "secretSaved": "Đã lưu: {{masked}}",
+      "secretHint": "Được mã hóa và lưu trên máy này. Nhập giá trị mới để thay thế.",
+      "version": "Phiên bản Graph API",
+      "versionHint": "Để trống để dùng mặc định {{version}}.",
+      "reset": "Về mặc định",
+      "saved": "Đã lưu",
+      "invalidAppId": "App ID chỉ gồm chữ số.",
+      "invalidVersion": "Dùng dạng v26.0",
+      "checklist": "Cài đặt ứng dụng Meta của bạn",
+      "docs": "Mở hướng dẫn",
+      "steps": {
+        "product": "Thêm sản phẩm Facebook Login.",
+        "clientOAuth": "Bật “Client OAuth Login”.",
+        "embeddedOAuth": "Bật “Embedded Browser OAuth Login”.",
+        "redirectUri": "Thêm https://www.facebook.com/connect/login_success.html vào “Valid OAuth Redirect URIs”.",
+        "devMode": "Ở chế độ Development, bạn phải là quản trị viên của cả ứng dụng lẫn các trang."
+      }
+    },
+    "logs": {
+      "title": "Nhật ký",
+      "level": "Mức",
+      "all": "Mọi mức",
+      "refresh": "Tải lại",
+      "openFolder": "Mở thư mục log",
+      "folderError": "Không mở được thư mục log: {{error}}",
+      "readError": "Không đọc được file log: {{reason}}",
+      "malformed_other": "Đã bỏ qua {{count}} dòng lỗi định dạng",
+      "empty": "Chưa có mục nào"
+    }
+  },
+  "common": {
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "save": "Lưu",
+    "delete": "Xóa",
+    "retry": "Thử lại"
+  },
+  "errors": {
+    "UNKNOWN_SETTING": "Cài đặt này không tồn tại.",
+    "INVALID_SETTING_VALUE": "Giá trị này không hợp lệ.",
+    "SECURE_STORAGE_UNAVAILABLE": "Kho lưu trữ an toàn của máy không dùng được nên không thể lưu.",
+    "SECRET_UNREADABLE": "Không đọc được giá trị đã lưu. Hãy nhập lại.",
+    "SECRET_VALUE_EMPTY": "Hãy nhập giá trị trước.",
+    "INVALID_SECRET_KEY": "Không thể lưu giá trị này ở đây.",
+    "NOT_FOUND": "Mục này không còn tồn tại.",
+    "INVALID_ACCOUNT_NAME": "Hãy nhập tên từ 1 đến 100 ký tự.",
+    "TAG_NAME_REQUIRED": "Hãy nhập tên nhãn",
+    "TAG_NAME_TOO_LONG": "Tối đa 30 ký tự",
+    "TAG_NAME_TAKEN": "Đã có nhãn trùng tên",
+    "INVALID_TAG_COLOR": "Hãy chọn một màu có sẵn.",
+    "INTERNAL_ERROR": "Đã có lỗi. Hãy thử lại.",
+    "INVALID_POST": "Không lưu được bài này. Hãy kiểm tra lại nội dung.",
+    "POST_PUBLISHING": "Bài đang được đăng, hãy thử lại sau",
+    "INVALID_ADDRESS": "Hãy nhập một địa chỉ web, ví dụ facebook.com"
+  },
+  "accounts": {
+    "addFanpage": "Thêm fanpage",
+    "addPersonal": "Thêm trang cá nhân",
+    "emptyTitle": "Chưa có tài khoản nào",
+    "emptyText": "Thêm fanpage hoặc trang cá nhân để bắt đầu.",
+    "noMatch": "Không có tài khoản nào khớp bộ lọc",
+    "clearFilters": "Xóa bộ lọc",
+    "search": "Tìm tài khoản",
+    "logIn": "Đăng nhập",
+    "sameUser": "Trùng người dùng Facebook với {{name}}",
+    "type": {
+      "fanpage": "Fanpage",
+      "personal": "Trang cá nhân",
+      "business": "Doanh nghiệp",
+      "profile": "Hồ sơ"
+    },
+    "status": {
+      "ok": "Đã kết nối",
+      "token_expired": "Hết hạn token",
+      "logged_out": "Chưa đăng nhập",
+      "checkpoint": "Bị checkpoint",
+      "unknown": "Chưa kiểm tra"
+    },
+    "reconnect": "Kết nối lại",
+    "open": "Mở",
+    "markResolved": "Đã xử lý xong",
+    "checkNow": "Kiểm tra ngay",
+    "checking": "Đang kiểm tra…",
+    "checkFailed": "Lần kiểm tra gần nhất bị lỗi: {{time}}",
+    "showAll": "Hiện tất cả",
+    "attention_other": "{{count}} tài khoản cần xử lý",
+    "reason": {
+      "TOKEN_EXPIRED": "Token đã hết hạn",
+      "PERMISSION_REVOKED": "Quyền đã bị thu hồi hoặc bạn không còn là quản trị viên",
+      "PAGE_UNAVAILABLE": "Trang đã bị xóa hoặc không truy cập được"
+    },
+    "list": "Danh sách"
+  },
+  "personal": {
+    "name": "Tên hiển thị",
+    "hint": "Tên này chỉ để bạn dễ nhận ra. Cửa sổ Facebook sẽ mở ra để bạn đăng nhập.",
+    "submit": "Tiếp tục đăng nhập"
+  },
+  "deleteAccount": {
+    "title": "Xóa tài khoản",
+    "confirm": "Xóa “{{name}}” khỏi app? Thông tin đăng nhập đã lưu cũng bị xóa. Trên Facebook không mất gì.",
+    "blocked_other": "Tài khoản này còn {{count}} bài đã lên lịch. Hãy hủy lịch hoặc chuyển bài trước."
+  },
+  "tags": {
+    "tags": "Nhãn",
+    "manage": "Quản lý nhãn",
+    "filter": "Lọc theo nhãn",
+    "none": "Chưa có nhãn. Hãy tạo trong Quản lý nhãn.",
+    "newName": "Tên nhãn mới",
+    "create": "Tạo",
+    "name": "Tên nhãn",
+    "color": "Màu",
+    "edit": "Sửa {{name}}",
+    "deleteNamed": "Xóa {{name}}",
+    "remove": "Bỏ {{name}}",
+    "confirmDelete_other": "Nhãn “{{name}}” đang gắn cho {{count}} tài khoản. Xóa nhãn?"
+  },
+  "facebook": {
+    "intro": "Đăng nhập Facebook rồi chọn các trang app được quản lý.",
+    "connect": "Kết nối Facebook",
+    "different": "Dùng tài khoản Facebook khác",
+    "waiting": "Hãy hoàn tất đăng nhập trong cửa sổ Facebook…",
+    "missingBoth": "Hãy nhập Meta App ID và App Secret trước.",
+    "missingAppId": "Hãy nhập Meta App ID trước.",
+    "missingAppSecret": "Hãy nhập Meta App Secret trước.",
+    "openSettings": "Mở cài đặt Facebook",
+    "cancelled": "Đã hủy đăng nhập Facebook",
+    "configError": "Ứng dụng Meta của bạn chưa được cài đặt cho kiểu đăng nhập này",
+    "stateMismatch": "Không xác minh được phản hồi đăng nhập (state không khớp)",
+    "noPages": "Không tìm thấy trang nào",
+    "noPagesHint": "Hãy chọn các trang trong cửa sổ Facebook, hoặc dùng tài khoản Facebook khác. Bạn phải là quản trị viên của trang. Trang thuộc Business Portfolio cần thêm quyền business_management.",
+    "missingScopes": "Facebook chưa cấp các quyền sau nên một số tính năng sẽ không chạy: {{scopes}}",
+    "choosePages": "Chọn trang cần thêm",
+    "addPages_other": "Thêm {{count}} trang",
+    "reconnectTitle": "Kết nối lại {{name}}",
+    "reconnectIntro": "Đăng nhập lại Facebook để gia hạn quyền truy cập trang này.",
+    "pageNotFound": "Không thấy trang này trong tài khoản Facebook vừa đăng nhập"
+  },
+  "media": {
+    "upload": "Tải lên",
+    "uploading": "Đang tải lên…",
+    "emptyTitle": "Chưa có ảnh nào",
+    "emptyText": "Tải ảnh lên hoặc kéo thả vào đây.",
+    "noMatch": "Không có mục nào khớp bộ lọc.",
+    "search": "Tìm trong thư viện",
+    "kindLabel": "Loại",
+    "kind": {
+      "all": "Mọi loại",
+      "image": "Ảnh",
+      "video": "Video"
+    },
+    "sourceLabel": "Nguồn",
+    "source": {
+      "all": "Mọi nguồn",
+      "upload": "Tải lên",
+      "generated": "AI tạo",
+      "edited": "Đã chỉnh sửa"
+    },
+    "summary": "Đã thêm {{added}}, trùng {{duplicate}}, từ chối {{rejected}}",
+    "reject": {
+      "FILE_TOO_LARGE": "File lớn hơn 30 MB",
+      "UNSUPPORTED_FORMAT": "Định dạng không được hỗ trợ",
+      "INVALID_IMAGE": "File ảnh không hợp lệ",
+      "IMPORT_FAILED": "Không thêm được file này"
+    },
+    "details": "Chi tiết",
+    "dimensions": "Kích thước",
+    "size": "Dung lượng",
+    "type": "Định dạng",
+    "added": "Ngày thêm",
+    "prompt": "Prompt",
+    "parent": "Chỉnh sửa từ",
+    "deleteTitle": "Xóa khỏi thư viện",
+    "deleteConfirm": "Xóa “{{name}}” khỏi thư viện?",
+    "deleteBlocked": "Các bài sau còn cần mục này:",
+    "deleteDrafts": "Các bản nháp sau sẽ mất mục này:",
+    "deleteAnyway": "Vẫn xóa"
+  },
+  "posts": {
+    "untitled": "Bài chưa có nội dung",
+    "status": {
+      "draft": "Bản nháp",
+      "scheduled": "Đã lên lịch",
+      "due": "Đến giờ đăng",
+      "overdue": "Quá giờ",
+      "publishing": "Đang đăng",
+      "posted": "Đã đăng",
+      "failed": "Lỗi",
+      "skipped": "Đã bỏ qua"
+    },
+    "new": "Bài mới",
+    "edit": "Sửa bài",
+    "back": "← Tất cả bài",
+    "emptyTitle": "Chưa có bài nào",
+    "emptyText": "Soạn bài một lần rồi chọn các tài khoản cần đăng.",
+    "targetCount_other": "{{count}} nơi đăng",
+    "mixed": "Nhiều trạng thái: {{statuses}}",
+    "text": "Nội dung",
+    "link": "Liên kết",
+    "addMedia": "Thêm ảnh",
+    "addSelected": "Thêm {{count}}",
+    "moveLeft": "Chuyển {{name}} sang trái",
+    "moveRight": "Chuyển {{name}} sang phải",
+    "deletedMedia": "Ảnh đã xóa",
+    "deletedAccount": "Tài khoản đã xóa",
+    "targets": "Đăng lên ({{count}})",
+    "emptyTag": "Không có tài khoản nào gắn nhãn này",
+    "saveDraft": "Lưu nháp",
+    "lock": {
+      "posted": "Bài đã đăng lên một số tài khoản nên không sửa nội dung được nữa",
+      "publishing": "Bài đang được đăng, hãy thử lại sau"
+    },
+    "problem": {
+      "EMPTY_POST": "Hãy thêm nội dung, ảnh hoặc liên kết",
+      "INVALID_LINK": "Hãy nhập liên kết http hoặc https hợp lệ",
+      "TEXT_TOO_LONG": "Nội dung quá dài so với giới hạn của Facebook",
+      "TOO_MANY_IMAGES": "Tối đa 10 ảnh",
+      "TOO_MANY_VIDEOS": "Mỗi bài chỉ được một video",
+      "MIXED_MEDIA": "Không thể dùng chung ảnh và video"
+    },
+    "deleteTitle": "Xóa bài",
+    "deleteConfirm": "Xóa bài này?",
+    "deleteActive": "Bài này có nơi đăng không còn là bản nháp: {{statuses}}. Lịch sử của bài cũng bị xóa khỏi thống kê. Bài trên Facebook vẫn còn.",
+    "deleteAnyway": "Vẫn xóa"
+  },
+  "browser": {
+    "title": "Trình duyệt",
+    "close": "Đóng {{name}}",
+    "back": "Quay lại",
+    "forward": "Đi tới",
+    "reload": "Tải lại",
+    "address": "Địa chỉ",
+    "layout": "Bố cục",
+    "panes_other": "{{count}} khung",
+    "emptyTitle": "Chưa mở tab nào",
+    "emptyText": "Bấm Mở ở một trang cá nhân trong danh sách. Mỗi trang giữ phiên đăng nhập riêng."
+  }
+}

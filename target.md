@@ -7,3 +7,5 @@
 - quy trình sẽ là tự tạo bài viết (nếu người dùng settup llm) hoặc tự import bài viết từ excel cung cấp prompt cho người dùng làm
 - hình ảnh có thể do người dùng tự cung cấp hoặc tự generate có thể thay đổi prompt
 - video có thể do người dùng tự cung cấp hoặc tự generate (nếu cung cấp trình video) - có thể config prompt
+ có thể kết nối với bot telegram để nhắc người dùng đăng bài
+

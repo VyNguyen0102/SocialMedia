@@ -9,6 +9,22 @@
  * src/preload/api.ts, src/main/ipc/register.ts and src/main/ipc/events.ts.
  */
 
+import type { AccountsData, DeleteAccountResult, Tag } from '../accounts/types';
+import type { ConnectResult, ReconnectResult, SetupStep } from '../facebook/types';
+import type { BrowserAction, BrowserInfo, Layout, PaneBounds } from '../browser/tabs';
+import type { LogLevel, LogPage } from '../logging/types';
+import type { DeleteMediaResult, ImportResult, MediaItem } from '../media/types';
+import type { DeletePostResult, Post, PostInput } from '../posts/types';
+import type {
+  SecretDeleted,
+  SecretEntry,
+  SecretRef,
+  SecretSaved,
+  SecretStatus,
+} from '../secrets/types';
+import type { SettingKey, SettingSetRequest, SettingValue } from '../settings/schema';
+import type { IpcResult } from './errors';
+
 /** Describes one request/response channel. */
 export interface ChannelSpec<Args extends unknown[], Res> {
   args: Args;
@@ -18,11 +34,67 @@ export interface ChannelSpec<Args extends unknown[], Res> {
 /** Request/response channel map: channel name -> argument and response types. */
 export interface IpcChannelMap {
   'app:getVersion': ChannelSpec<[], string>;
+  'settings:get': ChannelSpec<[{ key: SettingKey }], IpcResult<SettingValue<SettingKey>>>;
+  'settings:set': ChannelSpec<[SettingSetRequest], IpcResult<SettingValue<SettingKey>>>;
+  'secrets:set': ChannelSpec<[SecretEntry], IpcResult<SecretSaved>>;
+  'secrets:get': ChannelSpec<[SecretRef], IpcResult<SecretStatus>>;
+  'secrets:delete': ChannelSpec<[SecretRef], IpcResult<SecretDeleted>>;
+  'accounts:list': ChannelSpec<[], IpcResult<AccountsData>>;
+  'accounts:addPersonal': ChannelSpec<[{ name: string }], IpcResult<{ id: string }>>;
+  'accounts:openLogin': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  /** Starts a check of all accounts; accounts:changed reports the start and the end. */
+  'accounts:checkNow': ChannelSpec<[], IpcResult<void>>;
+  /** Ends the checkpoint status of a personal profile. */
+  'accounts:markResolved': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  'accounts:setTag': ChannelSpec<
+    [{ accountId: string; tagId: string; assigned: boolean }],
+    IpcResult<void>
+  >;
+  'accounts:countBlocking': ChannelSpec<[{ id: string }], IpcResult<number>>;
+  'accounts:delete': ChannelSpec<[{ id: string }], IpcResult<DeleteAccountResult>>;
+  'tags:create': ChannelSpec<[{ name: string; color?: string }], IpcResult<Tag>>;
+  'tags:update': ChannelSpec<[Tag], IpcResult<Tag>>;
+  'tags:delete': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  'facebook:connect': ChannelSpec<[{ differentAccount: boolean }], IpcResult<ConnectResult>>;
+  /** Gets a new token for a connected page. */
+  'facebook:reconnect': ChannelSpec<
+    [{ accountId: string; differentAccount: boolean }],
+    IpcResult<ReconnectResult>
+  >;
+  /** Returns the number of saved pages. */
+  'facebook:savePages': ChannelSpec<[{ ids: string[] }], IpcResult<number>>;
+  'facebook:openDocs': ChannelSpec<[{ step: SetupStep }], IpcResult<void>>;
+  'media:list': ChannelSpec<[], IpcResult<MediaItem[]>>;
+  /** Paths come from window.api.getPathForFile(). One result per path. */
+  'media:import': ChannelSpec<[{ paths: string[] }], IpcResult<ImportResult[]>>;
+  'media:delete': ChannelSpec<[{ id: string; confirmed: boolean }], IpcResult<DeleteMediaResult>>;
+  'posts:list': ChannelSpec<[], IpcResult<Post[]>>;
+  'posts:get': ChannelSpec<[{ id: string }], IpcResult<Post>>;
+  /** Returns the id of the post. */
+  'posts:save': ChannelSpec<[PostInput], IpcResult<string>>;
+  'posts:delete': ChannelSpec<[{ id: string; confirmed: boolean }], IpcResult<DeletePostResult>>;
+  'logs:write': ChannelSpec<[{ level: LogLevel; message: string }], void>;
+  'logs:read': ChannelSpec<[{ level: LogLevel | 'all' }], IpcResult<LogPage>>;
+  /** Returns an error text, or '' if the folder was opened. */
+  'logs:openFolder': ChannelSpec<[], IpcResult<string>>;
+  'browser:get': ChannelSpec<[], IpcResult<BrowserInfo>>;
+  'browser:open': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  'browser:activate': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  'browser:close': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  'browser:setLayout': ChannelSpec<[{ layout: Layout }], IpcResult<void>>;
+  'browser:run': ChannelSpec<[{ id: string; action: BrowserAction }], IpcResult<void>>;
+  'browser:navigate': ChannelSpec<[{ id: string; address: string }], IpcResult<void>>;
+  'browser:setBounds': ChannelSpec<[PaneBounds[]], IpcResult<void>>;
 }
 
 /** Event map: event name -> payload type. */
 export interface IpcEventMap {
   'app:ready': { version: string };
+  /** Accounts, their tags or their status changed. */
+  'accounts:changed': null;
+  'media:changed': null;
+  'posts:changed': null;
+  'browser:changed': null;
 }
 
 export type IpcChannel = keyof IpcChannelMap;
@@ -38,11 +110,53 @@ export type IpcEventPayload<E extends IpcEvent> = IpcEventMap[E];
  */
 export const IPC_CHANNELS = {
   'app:getVersion': true,
+  'settings:get': true,
+  'settings:set': true,
+  'secrets:set': true,
+  'secrets:get': true,
+  'secrets:delete': true,
+  'accounts:list': true,
+  'accounts:addPersonal': true,
+  'accounts:openLogin': true,
+  'accounts:checkNow': true,
+  'accounts:markResolved': true,
+  'accounts:setTag': true,
+  'accounts:countBlocking': true,
+  'accounts:delete': true,
+  'tags:create': true,
+  'tags:update': true,
+  'tags:delete': true,
+  'facebook:connect': true,
+  'facebook:reconnect': true,
+  'facebook:savePages': true,
+  'facebook:openDocs': true,
+  'media:list': true,
+  'media:import': true,
+  'media:delete': true,
+  'posts:list': true,
+  'posts:get': true,
+  'posts:save': true,
+  'posts:delete': true,
+  'logs:write': true,
+  'logs:read': true,
+  'logs:openFolder': true,
+  'browser:get': true,
+  'browser:open': true,
+  'browser:activate': true,
+  'browser:close': true,
+  'browser:setLayout': true,
+  'browser:run': true,
+  'browser:navigate': true,
+  'browser:setBounds': true,
 } as const satisfies Record<IpcChannel, true>;
 
 /** Runtime allow-list of events. */
 export const IPC_EVENTS = {
   'app:ready': true,
+  'accounts:changed': true,
+  'media:changed': true,
+  'posts:changed': true,
+  'browser:changed': true,
 } as const satisfies Record<IpcEvent, true>;
 
 export function isIpcChannel(name: unknown): name is IpcChannel {

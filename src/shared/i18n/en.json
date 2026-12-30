@@ -1,0 +1,270 @@
+{
+  "nav": {
+    "main": "Main",
+    "accounts": "Accounts",
+    "posts": "Posts",
+    "calendar": "Calendar",
+    "media": "Media",
+    "settings": "Settings"
+  },
+  "app": {
+    "version": "Version {{version}}"
+  },
+  "placeholder": {
+    "calendar": "See and move scheduled posts here. This page is not built yet."
+  },
+  "settings": {
+    "general": {
+      "title": "General",
+      "language": "Language",
+      "languageHint": "Changes apply right away."
+    },
+    "facebook": {
+      "title": "Facebook",
+      "appId": "Meta App ID",
+      "appSecret": "App Secret",
+      "secretSaved": "Saved: {{masked}}",
+      "secretHint": "Stored encrypted on this computer. Enter a new one to replace it.",
+      "version": "Graph API version",
+      "versionHint": "Leave empty to use the default, {{version}}.",
+      "reset": "Reset to default",
+      "saved": "Saved",
+      "invalidAppId": "The App ID has digits only.",
+      "invalidVersion": "Use the form v26.0",
+      "checklist": "Set up your Meta app",
+      "docs": "Open guide",
+      "steps": {
+        "product": "Add the Facebook Login product.",
+        "clientOAuth": "Turn on “Client OAuth Login”.",
+        "embeddedOAuth": "Turn on “Embedded Browser OAuth Login”.",
+        "redirectUri": "Add https://www.facebook.com/connect/login_success.html to “Valid OAuth Redirect URIs”.",
+        "devMode": "In Development mode, you must be an admin of both the app and the pages."
+      }
+    },
+    "logs": {
+      "title": "Logs",
+      "level": "Level",
+      "all": "All levels",
+      "refresh": "Refresh",
+      "openFolder": "Open log folder",
+      "folderError": "Could not open log folder: {{error}}",
+      "readError": "Could not read log file: {{reason}}",
+      "malformed_one": "{{count}} malformed line skipped",
+      "malformed_other": "{{count}} malformed lines skipped",
+      "empty": "No log entries"
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "retry": "Try again"
+  },
+  "errors": {
+    "UNKNOWN_SETTING": "This setting does not exist.",
+    "INVALID_SETTING_VALUE": "This value is not valid.",
+    "SECURE_STORAGE_UNAVAILABLE": "Your system’s secure storage is not available, so this cannot be saved.",
+    "SECRET_UNREADABLE": "The saved value cannot be read any more. Enter it again.",
+    "SECRET_VALUE_EMPTY": "Enter a value first.",
+    "INVALID_SECRET_KEY": "This value cannot be saved here.",
+    "NOT_FOUND": "This item no longer exists.",
+    "INVALID_ACCOUNT_NAME": "Enter a name of 1 to 100 characters.",
+    "TAG_NAME_REQUIRED": "Tag name is required",
+    "TAG_NAME_TOO_LONG": "Max 30 characters",
+    "TAG_NAME_TAKEN": "A tag with this name already exists",
+    "INVALID_TAG_COLOR": "Choose a color from the palette.",
+    "INTERNAL_ERROR": "Something went wrong. Try again.",
+    "INVALID_POST": "This post cannot be saved. Check its content.",
+    "POST_PUBLISHING": "Publishing in progress, try again later",
+    "INVALID_ADDRESS": "Enter a web address, for example facebook.com"
+  },
+  "accounts": {
+    "addFanpage": "Add fanpage",
+    "addPersonal": "Add personal profile",
+    "emptyTitle": "No accounts yet",
+    "emptyText": "Add a fanpage or a personal profile to start.",
+    "noMatch": "No accounts match your filters",
+    "clearFilters": "Clear filters",
+    "search": "Search accounts",
+    "logIn": "Log in",
+    "sameUser": "Same Facebook user as {{name}}",
+    "type": {
+      "fanpage": "Fanpage",
+      "personal": "Personal profile",
+      "business": "Business",
+      "profile": "Profile"
+    },
+    "status": {
+      "ok": "Connected",
+      "token_expired": "Token expired",
+      "logged_out": "Logged out",
+      "checkpoint": "Checkpoint",
+      "unknown": "Not checked"
+    },
+    "reconnect": "Reconnect",
+    "open": "Open",
+    "markResolved": "Mark resolved",
+    "checkNow": "Check now",
+    "checking": "Checking…",
+    "checkFailed": "Last check failed: {{time}}",
+    "showAll": "Show all",
+    "attention_one": "{{count}} needs attention",
+    "attention_other": "{{count}} need attention",
+    "reason": {
+      "TOKEN_EXPIRED": "Token expired",
+      "PERMISSION_REVOKED": "Permission revoked or no longer page admin",
+      "PAGE_UNAVAILABLE": "Page deleted or unavailable"
+    },
+    "list": "List"
+  },
+  "personal": {
+    "name": "Display name",
+    "hint": "This name is only for you. A Facebook window opens next so you can log in.",
+    "submit": "Continue to login"
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "confirm": "Delete “{{name}}” from this app? Its saved login is removed too. Nothing is deleted on Facebook.",
+    "blocked_one": "This account has {{count}} scheduled post. Unschedule or move it first.",
+    "blocked_other": "This account has {{count}} scheduled posts. Unschedule or move them first."
+  },
+  "tags": {
+    "tags": "Tags",
+    "manage": "Manage tags",
+    "filter": "Filter by tag",
+    "none": "No tags yet. Create one in Manage tags.",
+    "newName": "New tag name",
+    "create": "Create",
+    "name": "Tag name",
+    "color": "Color",
+    "edit": "Edit {{name}}",
+    "deleteNamed": "Delete {{name}}",
+    "remove": "Remove {{name}}",
+    "confirmDelete_one": "“{{name}}” is used by {{count}} account. Delete the tag?",
+    "confirmDelete_other": "“{{name}}” is used by {{count}} accounts. Delete the tag?"
+  },
+  "facebook": {
+    "intro": "Log in to Facebook and choose the pages this app may manage.",
+    "connect": "Connect with Facebook",
+    "different": "Use a different Facebook account",
+    "waiting": "Finish the login in the Facebook window…",
+    "missingBoth": "Enter your Meta App ID and App Secret first.",
+    "missingAppId": "Enter your Meta App ID first.",
+    "missingAppSecret": "Enter your Meta App Secret first.",
+    "openSettings": "Open Facebook settings",
+    "cancelled": "Facebook login cancelled",
+    "configError": "Your Meta app is not set up for this login",
+    "stateMismatch": "Login response could not be verified (state mismatch)",
+    "noPages": "No pages found",
+    "noPagesHint": "Select your pages in the Facebook window, or use a different Facebook account. You must be an admin of the page. Pages owned by a Business Portfolio also need the business_management permission.",
+    "missingScopes": "Facebook did not grant these permissions, so some features will not work: {{scopes}}",
+    "choosePages": "Choose pages to add",
+    "addPages_one": "Add {{count}} page",
+    "addPages_other": "Add {{count}} pages",
+    "reconnectTitle": "Reconnect {{name}}",
+    "reconnectIntro": "Log in to Facebook again to renew the access to this page.",
+    "pageNotFound": "Page not found in this Facebook login"
+  },
+  "media": {
+    "upload": "Upload",
+    "uploading": "Uploading…",
+    "emptyTitle": "No media yet",
+    "emptyText": "Upload images or drop them here.",
+    "noMatch": "No media matches your filters.",
+    "search": "Search media",
+    "kindLabel": "Type",
+    "kind": {
+      "all": "All types",
+      "image": "Images",
+      "video": "Videos"
+    },
+    "sourceLabel": "Source",
+    "source": {
+      "all": "All sources",
+      "upload": "Uploaded",
+      "generated": "Generated",
+      "edited": "Edited"
+    },
+    "summary": "{{added}} added, {{duplicate}} duplicate, {{rejected}} rejected",
+    "reject": {
+      "FILE_TOO_LARGE": "File larger than 30 MB",
+      "UNSUPPORTED_FORMAT": "Unsupported format",
+      "INVALID_IMAGE": "Invalid image file",
+      "IMPORT_FAILED": "Could not add this file"
+    },
+    "details": "Details",
+    "dimensions": "Dimensions",
+    "size": "File size",
+    "type": "Format",
+    "added": "Added",
+    "prompt": "Prompt",
+    "parent": "Edited from",
+    "deleteTitle": "Delete media",
+    "deleteConfirm": "Delete “{{name}}” from the library?",
+    "deleteBlocked": "These posts still need this media:",
+    "deleteDrafts": "These drafts will lose this media:",
+    "deleteAnyway": "Delete anyway"
+  },
+  "posts": {
+    "untitled": "Untitled post",
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "due": "Due",
+      "overdue": "Overdue",
+      "publishing": "Publishing",
+      "posted": "Posted",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "new": "New post",
+    "edit": "Edit post",
+    "back": "← All posts",
+    "emptyTitle": "No posts yet",
+    "emptyText": "Write a post once and choose the accounts it is for.",
+    "targetCount_one": "{{count}} target",
+    "targetCount_other": "{{count}} targets",
+    "mixed": "Mixed: {{statuses}}",
+    "text": "Text",
+    "link": "Link",
+    "addMedia": "Add media",
+    "addSelected": "Add {{count}}",
+    "moveLeft": "Move {{name}} left",
+    "moveRight": "Move {{name}} right",
+    "deletedMedia": "Deleted media",
+    "deletedAccount": "Deleted account",
+    "targets": "Post to ({{count}})",
+    "emptyTag": "No accounts with this tag",
+    "saveDraft": "Save draft",
+    "lock": {
+      "posted": "Already posted to some accounts; content is read-only",
+      "publishing": "Publishing in progress, try again later"
+    },
+    "problem": {
+      "EMPTY_POST": "Add text, media or link",
+      "INVALID_LINK": "Enter a valid http or https link",
+      "TEXT_TOO_LONG": "The text is too long for Facebook",
+      "TOO_MANY_IMAGES": "Up to 10 images",
+      "TOO_MANY_VIDEOS": "Only one video per post",
+      "MIXED_MEDIA": "Images and video cannot be mixed"
+    },
+    "deleteTitle": "Delete post",
+    "deleteConfirm": "Delete this post?",
+    "deleteActive": "This post has targets that are not drafts: {{statuses}}. Its history will also be removed from the statistics. Posts on Facebook stay.",
+    "deleteAnyway": "Delete anyway"
+  },
+  "browser": {
+    "title": "Browser",
+    "close": "Close {{name}}",
+    "back": "Back",
+    "forward": "Forward",
+    "reload": "Reload",
+    "address": "Address",
+    "layout": "Layout",
+    "panes_one": "{{count}} pane",
+    "panes_other": "{{count}} panes",
+    "emptyTitle": "No open tabs",
+    "emptyText": "Click Open on a personal profile in the list. Each profile keeps its own login."
+  }
+}

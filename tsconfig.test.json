@@ -4,14 +4,18 @@
     "rootDir": ".",
     "outDir": ".tsbuild/test",
     "tsBuildInfoFile": ".tsbuild/test/tsconfig.tsbuildinfo",
-    "types": ["node"]
+    "types": ["node"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx"
   },
   "include": [
     "tests/unit/**/*",
     "tests/e2e/helpers/**/*",
     "src/main/**/*",
     "src/preload/**/*",
+    "src/renderer/**/*",
     "src/shared/**/*",
+    "src/shared/**/*.json",
     "package.json"
   ]
 }

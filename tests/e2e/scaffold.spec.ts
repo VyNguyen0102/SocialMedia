@@ -1,14 +1,14 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { _electron as electron, expect, test, type ElectronApplication } from '@playwright/test';
+import { expect, test, type ElectronApplication } from '@playwright/test';
 import type { Api } from '../../src/shared/ipc/api';
+import { createTempUserData, launchApp, removeTempUserData, root } from './helpers/launch';
 import { takeScreenshot } from './helpers/screenshot';
 
 // Renderer globals as seen from page.evaluate (this project has no DOM lib).
 declare const window: { api: Api };
 
-const root = resolve(__dirname, '../..');
 const pkgVersion = (
   JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }
 ).version;
@@ -72,13 +72,15 @@ function parseJsonOutput<T>(out: string, open: '[' | '{'): T {
 
 test.describe('TC-3: real app scaffold', () => {
   let app: ElectronApplication;
+  const userData = createTempUserData();
 
   test.beforeAll(async () => {
-    app = await electron.launch({ args: [root], cwd: root });
+    app = await launchApp(userData);
   });
 
   test.afterAll(async () => {
     await app?.close();
+    removeTempUserData(userData);
   });
 
   test('TC-3 secure window, getVersion, unknown channel and runner collection', async () => {

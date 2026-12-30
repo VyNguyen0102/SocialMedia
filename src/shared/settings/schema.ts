@@ -1,0 +1,59 @@
+import { isTabsState, NO_TABS, type TabsState } from '../browser/tabs';
+import { isSection, type Section } from '../sections';
+
+/**
+ * Typed schema for all app settings. Later features add their keys here.
+ * Never add tokens, API keys or passwords: those belong to the secret store.
+ */
+export interface SettingsContext {
+  osLocale: string;
+}
+
+export interface SettingDefinition<T> {
+  validate(value: unknown): value is T;
+  default: T | ((context: SettingsContext) => T);
+}
+
+export type UiLanguage = 'en' | 'vi';
+
+/** Setting key -> value type. */
+export interface SettingValues {
+  'ui.language': UiLanguage;
+  /** Section shown on the next start. */
+  'ui.lastSection': Section;
+  /** Meta App ID; empty until the user enters one. */
+  'facebook.appId': string;
+  /** Graph API version like 'v26.0'; empty means the built-in default. */
+  'facebook.graphVersion': string;
+  /** Open tabs of the account browser. */
+  'browser.tabs': TabsState;
+}
+
+export type SettingKey = keyof SettingValues;
+export type SettingValue<K extends SettingKey> = SettingValues[K];
+
+/** A set request whose value type matches its key. */
+export type SettingSetRequest = {
+  [K in SettingKey]: { key: K; value: SettingValue<K> };
+}[SettingKey];
+
+/** Accepts text of the given form, or empty text. */
+function matches(pattern: RegExp): (value: unknown) => value is string {
+  return (value): value is string =>
+    typeof value === 'string' && (value === '' || pattern.test(value));
+}
+
+export const SETTINGS_SCHEMA: { [K in SettingKey]: SettingDefinition<SettingValue<K>> } = {
+  'ui.language': {
+    validate: (value): value is UiLanguage => value === 'en' || value === 'vi',
+    default: ({ osLocale }) => (osLocale.toLowerCase().startsWith('vi') ? 'vi' : 'en'),
+  },
+  'ui.lastSection': { validate: isSection, default: 'accounts' },
+  'facebook.appId': { validate: matches(/^\d{5,20}$/), default: '' },
+  'facebook.graphVersion': { validate: matches(/^v\d{2}\.\d$/), default: '' },
+  'browser.tabs': { validate: isTabsState, default: NO_TABS },
+};
+
+export function isSettingKey(key: unknown): key is SettingKey {
+  return typeof key === 'string' && Object.prototype.hasOwnProperty.call(SETTINGS_SCHEMA, key);
+}

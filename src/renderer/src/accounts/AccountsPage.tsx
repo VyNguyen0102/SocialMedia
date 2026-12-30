@@ -1,0 +1,156 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { matchesFilter } from '../../../shared/accounts/search';
+import { needsAttention, type AccountRow } from '../../../shared/accounts/types';
+import { call } from '../ipc';
+import { Menu } from '../components/Menu';
+import { AccountItem } from './AccountItem';
+import { AccountsTabs } from './AccountsTabs';
+import { AddFanpageDialog } from './AddFanpageDialog';
+import { AddPersonalDialog } from './AddPersonalDialog';
+import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { TagChecklist } from './TagChecklist';
+import { TagManagerDialog } from './TagManagerDialog';
+import { useAccounts } from './useAccounts';
+
+type OpenDialog =
+  'fanpage' | 'personal' | 'tags' | { delete: AccountRow } | { reconnect: AccountRow } | null;
+
+export function AccountsPage(): React.JSX.Element {
+  const { t } = useTranslation();
+  const data = useAccounts();
+  const [query, setQuery] = useState('');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [attentionOnly, setAttentionOnly] = useState(false);
+  const [dialog, setDialog] = useState<OpenDialog>(null);
+  const closeDialog = (): void => setDialog(null);
+
+  if (!data) return <h1>{t('nav.accounts')}</h1>;
+
+  // A selected tag may have been deleted since.
+  const filterTags = selectedTags.filter((id) => data.tags.some((tag) => tag.id === id));
+  const attention = data.accounts.filter(needsAttention);
+  // Once every problem is solved the whole list comes back.
+  const onlyAttention = attentionOnly && attention.length > 0;
+  const visible = (onlyAttention ? attention : data.accounts).filter((account) =>
+    matchesFilter(account, query, filterTags),
+  );
+  const isEmpty = data.accounts.length === 0;
+
+  const addButtons = (
+    <div className="actions">
+      <button className="button primary" onClick={() => setDialog('fanpage')}>
+        {t('accounts.addFanpage')}
+      </button>
+      <button className="button" onClick={() => setDialog('personal')}>
+        {t('accounts.addPersonal')}
+      </button>
+    </div>
+  );
+
+  return (
+    <>
+      <AccountsTabs />
+      <header className="page-header">
+        <h1>{t('nav.accounts')}</h1>
+        {!isEmpty && addButtons}
+      </header>
+
+      {isEmpty ? (
+        <div className="empty">
+          <h2>{t('accounts.emptyTitle')}</h2>
+          <p className="muted">{t('accounts.emptyText')}</p>
+          {addButtons}
+        </div>
+      ) : (
+        <>
+          <div className="toolbar">
+            <input
+              type="search"
+              aria-label={t('accounts.search')}
+              placeholder={t('accounts.search')}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <Menu
+              label={
+                t('tags.filter') + (filterTags.length > 0 ? ` (${String(filterTags.length)})` : '')
+              }
+            >
+              <TagChecklist
+                tags={data.tags}
+                selected={filterTags}
+                onToggle={(id, checked) =>
+                  setSelectedTags(
+                    checked ? [...filterTags, id] : filterTags.filter((tag) => tag !== id),
+                  )
+                }
+              />
+            </Menu>
+            <button className="button" onClick={() => setDialog('tags')}>
+              {t('tags.manage')}
+            </button>
+            <button
+              className="button"
+              disabled={data.checking}
+              onClick={() => void call('accounts:checkNow')}
+            >
+              {data.checking ? t('accounts.checking') : t('accounts.checkNow')}
+            </button>
+          </div>
+
+          {attention.length > 0 && (
+            <div className="attention">
+              <button className="link" onClick={() => setAttentionOnly(true)}>
+                {t('accounts.attention', { count: attention.length })}
+              </button>
+              {onlyAttention && (
+                <button className="link" onClick={() => setAttentionOnly(false)}>
+                  {t('accounts.showAll')}
+                </button>
+              )}
+            </div>
+          )}
+
+          {visible.length > 0 ? (
+            <ul className="account-list">
+              {visible.map((account) => (
+                <AccountItem
+                  key={account.id}
+                  account={account}
+                  tags={data.tags}
+                  onDelete={() => setDialog({ delete: account })}
+                  onReconnect={() => setDialog({ reconnect: account })}
+                />
+              ))}
+            </ul>
+          ) : (
+            <div className="empty">
+              <p>{t('accounts.noMatch')}</p>
+              <button
+                className="button"
+                onClick={() => {
+                  setQuery('');
+                  setSelectedTags([]);
+                  setAttentionOnly(false);
+                }}
+              >
+                {t('accounts.clearFilters')}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {dialog === 'fanpage' && <AddFanpageDialog onClose={closeDialog} />}
+      {dialog === 'personal' && <AddPersonalDialog onClose={closeDialog} />}
+      {dialog === 'tags' && <TagManagerDialog data={data} onClose={closeDialog} />}
+      {dialog !== null && typeof dialog === 'object' && 'reconnect' in dialog && (
+        <AddFanpageDialog account={dialog.reconnect} onClose={closeDialog} />
+      )}
+      {dialog !== null && typeof dialog === 'object' && 'delete' in dialog && (
+        <DeleteAccountDialog account={dialog.delete} onClose={closeDialog} />
+      )}
+    </>
+  );
+}
