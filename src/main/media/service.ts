@@ -19,6 +19,9 @@ import { createPoster, looksLikeVideo, probeVideo, readStart, VIDEO_MIME_TYPES }
 
 const THUMB_SIZE = 320;
 
+// The cache keeps image files open, and Windows cannot delete an open file.
+sharp.cache(false);
+
 /** Implemented by the features that show media in posts. */
 export interface MediaUsageProvider {
   /**
