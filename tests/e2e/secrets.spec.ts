@@ -7,7 +7,7 @@ import { createTempUserData, launchApp, removeTempUserData } from './helpers/lau
 // Renderer globals as seen from page.evaluate (this project has no DOM lib).
 declare const window: { api: Api };
 
-const SECRET = 'sk-test-123456';
+const SECRET = 'test-key-3456';
 const KEY = { ownerType: 'provider', ownerId: 'openai', name: 'api_key' } as const;
 
 let userData: string;

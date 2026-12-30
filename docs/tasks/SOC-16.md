@@ -94,7 +94,7 @@ Test connection sends a real generate with the configured model: prompt "ping", 
 
 ### AC-11
 
-- **Given** a saved provider with key 'sk-test-SECRET-1234567890'
+- **Given** a saved provider with key 'test-key-7890'
 - **When** the renderer calls any provider IPC (list, get, save, delete, set default, test connection) including error results, and the provider's error body echoes the key
 - **Then** responses carry only a mask ('••••' plus the last 4 characters, or only '••••' when the key is shorter than 8 characters) and a hasKey flag; the full key string appears in no IPC response, error message or log line
 
@@ -143,7 +143,7 @@ Test connection sends a real generate with the configured model: prompt "ping", 
 ### TC-6: API key never leaves the main process in plaintext
 
 - Covers: AC-11
-- Precondition: Temp DB, in-memory secret store, provider saved with key 'sk-test-SECRET-1234567890' plus one with key 'abc'; mock server whose 401 body echoes the key; log output captured; tests named 'TC-6 ...'
+- Precondition: Temp DB, in-memory secret store, provider saved with key 'test-key-7890' plus one with key 'abc'; mock server whose 401 body echoes the key; log output captured; tests named 'TC-6 ...'
 - Steps: Call the list, get, save, delete, set default and test connection IPC handlers (success and 401 error); JSON-serialize every response and error and the captured log
-- Expected: No serialized response, error message or log line contains 'sk-test-SECRET-1234567890' or 'abc' as a key value; masks are '••••7890' and '••••'; hasKey is true
+- Expected: No serialized response, error message or log line contains 'test-key-7890' or 'abc' as a key value; masks are '••••7890' and '••••'; hasKey is true
 - Command: `npx vitest run tests/unit/ai/provider-registry.test.ts -t TC-6`

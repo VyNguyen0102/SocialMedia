@@ -19,7 +19,7 @@ import { useTempDb } from '../helpers/temp-db';
 
 const { openDb, tempPath } = useTempDb();
 
-const SECRET = 'sk-test-123456';
+const SECRET = 'test-key-3456';
 const KEY = { ownerType: 'provider', ownerId: 'openai', name: 'api_key' } as const;
 const UNAVAILABLE = {
   ok: false,

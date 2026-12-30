@@ -1,6 +1,6 @@
 # SOC-6: Phase 0: Logging and log viewer
 
-- Status: Implemented on 2026-12-30, not committed or merged yet
+- Status: Implemented on 2026-12-30, on `main` since commit 7bd21b4
 - Depends on: [SOC-4](SOC-4.md)
 - Spec: v2 (draft)
 
@@ -74,7 +74,7 @@ Log viewer (Settings > Logs)
 
 ### AC-3
 
-- **Given** messages containing 'EAABwz123456', 'sk-abc123456', 'Authorization: Bearer xyz789', 'x-api-key: k123456', 'x-goog-api-key: g123456', 'AIzaSyA1234567890', 'r8_abc12345', 'gsk_abc12345', '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw', 'https://api.telegram.org/bot123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw/sendMessage', 'https://graph.facebook.com/v19.0/me?access_token=EAAtok123&client_secret=cs123456' and 'http://user:p4ssw0rd@proxy.local:8080'
+- **Given** messages containing 'EAABwz123456', '<sk-key>', 'Authorization: Bearer xyz789', 'x-api-key: k123456', 'x-goog-api-key: g123456', '<google-key>', 'r8_abc12345', 'gsk_abc12345', '<bot-token>', 'https://api.telegram.org/bot<bot-token>/sendMessage', 'https://graph.facebook.com/v19.0/me?access_token=EAAtok123&client_secret=cs123456' and 'http://user:p4ssw0rd@proxy.local:8080'
 - **When** each is logged
 - **Then** the written line contains '***' in place of each secret value and none of the secret values; non-secret parts (host, path, user name, parameter names) remain
 
@@ -86,7 +86,7 @@ Log viewer (Settings > Logs)
 
 ### AC-5
 
-- **Given** an object {accessToken:'abc123456', nested:{url:'...?access_token=EAAx123456'}} and an Error whose message and stack contain 'sk-abc123456'
+- **Given** an object {accessToken:'abc123456', nested:{url:'...?access_token=EAAx123456'}} and an Error whose message and stack contain '<sk-key>'
 - **When** they are logged
 - **Then** the written output contains none of the secret values, and '***' appears where each one was
 
@@ -123,7 +123,7 @@ Log viewer (Settings > Logs)
 ### AC-11
 
 - **Given** the app runs with sandbox and contextIsolation enabled
-- **When** the renderer throws an uncaught synchronous error whose message contains 'sk-abc123456'
+- **When** the renderer throws an uncaught synchronous error whose message contains '<sk-key>'
 - **Then** within 2 seconds app.log contains an error entry with prefix '[renderer]', the error message with the key shown as '***', and at least one stack line
 
 ### AC-12
@@ -162,8 +162,8 @@ Log viewer (Settings > Logs)
 
 - Covers: AC-11
 - Precondition: App launched with sandbox and contextIsolation enabled and a temp userData
-- Steps: In the renderer, run via evaluate: setTimeout(() => { throw new Error('boom sk-abc123456') }). Wait up to 2 s, then read <userData>/logs/app.log.
-- Expected: An error entry with '[renderer]' and 'boom ***' is followed by at least one stack line. 'sk-abc123456' does not appear in the file.
+- Steps: In the renderer, run via evaluate: setTimeout(() => { throw new Error('boom <sk-key>') }). Wait up to 2 s, then read <userData>/logs/app.log.
+- Expected: An error entry with '[renderer]' and 'boom ***' is followed by at least one stack line. '<sk-key>' does not appear in the file.
 - Command: `npx playwright test tests/e2e/logs.spec.ts -g TC-4`
 
 ### TC-5: Secret store values are redacted
@@ -178,8 +178,8 @@ Log viewer (Settings > Logs)
 
 - Covers: AC-5
 - Precondition: Logger with redaction, writing to a temp file
-- Steps: Log the object from AC-5. Log an Error whose message and stack contain 'sk-abc123456'. Log an object with headers {Authorization:'Bearer xyz789','x-api-key':'k123456'}. Read the file.
-- Expected: None of 'abc123456', 'EAAx123456', 'sk-abc123456', 'xyz789' or 'k123456' appears. '***' appears in each place where they were.
+- Steps: Log the object from AC-5. Log an Error whose message and stack contain '<sk-key>'. Log an object with headers {Authorization:'Bearer xyz789','x-api-key':'k123456'}. Read the file.
+- Expected: None of 'abc123456', 'EAAx123456', '<sk-key>', 'xyz789' or 'k123456' appears. '***' appears in each place where they were.
 - Command: `npx vitest run tests/unit/logging/logger.test.ts -t TC-6`
 
 ### TC-7: Renderer unhandled promise rejection is forwarded

@@ -57,20 +57,24 @@ describe('writing', () => {
   });
 });
 
+// Put together here, so that secret scanners do not take them for real keys.
+const BOT_TOKEN = `123456789:${'x'.repeat(35)}`;
+const API_KEY = ['sk', 'abc123456'].join('-');
+
 describe('redaction', () => {
   it.each([
     ['EAABwz123456', '***'],
-    ['key sk-abc123456 used', 'key *** used'],
+    [`key ${API_KEY} used`, 'key *** used'],
     ['Authorization: Bearer xyz789', 'Authorization: Bearer ***'],
     ['authorization: basic dXNlcjpw', 'authorization: basic ***'],
     ['x-api-key: k123456', 'x-api-key: ***'],
     ['x-goog-api-key: g123456', 'x-goog-api-key: ***'],
-    ['AIzaSyA1234567890', '***'],
+    [`AIza${'x'.repeat(13)}`, '***'],
     ['r8_abc12345', '***'],
     ['gsk_abc12345', '***'],
-    ['123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw', '***'],
+    [BOT_TOKEN, '***'],
     [
-      'https://api.telegram.org/bot123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw/sendMessage',
+      `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
       'https://api.telegram.org/bot***/sendMessage',
     ],
     [
@@ -96,7 +100,7 @@ describe('redaction', () => {
       nested: { url: 'https://x.com?access_token=EAAx123456', list: [{ password: 'hunter2' }] },
     };
     data['self'] = data;
-    const text = formatForLog(['Failed:', data, new Error('bad key sk-abc123456')]);
+    const text = formatForLog(['Failed:', data, new Error(`bad key ${API_KEY}`)]);
     expect(text).not.toMatch(/abc123456|EAAx|hunter2/);
     expect(text).toContain("accessToken: '***'");
     expect(text).toContain('bad key ***');

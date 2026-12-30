@@ -1,6 +1,6 @@
 # SOC-3: Phase 0: Secure secret storage (OS keychain via Electron safeStorage)
 
-- Status: Implemented on 2026-12-30, not committed or merged yet
+- Status: Implemented on 2026-12-30, on `main` since commit 7bd21b4
 - Depends on: [SOC-2](SOC-2.md)
 - Spec: v3 (draft)
 
@@ -57,14 +57,14 @@ Main-process-only API (fixed contract for later tasks; never exposed over IPC):
 ### AC-1
 
 - **Given** safeStorage is available (in tests: a mock cipher using XOR plus base64, whose output never contains the input as a substring)
-- **When** the secret 'sk-test-123456' is saved, then PRAGMA wal_checkpoint(TRUNCATE) is run and the DB is closed
-- **Then** none of app.db, app.db-wal or app.db-shm (those that exist) contains the bytes 'sk-test-123456'; after reopening the DB, main-process getSecret returns 'sk-test-123456'
+- **When** the secret 'test-key-3456' is saved, then PRAGMA wal_checkpoint(TRUNCATE) is run and the DB is closed
+- **Then** none of app.db, app.db-wal or app.db-shm (those that exist) contains the bytes 'test-key-3456'; after reopening the DB, main-process getSecret returns 'test-key-3456'
 
 ### AC-2
 
-- **Given** the secret 'sk-test-123456' was saved through secrets:set over IPC
+- **Given** the secret 'test-key-3456' was saved through secrets:set over IPC
 - **When** every IPC channel the secrets module registers (secrets:set, secrets:get, secrets:delete) is called with valid and invalid input
-- **Then** secrets:set returns { exists: true, masked: '****3456' }; main getSecret returns 'sk-test-123456'; secrets:get returns { exists: true, masked: '****3456', unreadable: false }; no response and no thrown error message contains 'sk-test-123456'; after secrets:delete returns { deleted: true }, secrets:get returns { exists: false, masked: null, unreadable: false } and the table has 0 rows for that key
+- **Then** secrets:set returns { exists: true, masked: '****3456' }; main getSecret returns 'test-key-3456'; secrets:get returns { exists: true, masked: '****3456', unreadable: false }; no response and no thrown error message contains 'test-key-3456'; after secrets:delete returns { deleted: true }, secrets:get returns { exists: false, masked: null, unreadable: false } and the table has 0 rows for that key
 
 ### AC-3
 
@@ -113,17 +113,17 @@ Main-process-only API (fixed contract for later tasks; never exposed over IPC):
 ### TC-1: Secret is encrypted at rest including WAL files
 
 - Covers: AC-1
-- Precondition: Temp DB in WAL mode; safeStorage mocked with XOR+base64 cipher; the test checks that the mock output for 'sk-test-123456' does not contain the input
-- Steps: Save 'sk-test-123456'; run PRAGMA wal_checkpoint(TRUNCATE); close the DB; read the bytes of app.db, app.db-wal and app.db-shm if present; reopen and call getSecret
-- Expected: Plaintext not found in any file; getSecret returns 'sk-test-123456'
+- Precondition: Temp DB in WAL mode; safeStorage mocked with XOR+base64 cipher; the test checks that the mock output for 'test-key-3456' does not contain the input
+- Steps: Save 'test-key-3456'; run PRAGMA wal_checkpoint(TRUNCATE); close the DB; read the bytes of app.db, app.db-wal and app.db-shm if present; reopen and call getSecret
+- Expected: Plaintext not found in any file; getSecret returns 'test-key-3456'
 - Command: `npx vitest run tests/unit/secrets/secret-store.test.ts -t TC-1`
 
 ### TC-2: IPC set/get/delete never leak plaintext
 
 - Covers: AC-2
 - Precondition: IPC handlers registered against a temp DB and mocked safeStorage
-- Steps: Call secrets:set with 'sk-test-123456'; check main getSecret; call secrets:get; call each channel with valid and invalid payloads, collect all responses and error messages; call secrets:delete; call secrets:get again
-- Expected: Responses match AC-2; the serialized responses and error messages contain no 'sk-test-123456'; the missing secret returns { exists: false, masked: null, unreadable: false }
+- Steps: Call secrets:set with 'test-key-3456'; check main getSecret; call secrets:get; call each channel with valid and invalid payloads, collect all responses and error messages; call secrets:delete; call secrets:get again
+- Expected: Responses match AC-2; the serialized responses and error messages contain no 'test-key-3456'; the missing secret returns { exists: false, masked: null, unreadable: false }
 - Command: `npx vitest run tests/unit/secrets/secret-store.test.ts -t TC-2`
 
 ### TC-3: Behavior per call when encryption is unavailable
