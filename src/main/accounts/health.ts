@@ -21,8 +21,8 @@ export interface HealthDeps {
   renewToken?: (account: Account, token: string) => Promise<string>;
   /** Rejects with a GraphError if the page cannot be read. */
   checkPage: (pageId: string, token: string, account: Account) => Promise<void>;
-  /** Facebook user id of the session's login cookie; null when logged out. */
-  getLoginUser: (partition: string) => Promise<string | null>;
+  /** User id of the session's login cookies; null when logged out. */
+  getLoginUser: (partition: string, account: Account) => Promise<string | null>;
   /** A status changed, or a run started or ended. */
   onChanged: () => void;
 }
@@ -35,9 +35,9 @@ export interface HealthService {
   checkNow(): Promise<void>;
   isRunning(): boolean;
   checkAccount(accountId: string): Promise<void>;
-  /** The account's session is on a Facebook checkpoint page. */
+  /** The account's session is on a checkpoint page. */
   enteredCheckpoint(accountId: string): void;
-  /** The account's session is on a normal Facebook page. */
+  /** The account's session is on a normal page of its website. */
   visitedPage(accountId: string): Promise<void>;
 }
 
@@ -71,7 +71,7 @@ export function createHealthService(deps: HealthDeps): HealthService {
   };
 
   const checkProfile = async (account: Account, partition: string): Promise<void> => {
-    const user = await getLoginUser(partition);
+    const user = await getLoginUser(partition, account);
     // Read again: the session may have reached a checkpoint meanwhile. The
     // cookie stays valid during a checkpoint, so it never ends one.
     const inCheckpoint = find(account.id)?.status === 'checkpoint';
@@ -132,7 +132,7 @@ export function createHealthService(deps: HealthDeps): HealthService {
       const before = find(accountId);
       if (!before || before.partition === null) return;
       // Without the cookie this is the login page.
-      const user = await getLoginUser(before.partition);
+      const user = await getLoginUser(before.partition, before);
       const now = find(accountId);
       // The session went on to a checkpoint meanwhile.
       if (!now || (now.status === 'checkpoint' && before.status !== 'checkpoint')) return;

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "keys": {
+    "composerTrigger": [
+      { "css": "[role='button'], button", "text": ["What's new?"] },
+      { "css": "[role='button'], button", "text": ["Có gì mới?"] },
+      { "css": "[role='button']:has(svg > title), a:has(svg > title)", "text": ["Create"] },
+      { "css": "[role='button']:has(svg[aria-label='Create']), a:has(svg[aria-label='Create'])" },
+      { "css": "[role='button']:has(svg[aria-label='Tạo']), a:has(svg[aria-label='Tạo'])" }
+    ],
+    "postMenuItem": [],
+    "composerTextbox": [
+      { "css": "[role='dialog'] [contenteditable='true'][role='textbox']" },
+      { "css": "[role='dialog'] [contenteditable='true']" }
+    ],
+    "photoVideoButton": [
+      { "css": "[role='dialog'] [role='button']:has(svg[aria-label='Attach media'])" },
+      { "css": "[role='dialog'] [role='button']:has(svg[aria-label='Đính kèm file phương tiện'])" },
+      {
+        "css": "[role='dialog'] [role='button']:has(svg > title)",
+        "text": ["Attach media", "Đính kèm file phương tiện"]
+      }
+    ],
+    "fileInput": [
+      { "css": "[role='dialog'] input[type='file'][multiple]" },
+      { "css": "[role='dialog'] input[type='file']" }
+    ],
+    "attachmentPreview": [{ "css": "[role='dialog'] img[src^='blob:'], [role='dialog'] video" }],
+    "postButton": [
+      { "css": "[type='submit']" },
+      { "css": "[role='button'], button", "text": ["Post", "Đăng"] }
+    ]
+  }
+}

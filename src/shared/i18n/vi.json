@@ -52,7 +52,7 @@
     },
     "browser": {
       "title": "Trình duyệt",
-      "selectorsHint": "Nếu Facebook đổi giao diện, hãy đặt tệp assisted-selectors.json đã sửa vào thư mục này.",
+      "selectorsHint": "Nếu một trang web đổi giao diện, hãy đặt tệp đã sửa vào thư mục này: assisted-selectors.json cho Facebook, assisted-selectors-instagram.json hoặc assisted-selectors-threads.json.",
       "openFolder": "Mở thư mục chứa tệp selector"
     },
     "telegram": {
@@ -163,7 +163,7 @@
     "clearFilters": "Xóa bộ lọc",
     "search": "Tìm tài khoản",
     "logIn": "Đăng nhập",
-    "sameUser": "Trùng người dùng Facebook với {{name}}",
+    "sameUser": "Trùng đăng nhập với {{name}}",
     "type": {
       "fanpage": "Fanpage",
       "personal": "Trang cá nhân",
@@ -194,8 +194,10 @@
   },
   "personal": {
     "name": "Tên hiển thị",
-    "hint": "Tên này chỉ để bạn dễ nhận ra. Cửa sổ Facebook sẽ mở ra để bạn đăng nhập.",
-    "submit": "Tiếp tục đăng nhập"
+    "hint": "Tên này chỉ để bạn dễ nhận ra. Cửa sổ {{site}} sẽ mở ra để bạn đăng nhập. Không cần App ID.",
+    "submit": "Tiếp tục đăng nhập",
+    "byHand": "App điền sẵn bài trên trang web, còn bạn tự bấm nút đăng.",
+    "useApi": "Tự động đăng bằng App ID"
   },
   "deleteAccount": {
     "title": "Xóa tài khoản",
@@ -683,7 +685,26 @@
     "layout": "Bố cục",
     "panes_other": "{{count}} khung",
     "emptyTitle": "Chưa mở tab nào",
-    "emptyText": "Bấm Mở ở một trang cá nhân trong danh sách. Mỗi trang giữ phiên đăng nhập riêng."
+    "emptyText": "Bấm Mở ở một tài khoản đăng nhập bằng trình duyệt trong danh sách. Mỗi tài khoản giữ phiên đăng nhập riêng.",
+    "bookmarks": {
+      "title": "Dấu trang",
+      "add": "Lưu trang này",
+      "edit": "Sửa dấu trang",
+      "name": "Tên dấu trang",
+      "remove": "Xóa"
+    },
+    "posts": {
+      "show": "Hiện bài viết",
+      "title": "Bài trong trang này",
+      "hint": "Cuộn trang để hiện thêm bài.",
+      "empty": "Chưa thấy bài nào. Hãy cuộn trang, hoặc mở một trang, trang cá nhân hay nhóm.",
+      "unsupported": "Chỉ đọc được bài trên trang web của chính tài khoản này, với Facebook hoặc Threads.",
+      "save": "Lưu làm bài mẫu",
+      "update": "Cập nhật bài mẫu",
+      "saved": "Đã lưu. Mở xem",
+      "noName": "Không rõ người đăng",
+      "gone": "Chưa đọc được toàn bộ nội dung. Hãy cuộn lại tới bài này, bấm \"Xem thêm\" trên trang rồi thử lại."
+    }
   },
   "schedule": {
     "time": "Giờ đăng",
@@ -802,12 +823,16 @@
     "continue": "Tiếp tục đăng",
     "cancel": "Hủy đăng",
     "working": "Đang điền bài…",
-    "review": "Hãy xem lại rồi tự bấm Đăng trên Facebook",
+    "review": {
+      "facebook": "Hãy xem lại rồi tự bấm Đăng trên Facebook",
+      "instagram": "Hãy xem lại, bấm Tiếp rồi tự bấm Chia sẻ trên Instagram",
+      "threads": "Hãy xem lại rồi tự bấm Đăng trên Threads"
+    },
     "posted": "Tôi đã đăng",
     "problem": {
-      "COMPOSER": "Không tìm thấy khung soạn bài. Nội dung đã được chép sẵn: hãy bấm \"Bạn đang nghĩ gì\", dán vào rồi thêm các tệp trong thư mục vừa mở.",
       "TEXT": "Nội dung điền vào chưa đúng. Nội dung đã được chép sẵn: hãy xóa khung soạn rồi dán lại, sau đó thêm các tệp trong thư mục vừa mở.",
-      "MEDIA": "Chưa đính kèm đủ tệp. Hãy thêm từ thư mục vừa mở."
+      "MEDIA": "Chưa đính kèm đủ tệp. Hãy thêm từ thư mục vừa mở.",
+      "CAPTION": "Chú thích đã được chép sẵn: hãy bấm Tiếp đến khi thấy ô chú thích rồi dán vào."
     },
     "missing": "Thiếu {{files}}",
     "busy": "Hãy hoàn tất hoặc bỏ qua bài đang mở của tài khoản này trước",
@@ -816,7 +841,13 @@
       "LOGGED_OUT": "Tài khoản đã bị đăng xuất",
       "CHECKPOINT": "Tài khoản cần xác minh (checkpoint)",
       "ERROR": "Đã xảy ra lỗi. Chi tiết nằm trong nhật ký."
-    }
+    },
+    "composer": {
+      "facebook": "Không tìm thấy khung soạn bài. Nội dung đã được chép sẵn: hãy bấm \"Bạn đang nghĩ gì\", dán vào rồi thêm các tệp trong thư mục vừa mở.",
+      "instagram": "Không tìm thấy khung soạn bài. Chú thích đã được chép sẵn: hãy bấm Tạo trên Instagram, thêm các tệp trong thư mục vừa mở rồi dán chú thích vào.",
+      "threads": "Không tìm thấy khung soạn bài. Nội dung đã được chép sẵn: hãy bấm \"Có gì mới?\" trên Threads, dán vào rồi thêm các tệp trong thư mục vừa mở."
+    },
+    "instagramMedia": "Chưa đính kèm đủ tệp. Hãy thêm từ thư mục vừa mở. Chú thích đã được chép sẵn: hãy dán vào sau khi bấm Tiếp."
   },
   "reminder": {
     "title": "Đến giờ đăng bài trên {{name}}",

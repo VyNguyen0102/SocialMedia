@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "keys": {
+    "composerTrigger": [
+      {
+        "css": "a:has(svg[aria-label='New post']), [role='button']:has(svg[aria-label='New post'])"
+      },
+      {
+        "css": "a:has(svg[aria-label='Bài viết mới']), [role='button']:has(svg[aria-label='Bài viết mới'])"
+      },
+      { "css": "a:has(svg[aria-label='Create']), [role='button']:has(svg[aria-label='Create'])" },
+      { "css": "a:has(svg[aria-label='Tạo']), [role='button']:has(svg[aria-label='Tạo'])" }
+    ],
+    "postMenuItem": [
+      { "css": "a:has(svg[aria-label='Post']), [role='button']:has(svg[aria-label='Post'])" },
+      {
+        "css": "a:has(svg[aria-label='Bài viết']), [role='button']:has(svg[aria-label='Bài viết'])"
+      }
+    ],
+    "composerTextbox": [{ "css": "[role='dialog'] [contenteditable='true'][role='textbox']" }],
+    "photoVideoButton": [
+      { "css": "[role='dialog'] button", "text": ["Select from computer"] },
+      { "css": "[role='dialog'] button", "text": ["Chọn từ máy tính"] }
+    ],
+    "fileInput": [
+      { "css": "[role='dialog'] input[type='file'][multiple]" },
+      { "css": "[role='dialog'] input[type='file']" }
+    ],
+    "attachmentPreview": [
+      { "css": "[role='dialog'] img[src^='blob:'], [role='dialog'] video, [role='dialog'] canvas" },
+      { "css": "[role='dialog'] [style*='blob:']" }
+    ],
+    "postButton": [
+      { "css": "[type='submit']" },
+      { "css": "[role='button'], button", "text": ["Share", "Next", "Chia sẻ", "Tiếp"] }
+    ]
+  }
+}

@@ -12,7 +12,7 @@
 import type { GeneratePostsInput, GeneratePostsResult, VariationResult } from '../ai/generate';
 import type { PromptTemplate } from '../ai/prompts';
 import type { AiKind, AiProvider, AiProviderInput, AiTestResult } from '../ai/types';
-import type { AccountsData, DeleteAccountResult, Tag } from '../accounts/types';
+import type { AccountsData, DeleteAccountResult, Platform, Tag } from '../accounts/types';
 import type { NetworkInfo, NetworkInput, ProxyTestResult } from '../accounts/network';
 import type { ConnectResult, ReconnectResult, SetupStep } from '../facebook/types';
 import type { BrowserAction, BrowserInfo, Layout, PaneBounds } from '../browser/tabs';
@@ -39,6 +39,8 @@ import type {
   PublishedPost,
 } from '../samples/types';
 import type { VideoRule } from '../media/video-rules';
+import type { Bookmark } from '../browser/bookmarks';
+import type { PagePosts } from '../browser/page-posts';
 import type { AssistedInfo, AssistedOutcome } from '../assisted/types';
 import type { QueueRules } from '../scheduler/slots';
 import type {
@@ -79,7 +81,11 @@ export interface IpcChannelMap {
   'secrets:get': ChannelSpec<[SecretRef], IpcResult<SecretStatus>>;
   'secrets:delete': ChannelSpec<[SecretRef], IpcResult<SecretDeleted>>;
   'accounts:list': ChannelSpec<[], IpcResult<AccountsData>>;
-  'accounts:addPersonal': ChannelSpec<[{ name: string }], IpcResult<{ id: string }>>;
+  /** Opens a window where the user logs in on the platform's website. */
+  'accounts:addPersonal': ChannelSpec<
+    [{ platform: Platform; name: string }],
+    IpcResult<{ id: string }>
+  >;
   'accounts:openLogin': ChannelSpec<[{ id: string }], IpcResult<void>>;
   /** Starts a check of all accounts; accounts:changed reports the start and the end. */
   'accounts:checkNow': ChannelSpec<[], IpcResult<void>>;
@@ -256,6 +262,17 @@ export interface IpcChannelMap {
   'browser:run': ChannelSpec<[{ id: string; action: BrowserAction }], IpcResult<void>>;
   'browser:navigate': ChannelSpec<[{ id: string; address: string }], IpcResult<void>>;
   'browser:setBounds': ChannelSpec<[PaneBounds[]], IpcResult<void>>;
+  /** The posts on the account's open page. */
+  'browser:readPosts': ChannelSpec<[{ id: string }], IpcResult<PagePosts>>;
+  /** Opens the text of a post that starts with start; false if the post is gone. */
+  'browser:showWholePost': ChannelSpec<
+    [{ id: string; element: number; start: string }],
+    IpcResult<boolean>
+  >;
+  /** Bookmarks of all accounts; browser:changed reports changes. */
+  'bookmarks:list': ChannelSpec<[], IpcResult<Bookmark[]>>;
+  'bookmarks:save': ChannelSpec<[Omit<Bookmark, 'id'>], IpcResult<void>>;
+  'bookmarks:delete': ChannelSpec<[{ id: string }], IpcResult<void>>;
 }
 
 /** Event map: event name -> payload type. */
@@ -414,6 +431,11 @@ export const IPC_CHANNELS = {
   'browser:run': true,
   'browser:navigate': true,
   'browser:setBounds': true,
+  'browser:readPosts': true,
+  'browser:showWholePost': true,
+  'bookmarks:list': true,
+  'bookmarks:save': true,
+  'bookmarks:delete': true,
 } as const satisfies Record<IpcChannel, true>;
 
 /** Runtime allow-list of events. */

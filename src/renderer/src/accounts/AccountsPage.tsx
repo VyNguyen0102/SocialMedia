@@ -18,7 +18,7 @@ import { useAccounts } from './useAccounts';
 
 type OpenDialog =
   | { connect: Platform }
-  | 'personal'
+  | { personal: Platform }
   | 'tags'
   | { delete: AccountRow }
   | { reconnect: AccountRow }
@@ -54,13 +54,13 @@ export function AccountsPage(): React.JSX.Element {
       <button className="button primary" onClick={() => setDialog({ connect: 'facebook' })}>
         {t('accounts.addFanpage')}
       </button>
-      <button className="button" onClick={() => setDialog('personal')}>
+      <button className="button" onClick={() => setDialog({ personal: 'facebook' })}>
         {t('accounts.addPersonal')}
       </button>
-      <button className="button" onClick={() => setDialog({ connect: 'instagram' })}>
+      <button className="button" onClick={() => setDialog({ personal: 'instagram' })}>
         {t('instagram.add')}
       </button>
-      <button className="button" onClick={() => setDialog({ connect: 'threads' })}>
+      <button className="button" onClick={() => setDialog({ personal: 'threads' })}>
         {t('threads.add')}
       </button>
     </div>
@@ -172,7 +172,15 @@ export function AccountsPage(): React.JSX.Element {
       {dialog !== null && typeof dialog === 'object' && 'connect' in dialog && (
         <ConnectDialog platform={dialog.connect} onClose={closeDialog} />
       )}
-      {dialog === 'personal' && <AddPersonalDialog onClose={closeDialog} />}
+      {dialog !== null && typeof dialog === 'object' && 'personal' in dialog && (
+        <AddPersonalDialog
+          platform={dialog.personal}
+          {...(dialog.personal !== 'facebook' && {
+            onUseApi: () => setDialog({ connect: dialog.personal }),
+          })}
+          onClose={closeDialog}
+        />
+      )}
       {dialog === 'tags' && <TagManagerDialog data={data} onClose={closeDialog} />}
       {dialog !== null && typeof dialog === 'object' && 'reconnect' in dialog && (
         <ConnectDialog

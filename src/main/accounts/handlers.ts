@@ -33,6 +33,7 @@ export function createAccountHandlers(deps: AccountHandlerDeps): IpcHandlers {
           (other) =>
             account.authMode === 'browser' &&
             other.authMode === 'browser' &&
+            other.platform === account.platform &&
             account.externalId !== null &&
             other.externalId === account.externalId,
         );
@@ -72,9 +73,9 @@ export function createAccountHandlers(deps: AccountHandlerDeps): IpcHandlers {
           if (accounts.get(id).status === 'checkpoint') accounts.setStatus(id, 'ok');
         }),
       ),
-    'accounts:addPersonal': (_event, { name }) =>
+    'accounts:addPersonal': (_event, { platform, name }) =>
       toIpcResultAsync(async () => {
-        const account = accounts.create({ platform: 'facebook', type: 'personal', name });
+        const account = accounts.create({ platform, type: 'personal', name });
         await network.apply(account);
         personalLogin.open(account);
         onChanged();

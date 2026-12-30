@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { AccountRow } from '../../../shared/accounts/types';
+import { cleanAddress } from '../../../shared/browser/bookmarks';
 import { LAYOUTS, type BrowserInfo } from '../../../shared/browser/tabs';
 import { AccountsTabs } from '../accounts/AccountsTabs';
 import { Avatar } from '../accounts/Avatar';
@@ -9,6 +10,8 @@ import { AssistedBanner } from '../assisted/AssistedBanner';
 import { useAccounts } from '../accounts/useAccounts';
 import { call, errorText } from '../ipc';
 import { useLiveData } from '../useLiveData';
+import { BookmarkBar } from './BookmarkBar';
+import { PostsPanel } from './PostsPanel';
 
 function TabStrip({
   info,
@@ -50,7 +53,15 @@ function TabStrip({
   );
 }
 
-function Toolbar({ info }: { info: BrowserInfo }): React.JSX.Element | null {
+function Toolbar({
+  info,
+  showsPosts,
+  onShowPosts,
+}: {
+  info: BrowserInfo;
+  showsPosts: boolean;
+  onShowPosts: (show: boolean) => void;
+}): React.JSX.Element | null {
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const tab = info.tabs.find(({ accountId }) => accountId === info.active);
@@ -107,6 +118,13 @@ function Toolbar({ info }: { info: BrowserInfo }): React.JSX.Element | null {
             spellCheck={false}
           />
         </form>
+        <button
+          className="button"
+          aria-pressed={showsPosts}
+          onClick={() => onShowPosts(!showsPosts)}
+        >
+          {t('browser.posts.show')}
+        </button>
         <div className="segmented" role="radiogroup" aria-label={t('browser.layout')}>
           {LAYOUTS.map((layout) => (
             <label key={layout}>
@@ -178,6 +196,9 @@ export function BrowserPage(): React.JSX.Element {
   const info = useLiveData('browser:get', 'browser:changed');
   const accounts = useAccounts()?.accounts;
   const flows = useLiveData('assisted:list', 'assisted:changed');
+  const bookmarks = useLiveData('bookmarks:list', 'browser:changed');
+  const [showsPosts, setShowsPosts] = useState(false);
+  const active = info?.tabs.find(({ accountId }) => accountId === info.active);
 
   return (
     <div className="browser">
@@ -191,7 +212,10 @@ export function BrowserPage(): React.JSX.Element {
       {info && accounts && info.tabs.length > 0 && (
         <>
           <TabStrip info={info} accounts={accounts} />
-          <Toolbar info={info} />
+          <Toolbar info={info} showsPosts={showsPosts} onShowPosts={setShowsPosts} />
+          {active && bookmarks && (
+            <BookmarkBar key={active.accountId} tab={active} bookmarks={bookmarks} />
+          )}
           {info.tabs
             .filter((tab) => tab.proxyProblem && info.panes.includes(tab.accountId))
             .map(({ accountId }) => (
@@ -209,7 +233,17 @@ export function BrowserPage(): React.JSX.Element {
                 accountName={accounts.find(({ id }) => id === flow.accountId)?.name ?? ''}
               />
             ))}
-          <Panes info={info} accounts={accounts} />
+          <div className="browser-main">
+            <Panes info={info} accounts={accounts} />
+            {active && showsPosts && (
+              <PostsPanel
+                // Another page starts a new list.
+                key={`${active.accountId} ${cleanAddress(active.url)}`}
+                accountId={active.accountId}
+                onClose={() => setShowsPosts(false)}
+              />
+            )}
+          </div>
         </>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest';
+import { createSites } from '../../../src/main/accounts/sites';
 import { loadSelectors } from '../../../src/main/assisted/selectors';
 import { createAssistedService } from '../../../src/main/assisted/service';
 import type { PostStatus } from '../../../src/shared/posts/types';
@@ -32,7 +33,8 @@ function setup() {
       return { page, getUrl: () => 'https://www.facebook.com/' };
     },
     showPage: spies.showPage,
-    loadSelectors: () => loadSelectors('/missing'),
+    sites: createSites({ loginUrl: 'https://www.facebook.com/', cookieDomain: 'facebook.com' }),
+    loadSelectors: (platform) => loadSelectors(platform, '/missing'),
     folders: {
       create: () => Promise.resolve('/folder'),
       cleanUp: () => Promise.resolve(),

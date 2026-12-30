@@ -7,6 +7,8 @@ import { AssistedGuardError, click } from '../../../src/main/assisted/click';
 import { createFallbackFolders, orderedFiles } from '../../../src/main/assisted/fallback';
 import { loadSelectors, SELECTOR_KEYS } from '../../../src/main/assisted/selectors';
 
+const PLATFORMS = ['facebook', 'instagram', 'threads'] as const;
+
 let dir: string;
 beforeEach(() => void (dir = mkdtempSync(join(tmpdir(), 'smm-assisted-test-'))));
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
@@ -15,7 +17,7 @@ const load = (content?: string) => {
   const path = join(dir, 'assisted-selectors.json');
   if (content !== undefined) writeFileSync(path, content);
   const warn = vi.fn();
-  return { ...loadSelectors(path, warn), warnings: warn.mock.calls.length };
+  return { ...loadSelectors('facebook', path, warn), warnings: warn.mock.calls.length };
 };
 
 it('TC-3: the automation can only open, fill and attach', () => {
@@ -28,14 +30,24 @@ it('TC-3: clicks only what the app may click', async () => {
   const page = { evaluate, setFiles: () => Promise.resolve() };
   await click(page, selectors, 'composerTrigger');
   await click(page, selectors, 'photoVideoButton');
-  expect(evaluate).toHaveBeenCalledTimes(2);
+  await click(page, selectors, 'postMenuItem');
+  expect(evaluate).toHaveBeenCalledTimes(3);
   for (const key of ['postButton', 'unknownKey', 'constructor']) {
     await expect(click(page, selectors, key)).rejects.toThrow(AssistedGuardError);
   }
-  expect(evaluate).toHaveBeenCalledTimes(2);
+  expect(evaluate).toHaveBeenCalledTimes(3);
   // An allowed key whose element turns out to be the Post button.
   evaluate.mockResolvedValue('forbidden');
   await expect(click(page, selectors, 'composerTrigger')).rejects.toThrow(AssistedGuardError);
+});
+
+it('every website has its own complete selectors', () => {
+  const all = PLATFORMS.map((platform) => loadSelectors(platform, '/missing').selectors);
+  for (const selectors of all) {
+    expect(Object.keys(selectors).sort()).toEqual([...SELECTOR_KEYS].sort());
+    expect(selectors.postButton.length).toBeGreaterThan(0);
+  }
+  expect(new Set(all.map((selectors) => JSON.stringify(selectors))).size).toBe(3);
 });
 
 it('TC-13: the override replaces only its own keys', () => {

@@ -23,10 +23,18 @@ export async function open(
   page: Page,
   selectors: Selectors,
   options: WaitOptions,
+  /** What the open box has: some websites ask for the files before the text. */
+  first: 'composerTextbox' | 'fileInput' = 'composerTextbox',
 ): Promise<boolean> {
   if (!(await waitForElements(page, selectors.composerTrigger, options))) return false;
   await click(page, selectors, 'composerTrigger');
-  return waitForElements(page, selectors.composerTextbox, options);
+  const { postMenuItem, [first]: box } = selectors;
+  if (postMenuItem.length > 0) {
+    if (!(await waitForElements(page, [...box, ...postMenuItem], options))) return false;
+    if (await waitForElements(page, box, { ...options, timeoutMs: 0 })) return true;
+    await click(page, selectors, 'postMenuItem');
+  }
+  return waitForElements(page, box, options);
 }
 
 /** Pastes the text without any key press. False if the page shows another text. */
@@ -58,12 +66,13 @@ export async function fill(
   );
 }
 
-/** Attaches the files. False if the page does not show all of them in time. */
+/** Attaches the files. False if the page does not show enough previews in time. */
 export async function attach(
   page: Page,
   selectors: Selectors,
   paths: string[],
   options: WaitOptions,
+  previews = paths.length,
 ): Promise<boolean> {
   const now = { ...options, timeoutMs: 0 };
   if (!(await waitForElements(page, selectors.fileInput, now))) {
@@ -72,5 +81,5 @@ export async function attach(
     if (!(await waitForElements(page, selectors.fileInput, options))) return false;
   }
   await page.setFiles(`${findScript(selectors.fileInput)}[0]`, paths);
-  return waitForElements(page, selectors.attachmentPreview, options, paths.length);
+  return waitForElements(page, selectors.attachmentPreview, options, previews);
 }

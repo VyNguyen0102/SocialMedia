@@ -1,7 +1,7 @@
 import { basename } from 'node:path';
 import type { WebContents } from 'electron';
 import type { HealthService } from './health';
-import { isUnfinishedLoginUrl } from './personal-login';
+import { isCheckpointUrl, isSiteUrl, isUnfinishedLoginUrl, type Site } from './sites';
 
 type MonitoredContents = Pick<WebContents, 'on'> & {
   session: { storagePath: string | null };
@@ -12,29 +12,26 @@ export function accountIdOfSession({ storagePath }: { storagePath: string | null
   return (storagePath && /^acct-([0-9a-f-]{36})$/.exec(basename(storagePath))?.[1]) || null;
 }
 
-function isFacebookUrl(url: string, domain: string): boolean {
-  if (!URL.canParse(url)) return false;
-  const { hostname } = new URL(url);
-  return hostname === domain || hostname.endsWith(`.${domain}`);
-}
-
-/** Keeps an account's status in step with the Facebook pages its session shows. */
+/** Keeps an account's status in step with the pages of its website that its session shows. */
 export function monitorSession(
   contents: MonitoredContents,
-  facebookDomain: string,
+  /** Undefined if the account is gone. */
+  siteOf: (accountId: string) => Site | undefined,
   health: Pick<HealthService, 'enteredCheckpoint' | 'visitedPage'>,
 ): void {
   const accountId = accountIdOfSession(contents.session);
   if (accountId === null) return;
 
   const entered = (url: string): boolean => {
-    if (!isFacebookUrl(url, facebookDomain)) return false;
-    if (!/\/checkpoint(\/|$)/.test(new URL(url).pathname)) return false;
+    const site = siteOf(accountId);
+    if (!site || !isSiteUrl(site, url) || !isCheckpointUrl(site, url)) return false;
     health.enteredCheckpoint(accountId);
     return true;
   };
   const arrived = (url: string): void => {
-    if (entered(url) || !isFacebookUrl(url, facebookDomain) || isUnfinishedLoginUrl(url)) return;
+    const site = siteOf(accountId);
+    if (!site || !isSiteUrl(site, url)) return;
+    if (entered(url) || isUnfinishedLoginUrl(site, url)) return;
     void health.visitedPage(accountId);
   };
 

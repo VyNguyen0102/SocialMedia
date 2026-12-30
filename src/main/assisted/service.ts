@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Account } from '../../shared/accounts/types';
+import type { Account, Platform } from '../../shared/accounts/types';
 import {
   canAssist,
   type AssistedInfo,
@@ -9,6 +9,7 @@ import {
   type AssistedStop,
 } from '../../shared/assisted/types';
 import type { AccountsRepository } from '../accounts/repository';
+import { isCheckpointUrl, isLoginUrl, type Site, type Sites } from '../accounts/sites';
 import { CodedError } from '../ipc/result';
 import { withLink } from '../../shared/platforms/limits';
 import type { PostContent } from '../posts/resolve-content';
@@ -37,7 +38,10 @@ export interface AssistedServiceDeps {
   ) => { page: Page; getUrl: () => string } | Promise<{ page: Page; getUrl: () => string }>;
   /** Brings the account's tab to the front. */
   showPage: (accountId: string) => void;
-  loadSelectors: () => { selectors: Selectors; invalid: boolean };
+  sites: Sites;
+  /** Some websites show their login form on the first page, without another address. */
+  isLoggedIn?: (account: Account) => Promise<boolean>;
+  loadSelectors: (platform: Platform) => { selectors: Selectors; invalid: boolean };
   folders: FallbackFolders;
   mediaFolder: string;
   copyText: (text: string) => void;
@@ -59,10 +63,10 @@ class StoppedError extends Error {
 /** The user ended the flow while it was working. */
 class EndedError extends Error {}
 
-function stopFor(url: string): AssistedStop | null {
-  const path = URL.canParse(url) ? new URL(url).pathname : '';
-  if (/^\/login(\/|\.php|$)/.test(path)) return 'LOGGED_OUT';
-  return /\/checkpoint(\/|$)/.test(path) ? 'CHECKPOINT' : null;
+function stopFor(site: Site, url: string): AssistedStop | null {
+  // A second login step can lie below the login page, but a check never does.
+  if (isCheckpointUrl(site, url)) return 'CHECKPOINT';
+  return isLoginUrl(site, url) ? 'LOGGED_OUT' : null;
 }
 
 export function createAssistedService({
@@ -71,6 +75,8 @@ export function createAssistedService({
   getContent,
   openPage,
   showPage,
+  sites,
+  isLoggedIn = () => Promise.resolve(true),
   loadSelectors,
   folders,
   mediaFolder,
@@ -90,14 +96,18 @@ export function createAssistedService({
     const text = withLink(content, '\n\n');
     const files = orderedFiles(content.media.map(({ filePath }) => join(mediaFolder, filePath)));
     const { page, getUrl } = await openPage(accountId);
-    const { selectors, invalid } = loadSelectors();
+    const { selectors, invalid } = loadSelectors(account.platform);
     flow.selectorsInvalid = invalid;
     const check = (): void => {
       if (flows.get(accountId) !== flow) throw new EndedError();
-      const stop = stopFor(getUrl());
+      const stop = stopFor(sites[account.platform], getUrl());
       if (stop) throw new StoppedError(stop);
     };
     const options = { timeoutMs, check };
+    check();
+    if (!(await isLoggedIn(account))) throw new StoppedError('LOGGED_OUT');
+    // Instagram takes the files first and shows the box for the text two steps later.
+    const filesFirst = account.platform === 'instagram';
 
     const exists = await Promise.all(
       files.map(({ path }) =>
@@ -114,15 +124,22 @@ export function createAssistedService({
       check();
       flow.problem = problem;
       flow.missingFiles = failed.map(({ name }) => name);
-      if (problem !== 'MEDIA') copyText(text);
+      if (problem !== 'MEDIA' || filesFirst) copyText(text);
       if (present.length === 0) return;
       const folder = await folders.create(targetId, present);
       if (flows.get(accountId) === flow) openFolder(folder);
       else await folders.remove(targetId);
     };
 
-    if (!(await open(page, selectors, options))) await handOver('COMPOSER', missing);
-    else if (!(await fill(page, selectors, text, options))) await handOver('TEXT', missing);
+    const opened = await open(
+      page,
+      selectors,
+      options,
+      filesFirst ? 'fileInput' : 'composerTextbox',
+    );
+    if (!opened) await handOver('COMPOSER', missing);
+    else if (!filesFirst && !(await fill(page, selectors, text, options)))
+      await handOver('TEXT', missing);
     else if (files.length > 0) {
       const attached =
         present.length > 0 &&
@@ -131,6 +148,8 @@ export function createAssistedService({
           selectors,
           present.map(({ path }) => path),
           options,
+          // Instagram shows only the first file.
+          filesFirst ? 1 : present.length,
         ).catch((err: unknown) => {
           check();
           logError(`Could not attach files: ${String(err)}`);
@@ -138,6 +157,10 @@ export function createAssistedService({
         }));
       if (!attached) await handOver('MEDIA', files);
       else if (missing.length > 0) await handOver('MEDIA', missing);
+      else if (filesFirst && text !== '') {
+        copyText(text);
+        flow.problem = 'CAPTION';
+      }
     }
     check();
     flow.phase = 'review';
@@ -186,7 +209,8 @@ export function createAssistedService({
       }
       targets.startAssisted(targetId);
       const flow: AssistedInfo = {
-        ...{ targetId, accountId: account.id, phase: 'working', problem: null, missingFiles: [] },
+        ...{ targetId, accountId: account.id, platform: account.platform },
+        ...{ phase: 'working', problem: null, missingFiles: [] },
         ...{ stop: null, busy: false, selectorsInvalid: false },
       };
       flows.set(account.id, flow);

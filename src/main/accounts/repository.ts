@@ -52,8 +52,9 @@ const COLUMNS = `id, platform, type, auth_mode AS authMode, external_id AS exter
   avatar_path AS avatarPath, status, last_checked_at AS lastCheckedAt,
   last_check_error AS lastCheckError, last_check_failed_at AS lastCheckFailedAt, partition`;
 
-function authModeOf(platform: Platform, type: AccountType): AuthMode {
-  return platform === 'facebook' && type === 'personal' ? 'browser' : 'api';
+/** Personal accounts use the website; all others use an official API. */
+function authModeOf(type: AccountType): AuthMode {
+  return type === 'personal' ? 'browser' : 'api';
 }
 
 function cleanName(name: unknown): string {
@@ -102,7 +103,7 @@ export function createAccountsRepository(getDb: () => Db): AccountsRepository {
 
     create({ platform, type, name, externalId, status }) {
       const id = randomUUID();
-      const authMode = authModeOf(platform, type);
+      const authMode = authModeOf(type);
       const browser = authMode === 'browser';
       getDb()
         .prepare(

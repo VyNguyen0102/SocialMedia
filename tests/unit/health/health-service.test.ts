@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHealthService } from '../../../src/main/accounts/health';
 import { createAccountsRepository } from '../../../src/main/accounts/repository';
+import { createSites } from '../../../src/main/accounts/sites';
 import { monitorSession } from '../../../src/main/accounts/session-monitor';
 import { bundledMigrations } from '../../../src/main/db/bundled-migrations';
 import { migrate } from '../../../src/main/db/migrate';
@@ -15,6 +16,10 @@ vi.mock('electron', () => ({}));
 afterEach(() => void vi.useRealTimers());
 
 const { openDb } = useTempDb();
+const { facebook } = createSites({
+  loginUrl: 'https://www.facebook.com/',
+  cookieDomain: 'facebook.com',
+});
 const T0 = '2026-01-01T00:00:00.000Z';
 
 function setup() {
@@ -204,7 +209,7 @@ describe('personal profiles', () => {
   function monitored(t: ReturnType<typeof setup>, accountId: string) {
     const contents = new EventEmitter();
     Object.assign(contents, { session: { storagePath: `/data/Partitions/acct-${accountId}` } });
-    monitorSession(contents as never, 'facebook.com', t.health);
+    monitorSession(contents as never, () => facebook, t.health);
     return contents;
   }
 
@@ -228,7 +233,7 @@ describe('personal profiles', () => {
 
     const other = new EventEmitter();
     Object.assign(other, { session: { storagePath: '/data/Partitions/fb-oauth' } });
-    monitorSession(other as never, 'facebook.com', t.health);
+    monitorSession(other as never, () => facebook, t.health);
     expect(other.eventNames()).toEqual([]);
   });
 

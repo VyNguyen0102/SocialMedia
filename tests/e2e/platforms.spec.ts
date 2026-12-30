@@ -38,6 +38,7 @@ test('SOC-37, SOC-38: connect Instagram and Threads, and post', async () => {
   app = await launchApp(userData, ['--use-mock-keychain'], facebook.env);
   const page = await app.firstWindow();
   await button(page, 'Add Threads').click();
+  await button(page, 'Post automatically with an App ID instead').click();
   await button(page, 'Connect with Threads').click();
   await expect(page.getByRole('alert')).toContainText('Enter the Threads App ID');
   await page.getByRole('link', { name: 'Open Threads settings' }).click();
@@ -61,10 +62,12 @@ test('SOC-37, SOC-38: connect Instagram and Threads, and post', async () => {
 
   await page.getByRole('link', { name: 'Accounts' }).click();
   await button(page, 'Add Threads').click();
+  await button(page, 'Post automatically with an App ID instead').click();
   await button(page, 'Connect with Threads').click();
   const row = (name: string) => page.locator('.account').filter({ hasText: name });
   await expect(row('quan.threads').locator('.badge')).toHaveText('Connected');
   await button(page, 'Add Instagram').click();
+  await button(page, 'Post automatically with an App ID instead').click();
   await button(page, 'Connect with Facebook').click();
   await button(page, 'Add 1 account').click();
   await expect(row('quan.ca.phe')).toContainText('Instagram · Business');

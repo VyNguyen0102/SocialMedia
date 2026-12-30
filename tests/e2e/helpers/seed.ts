@@ -3,11 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
 import { migrate, migrationFromFile } from '../../../src/main/db/migrate';
-import type { AccountStatus } from '../../../src/shared/accounts/types';
+import type { AccountStatus, Platform } from '../../../src/shared/accounts/types';
 import { root } from './launch';
 
 export interface SeedAccount {
   name: string;
+  platform?: Platform;
   type?: 'fanpage' | 'personal';
   status?: AccountStatus;
   tags?: string[];
@@ -30,14 +31,15 @@ export function seedAccounts(userData: string, accounts: SeedAccount[]): void {
 }
 
 export function insertAccounts(db: Database.Database, accounts: SeedAccount[]): void {
-  for (const [index, { name, type = 'fanpage', status = 'ok', tags = [] }] of accounts.entries()) {
+  for (const [index, account] of accounts.entries()) {
+    const { name, platform = 'facebook', type = 'fanpage', status = 'ok', tags = [] } = account;
     const id = randomUUID();
     const personal = type === 'personal';
     db.prepare(
       `INSERT INTO accounts (id, platform, type, auth_mode, name, status, partition, created_at, updated_at)
-       VALUES (?, 'facebook', ?, ?, ?, ?, ?, ?, '')`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, '')`,
     ).run(
-      ...[id, type, personal ? 'browser' : 'api', name, status],
+      ...[id, platform, type, personal ? 'browser' : 'api', name, status],
       ...[personal ? `persist:acct-${id}` : null, String(index).padStart(3, '0')],
     );
     for (const tag of tags) {

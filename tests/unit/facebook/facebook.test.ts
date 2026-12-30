@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isLoginCookie, isUnfinishedLoginUrl } from '../../../src/main/accounts/personal-login';
 import { createAccountsRepository } from '../../../src/main/accounts/repository';
 import { bundledMigrations } from '../../../src/main/db/bundled-migrations';
 import { migrate } from '../../../src/main/db/migrate';
@@ -236,17 +235,5 @@ describe('login pages', () => {
     const env = { SMM_TEST_FACEBOOK: '{"graphBase":"http://127.0.0.1:1"}' };
     expect(getFacebookEndpoints(true, env).graphBase).toBe('https://graph.facebook.com');
     expect(getFacebookEndpoints(false, env).graphBase).toBe('http://127.0.0.1:1');
-  });
-
-  it('detects a finished personal login', () => {
-    const cookie = (domain: string, name = 'c_user') =>
-      ({ name, value: '1', domain, sameSite: 'lax' }) as const;
-    expect(isLoginCookie(cookie('.facebook.com'), 'facebook.com')).toBe(true);
-    expect(isLoginCookie(cookie('www.facebook.com'), 'facebook.com')).toBe(true);
-    expect(isLoginCookie(cookie('.notfacebook.com'), 'facebook.com')).toBe(false);
-    expect(isLoginCookie(cookie('.facebook.com', 'xs'), 'facebook.com')).toBe(false);
-    expect(isUnfinishedLoginUrl('https://www.facebook.com/checkpoint/?next')).toBe(true);
-    expect(isUnfinishedLoginUrl('https://www.facebook.com/two_step_verification/x')).toBe(true);
-    expect(isUnfinishedLoginUrl('https://www.facebook.com/?next=/checkpoint/')).toBe(false);
   });
 });

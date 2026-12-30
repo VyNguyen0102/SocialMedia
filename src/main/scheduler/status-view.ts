@@ -182,7 +182,13 @@ export function createStatusView({
     },
 
     pageUrl(targetId) {
-      const { platform, externalId, name } = accounts.get(targets.get(targetId).accountId ?? '');
+      const { platform, externalId, name, authMode } = accounts.get(
+        targets.get(targetId).accountId ?? '',
+      );
+      // The user chose the name of a browser account, so it is not in the address.
+      if (platform !== 'facebook' && authMode === 'browser') {
+        return `https://www.${platform}.com/`;
+      }
       if (platform === 'instagram') return `https://www.instagram.com/${encodeURIComponent(name)}/`;
       if (platform === 'threads') return `https://www.threads.com/@${encodeURIComponent(name)}`;
       return `https://www.facebook.com/${encodeURIComponent(externalId ?? '')}`;

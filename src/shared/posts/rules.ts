@@ -1,6 +1,6 @@
 import type { AccountType, Platform } from '../accounts/types';
 import type { MediaKind } from '../media/types';
-import { countText, MEDIA_MAX, publishedText, TEXT_MAX } from '../platforms/limits';
+import { countText, MEDIA_MAX, publishedText, TEXT_MAX, withLink } from '../platforms/limits';
 import { POST_STATUSES, type PostStatus, type StatusCounts } from './types';
 
 export type PostProblem =
@@ -60,8 +60,15 @@ export function validatePost(post: {
   const isOn = (platform: Platform): boolean =>
     post.accounts.some((account) => account.platform === platform);
   const isTooLong = (platform: Platform): boolean => {
-    const text = publishedText(platform, { text: post.text, link, hasMedia: count > 0 });
-    return isOn(platform) && countText(platform, text) > TEXT_MAX[platform];
+    return post.accounts.some((account) => {
+      if (account.platform !== platform) return false;
+      // On the website the link is always part of the text.
+      const text =
+        account.type === 'personal'
+          ? withLink({ text: post.text, link }, '\n\n')
+          : publishedText(platform, { text: post.text, link, hasMedia: count > 0 });
+      return countText(platform, text) > TEXT_MAX[platform];
+    });
   };
   if (isTooLong('facebook')) errors.push('TEXT_TOO_LONG');
   if (isTooLong('instagram')) errors.push('INSTAGRAM_TEXT');

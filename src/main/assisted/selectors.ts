@@ -1,8 +1,15 @@
 import { readFileSync } from 'node:fs';
-import bundled from './selectors.json';
+import type { Platform } from '../../shared/accounts/types';
+import facebook from './selectors.json';
+import instagram from './selectors-instagram.json';
+import threads from './selectors-threads.json';
+
+const BUNDLED = { facebook, instagram, threads };
 
 export const SELECTOR_KEYS = [
   'composerTrigger',
+  // Some websites ask what to create first.
+  'postMenuItem',
   'composerTextbox',
   'photoVideoButton',
   'fileInput',
@@ -50,10 +57,11 @@ function parse(text: string): Partial<Selectors> {
 
 /** The built-in selectors, with the keys that the user's own file replaces. */
 export function loadSelectors(
+  platform: Platform,
   overridePath: string,
   warn: (message: string) => void = console.warn,
 ): { selectors: Selectors; invalid: boolean } {
-  const base = bundled.keys as Selectors;
+  const base = BUNDLED[platform].keys as Selectors;
   let text: string;
   try {
     text = readFileSync(overridePath, 'utf8');

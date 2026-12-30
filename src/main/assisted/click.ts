@@ -4,7 +4,11 @@ import type { SelectorKey, Selectors } from './selectors';
 /** The automation tried to click something that only the user may click. */
 export class AssistedGuardError extends Error {}
 
-const ALLOWED: readonly string[] = ['composerTrigger', 'photoVideoButton'] satisfies SelectorKey[];
+const ALLOWED: readonly string[] = [
+  'composerTrigger',
+  'postMenuItem',
+  'photoVideoButton',
+] satisfies SelectorKey[];
 
 /**
  * The only place that clicks on the website. The user publishes, never the app:
@@ -12,12 +16,15 @@ const ALLOWED: readonly string[] = ['composerTrigger', 'photoVideoButton'] satis
  */
 export async function click(page: Page, selectors: Selectors, key: string): Promise<void> {
   if (!ALLOWED.includes(key)) throw new AssistedGuardError(`Not allowed to click ${key}`);
-  const forbidden = selectors.postButton.map(({ css }) => css);
   const clicked = await page.evaluate(`((element, forbidden) => {
     if (!element) return 'missing';
-    const isForbidden = (css) => {
+    const plain = (text) => (text || '').normalize('NFC').trim().toLowerCase();
+    const isForbidden = ({ css, text }) => {
       try {
-        return Boolean(element.closest(css));
+        const match = element.closest(css);
+        if (!match || !text) return Boolean(match);
+        const own = [match.getAttribute('aria-label'), match.textContent].map(plain);
+        return text.some((label) => own.includes(plain(label)));
       } catch {
         return true;
       }
@@ -25,6 +32,6 @@ export async function click(page: Page, selectors: Selectors, key: string): Prom
     if (element.type === 'submit' || forbidden.some(isForbidden)) return 'forbidden';
     element.click();
     return 'clicked';
-  })(${findScript(selectors[key as SelectorKey])}[0], ${JSON.stringify(forbidden)})`);
+  })(${findScript(selectors[key as SelectorKey])}[0], ${JSON.stringify(selectors.postButton)})`);
   if (clicked === 'forbidden') throw new AssistedGuardError(`${key} is the Post button`);
 }

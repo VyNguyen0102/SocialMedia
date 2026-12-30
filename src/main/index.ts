@@ -26,7 +26,7 @@ import { createAccountHandlers } from './accounts/handlers';
 import { createHealthService } from './accounts/health';
 import { createAccountNetwork } from './accounts/network';
 import { partitionCleaner } from './accounts/partitions';
-import { createPersonalLogin, findLoginCookie } from './accounts/personal-login';
+import { createPersonalLogin, findLoginUser } from './accounts/personal-login';
 import { createProxyTester } from './accounts/proxy-tester';
 import { createAccountsRepository } from './accounts/repository';
 import { accountIdOfSession, monitorSession } from './accounts/session-monitor';
@@ -50,6 +50,7 @@ import { createAiRegistry } from './ai/registry';
 import { createVideoJobHandlers, createVideoJobs } from './ai/video-jobs';
 import { createAssistedHandlers } from './assisted/handlers';
 import { createPage } from './assisted/page';
+import { createSites, isSiteUrl } from './accounts/sites';
 import { loadSelectors } from './assisted/selectors';
 import { createAssistedService } from './assisted/service';
 import { autoUpdater } from 'electron-updater';
@@ -58,6 +59,8 @@ import { createUpdateService, type Updater } from './update/service';
 import { createBackupHandlers } from './backup/handlers';
 import { createBackupService } from './backup/service';
 import { openWithRestore, type StartResult } from './backup/swap';
+import { createBookmarksRepository } from './browser/bookmarks';
+import { readPagePosts, showWholePost } from './browser/page-posts';
 import { createBrowserHandlers } from './browser/handlers';
 import { createBrowserService } from './browser/service';
 import { bundledMigrations } from './db/bundled-migrations';
@@ -263,6 +266,11 @@ async function start(): Promise<void> {
   };
   const testEnv = (name: string): string | undefined =>
     app.isPackaged ? undefined : process.env[name];
+  const sites = createSites(endpoints, testEnv('SMM_TEST_SITES'));
+  const siteOf = (accountId: string) => {
+    const account = accounts.list().find(({ id }) => id === accountId);
+    return account && sites[account.platform];
+  };
   const threadsEndpoints = getThreadsEndpoints(testEnv('SMM_TEST_THREADS'));
   const threadsClient = createThreadsClient(threadsEndpoints, apiFetch);
   const threads = createThreadsConnect({
@@ -290,13 +298,12 @@ async function start(): Promise<void> {
       if (platform === 'threads') await threadsClient.getProfile(token);
       else await createClient().checkPage(pageId, token);
     },
-    getLoginUser: async (partition) =>
-      (await findLoginCookie(session.fromPartition(partition), endpoints.cookieDomain))?.value ??
-      null,
+    getLoginUser: (partition, { platform }) =>
+      findLoginUser(session.fromPartition(partition), sites[platform]),
     onChanged: notifyAccountsChanged,
   });
   const personalLogin = createPersonalLogin(
-    endpoints,
+    sites,
     accounts,
     notifyAccountsChanged,
     (accountId) => void health.checkAccount(accountId),
@@ -317,7 +324,7 @@ async function start(): Promise<void> {
     onProblemsChanged: () => notify('browser:changed'),
   });
   app.on('web-contents-created', (_event, contents) => {
-    monitorSession(contents, endpoints.cookieDomain, health);
+    monitorSession(contents, siteOf, health);
     const accountId = accountIdOfSession(contents.session);
     if (accountId !== null) network.watch(accountId, contents);
   });
@@ -329,7 +336,7 @@ async function start(): Promise<void> {
   const browser = createBrowserService({
     accounts,
     settings,
-    homeUrl: new URL('/', endpoints.loginUrl).href,
+    homeUrl: (platform) => sites[platform].homeUrl,
     hasProxyProblem: (accountId) => network.hasProblem(accountId),
     onChanged: () => notify('browser:changed'),
     onClosed: (accountId) => {
@@ -381,6 +388,14 @@ async function start(): Promise<void> {
     cancelAssisted: (targetId) => assisted.finish(targetId, 'cancelled'),
   });
   const samples = createSamplesService(getDb);
+  /** The account's open page, if posts can be read from it. */
+  const postsPageOf = (accountId: string) => {
+    const contents = browser.contentsOf(accountId);
+    const { platform } = accounts.get(accountId);
+    const site = sites[platform];
+    if (!contents || platform === 'instagram' || !isSiteUrl(site, contents.getURL())) return null;
+    return { platform, site, page: createPage(contents) };
+  };
   media.setUsageProvider({
     getUsage: (id) => ({
       ...posts.mediaUsage.getUsage(id),
@@ -463,7 +478,17 @@ async function start(): Promise<void> {
         sendEvent(mainWindow.webContents, 'app:navigate', { path: '/accounts/browser' });
       }
     },
-    loadSelectors: () => loadSelectors(join(app.getPath('userData'), 'assisted-selectors.json')),
+    sites,
+    isLoggedIn: async ({ partition, platform }) =>
+      partition !== null &&
+      (await findLoginUser(session.fromPartition(partition), sites[platform])) !== null,
+    loadSelectors: (platform) => {
+      const suffix = platform === 'facebook' ? '' : `-${platform}`;
+      return loadSelectors(
+        platform,
+        join(app.getPath('userData'), `assisted-selectors${suffix}.json`),
+      );
+    },
     copyText: (text) => clipboard.writeText(text),
     openFolder: (path) => void shell.openPath(path),
     setAccountStatus: (accountId, status) => {
@@ -642,7 +667,27 @@ async function start(): Promise<void> {
       avatarUrl,
       onChanged: notifyAccountsChanged,
     }),
-    ...createBrowserHandlers(browser),
+    ...createBrowserHandlers({
+      ...{ browser, bookmarks: createBookmarksRepository(getDb) },
+      readPosts: async (accountId) => {
+        const open = postsPageOf(accountId);
+        if (!open) return { supported: false, posts: [] };
+        const { platform, page, site } = open;
+        const posts = await readPagePosts(page, platform, (url) => isSiteUrl(site, url));
+        return {
+          supported: true,
+          posts: posts.map((post) => ({
+            ...post,
+            sampleId: post.truncated ? null : samples.findSame(platform, post.text),
+          })),
+        };
+      },
+      showWholePost: async (accountId, element, start) => {
+        const open = postsPageOf(accountId);
+        return open !== null && showWholePost(open.page, open.platform, element, start);
+      },
+      onChanged: () => notify('browser:changed'),
+    }),
     ...createFacebookHandlers(facebook, (url) => shell.openExternal(url), notifyAccountsChanged),
     ...createThreadsHandlers(threads, notifyAccountsChanged),
     ...createMediaHandlers(media, videoRules, createImageCropper(media, mediaFolder), () => {

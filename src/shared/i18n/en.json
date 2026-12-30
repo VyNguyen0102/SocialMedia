@@ -53,7 +53,7 @@
     },
     "browser": {
       "title": "Browser",
-      "selectorsHint": "If Facebook changes its page, put a corrected assisted-selectors.json in this folder.",
+      "selectorsHint": "If a website changes its page, put a corrected file in this folder: assisted-selectors.json for Facebook, assisted-selectors-instagram.json or assisted-selectors-threads.json.",
       "openFolder": "Open selector override folder"
     },
     "telegram": {
@@ -164,7 +164,7 @@
     "clearFilters": "Clear filters",
     "search": "Search accounts",
     "logIn": "Log in",
-    "sameUser": "Same Facebook user as {{name}}",
+    "sameUser": "Same login as {{name}}",
     "type": {
       "fanpage": "Fanpage",
       "personal": "Personal profile",
@@ -196,8 +196,10 @@
   },
   "personal": {
     "name": "Display name",
-    "hint": "This name is only for you. A Facebook window opens next so you can log in.",
-    "submit": "Continue to login"
+    "hint": "This name is only for you. Next, a window opens where you log in to {{site}}. No App ID is needed.",
+    "submit": "Continue to login",
+    "byHand": "The app fills in each post on the website, and you click the button that publishes it.",
+    "useApi": "Post automatically with an App ID instead"
   },
   "deleteAccount": {
     "title": "Delete account",
@@ -697,7 +699,26 @@
     "panes_one": "{{count}} pane",
     "panes_other": "{{count}} panes",
     "emptyTitle": "No open tabs",
-    "emptyText": "Click Open on a personal profile in the list. Each profile keeps its own login."
+    "emptyText": "Click Open on an account in the list that you log in to in the browser. Each account keeps its own login.",
+    "bookmarks": {
+      "title": "Bookmarks",
+      "add": "Bookmark",
+      "edit": "Edit bookmark",
+      "name": "Bookmark name",
+      "remove": "Remove"
+    },
+    "posts": {
+      "show": "Show posts",
+      "title": "Posts on this page",
+      "hint": "Scroll the page to list more posts.",
+      "empty": "No posts found yet. Scroll the page, or open a page, profile or group.",
+      "unsupported": "Posts can only be read from the website of this account, on Facebook or Threads.",
+      "save": "Save as sample",
+      "update": "Update sample",
+      "saved": "Saved. Open",
+      "noName": "Unknown author",
+      "gone": "The whole text could not be read. Scroll back to this post, click \"See more\" on the page and try again."
+    }
   },
   "schedule": {
     "time": "Time to post",
@@ -818,12 +839,16 @@
     "continue": "Continue posting",
     "cancel": "Cancel posting",
     "working": "Filling in the post…",
-    "review": "Review and click Post on Facebook",
+    "review": {
+      "facebook": "Review and click Post on Facebook",
+      "instagram": "Review, click Next, then Share on Instagram",
+      "threads": "Review and click Post on Threads"
+    },
     "posted": "I posted it",
     "problem": {
-      "COMPOSER": "The box for a new post was not found. The text is on the clipboard: click \"What's on your mind\" on your profile, paste it and add the files from the folder.",
       "TEXT": "The text was not filled in correctly. It is on the clipboard: clear the composer and paste, then add the files from the folder.",
-      "MEDIA": "Not all files are attached. Add them from the folder."
+      "MEDIA": "Not all files are attached. Add them from the folder.",
+      "CAPTION": "The caption is on the clipboard: click Next until you see the caption box, then paste it."
     },
     "missing": "{{files}} missing",
     "busy": "Finish or skip the current post on this account first",
@@ -832,7 +857,13 @@
       "LOGGED_OUT": "Account is logged out",
       "CHECKPOINT": "Account needs a checkpoint check",
       "ERROR": "Something went wrong. Details are in the log."
-    }
+    },
+    "composer": {
+      "facebook": "The box for a new post was not found. The text is on the clipboard: click \"What's on your mind\" on your profile, paste it and add the files from the folder.",
+      "instagram": "The box for a new post was not found. The caption is on the clipboard: click Create on Instagram, add the files from the folder and paste the caption.",
+      "threads": "The box for a new post was not found. The text is on the clipboard: click \"What's new?\" on Threads, paste it and add the files from the folder."
+    },
+    "instagramMedia": "Not all files are attached. Add them from the folder. The caption is on the clipboard: paste it after you click Next."
   },
   "reminder": {
     "title": "Time to post on {{name}}",

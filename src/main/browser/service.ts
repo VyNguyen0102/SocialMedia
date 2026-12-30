@@ -5,7 +5,7 @@ import {
   type Input,
   type WebContents,
 } from 'electron';
-import type { Account } from '../../shared/accounts/types';
+import type { Account, Platform } from '../../shared/accounts/types';
 import {
   activateTab,
   closeTab,
@@ -33,6 +33,8 @@ export interface BrowserService {
   close(accountId: string): void;
   /** Opens the tab, loads the website's first page and returns the tab's contents. */
   openHome(accountId: string): Promise<WebContents>;
+  /** The open page of an account, or null. */
+  contentsOf(accountId: string): WebContents | null;
   setLayout(layout: Layout): void;
   run(accountId: string, action: BrowserAction): void;
   navigate(accountId: string, address: string): void;
@@ -46,7 +48,7 @@ export interface BrowserServiceDeps {
   accounts: AccountsRepository;
   settings: SettingsRepository;
   /** First page of a new tab. */
-  homeUrl: string;
+  homeUrl: (platform: Platform) => string;
   /** The account's proxy refused the saved login. */
   hasProxyProblem: (accountId: string) => boolean;
   onChanged: () => void;
@@ -95,8 +97,10 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
     update(activateTab(state, accountId));
     views.get(accountId)?.webContents.focus();
   };
+  const homeOf = (accountId: string): string =>
+    homeUrl(personal(accountId)?.platform ?? 'facebook');
   const urlOf = (accountId: string): string =>
-    state.tabs.find((tab) => tab.accountId === accountId)?.url ?? homeUrl;
+    state.tabs.find((tab) => tab.accountId === accountId)?.url ?? homeOf(accountId);
 
   const onInput = (event: { preventDefault(): void }, input: Input): void => {
     const index = onScreen ? tabShortcut(input, process.platform) : null;
@@ -128,6 +132,7 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
     contents.on('did-navigate-in-page', (_event, _url, isMainFrame) => {
       if (isMainFrame) onNavigate();
     });
+    contents.on('page-title-updated', () => onChanged());
     contents.on('before-input-event', onInput);
     contents.on('focus', () => {
       // The user clicked into this pane.
@@ -173,9 +178,11 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
     getInfo: () => ({
       ...state,
       tabs: state.tabs.map((tab) => {
-        const history = views.get(tab.accountId)?.webContents.navigationHistory;
+        const contents = views.get(tab.accountId)?.webContents;
+        const history = contents?.navigationHistory;
         return {
           ...tab,
+          title: contents?.getTitle() ?? '',
           canGoBack: history?.canGoBack() ?? false,
           canGoForward: history?.canGoForward() ?? false,
           proxyProblem: deps.hasProxyProblem(tab.accountId),
@@ -185,7 +192,7 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
 
     open(accountId) {
       if (!personal(accountId)) throw new CodedError('NOT_FOUND', 'Personal account not found');
-      update(openTab(state, accountId, homeUrl));
+      update(openTab(state, accountId, homeOf(accountId)));
     },
     activate,
     close(accountId) {
@@ -195,12 +202,13 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
       onClosed(accountId);
     },
     async openHome(accountId) {
-      update(openTab(state, accountId, homeUrl));
+      update(openTab(state, accountId, homeOf(accountId)));
       const contents = ensureView(accountId)?.webContents;
       if (!contents) throw new CodedError('NOT_FOUND', 'Personal account not found');
-      await contents.loadURL(homeUrl).catch(() => undefined);
+      await contents.loadURL(homeOf(accountId)).catch(() => undefined);
       return contents;
     },
+    contentsOf: (accountId) => views.get(accountId)?.webContents ?? null,
     setLayout: (layout) => update(setLayout(state, layout)),
 
     run(accountId, action) {

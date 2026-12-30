@@ -967,6 +967,84 @@ textarea {
   width: 100%;
 }
 
+.bookmark-bar,
+.bookmark-bar form,
+.bookmark-bar nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bookmark-bar > :first-child {
+  flex: none;
+}
+
+.bookmark-bar nav {
+  gap: 14px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.bookmark-bar nav button {
+  flex: none;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookmark-bar nav [aria-current] {
+  font-weight: 600;
+}
+
+.browser-main {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-height: 0;
+}
+
+.page-posts {
+  display: flex;
+  flex: 0 0 320px;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.page-posts header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.page-posts p {
+  margin: 0;
+}
+
+.page-posts ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.page-posts li {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.page-post-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .browser-panes {
   display: grid;
   flex: 1;

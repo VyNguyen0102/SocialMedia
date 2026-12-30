@@ -17,6 +17,7 @@
         "text": ["Tạo bài viết", "Bạn đang nghĩ gì"]
       }
     ],
+    "postMenuItem": [],
     "composerTextbox": [
       {
         "css": "[role='dialog'] [contenteditable='true'][role='textbox']"

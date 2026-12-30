@@ -18,9 +18,17 @@ export function AssistedBanner({
       <div>
         <strong>{accountName}: </strong>
         {flow.phase === 'working' && t('assisted.working')}
-        {flow.phase === 'review' && t('assisted.review')}
+        {flow.phase === 'review' && t(`assisted.review.${flow.platform}`)}
         {flow.stop !== null && t(`assisted.stop.${flow.stop}`)}
-        {flow.problem !== null && <p>{t(`assisted.problem.${flow.problem}`)}</p>}
+        {flow.problem !== null && (
+          <p>
+            {flow.problem === 'COMPOSER'
+              ? t(`assisted.composer.${flow.platform}`)
+              : flow.problem === 'MEDIA' && flow.platform === 'instagram'
+                ? t('assisted.instagramMedia')
+                : t(`assisted.problem.${flow.problem}`)}
+          </p>
+        )}
         {flow.missingFiles.length > 0 && (
           <p>{t('assisted.missing', { files: flow.missingFiles.join(', ') })}</p>
         )}

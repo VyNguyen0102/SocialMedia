@@ -1,13 +1,8 @@
-import { BrowserWindow, session, type Cookie, type Session } from 'electron';
+import { BrowserWindow, session, type Session } from 'electron';
 import type { Account } from '../../shared/accounts/types';
 import type { AccountsRepository } from './repository';
+import { isUnfinishedLoginUrl, loginUserOf, type Site, type Sites } from './sites';
 import { isWebUrl, restrictToWeb } from './web-page';
-
-export interface PersonalLoginConfig {
-  loginUrl: string;
-  /** Without a leading dot. */
-  cookieDomain: string;
-}
 
 export interface PersonalLogin {
   /** Opens the login window of an account, or focuses the one that is open. */
@@ -20,34 +15,17 @@ export interface PersonalLogin {
 /** Time for the page to start a navigation after it received the login cookie. */
 const COOKIE_SETTLE_MS = 1000;
 
-const UNFINISHED_PATH = /\/checkpoint(\/|$)|two_step_verification/;
-
-export function isUnfinishedLoginUrl(url: string): boolean {
-  return URL.canParse(url) && UNFINISHED_PATH.test(new URL(url).pathname);
-}
-
-export function isLoginCookie(cookie: Cookie, domain: string): boolean {
-  const host = cookie.domain?.replace(/^\./, '') ?? '';
-  return (
-    cookie.name === 'c_user' &&
-    cookie.value !== '' &&
-    (host === domain || host.endsWith(`.${domain}`))
-  );
-}
-
-export async function findLoginCookie(
-  { cookies }: Session,
-  domain: string,
-): Promise<Cookie | undefined> {
-  return (await cookies.get({ name: 'c_user' })).find((cookie) => isLoginCookie(cookie, domain));
+/** Id of the user that a session is logged in as; null when logged out. */
+export async function findLoginUser({ cookies }: Session, site: Site): Promise<string | null> {
+  return loginUserOf(site, await cookies.get({}));
 }
 
 /**
- * Lets the user log in to a personal profile inside its own session. The app
+ * Lets the user log in to an account on its website inside its own session. The app
  * only watches for the login cookie; it never fills in or reads the page.
  */
 export function createPersonalLogin(
-  config: PersonalLoginConfig,
+  sites: Sites,
   accounts: AccountsRepository,
   onChanged: () => void,
   /** The window was closed on a normal page before a login was seen. */
@@ -66,6 +44,7 @@ export function createPersonalLogin(
       ALLOWED_PERMISSIONS.includes(permission),
     );
     sessions.set(account.id, accountSession);
+    const site = sites[account.platform];
     const win = new BrowserWindow({
       width: 1000,
       height: 760,
@@ -79,15 +58,15 @@ export function createPersonalLogin(
     });
     windows.set(account.id, win);
     const contents = win.webContents;
-    let lastUrl = config.loginUrl;
+    let lastUrl = site.loginUrl;
     let finished = false;
 
     const checkLogin = async (): Promise<void> => {
-      const cookie = await findLoginCookie(accountSession, config.cookieDomain);
-      if (!cookie || finished || win.isDestroyed()) return;
-      if (!isWebUrl(contents.getURL()) || isUnfinishedLoginUrl(contents.getURL())) return;
+      const user = await findLoginUser(accountSession, site);
+      if (user === null || finished || win.isDestroyed()) return;
+      if (!isWebUrl(contents.getURL()) || isUnfinishedLoginUrl(site, contents.getURL())) return;
       finished = true;
-      accounts.setExternalId(account.id, cookie.value);
+      accounts.setExternalId(account.id, user);
       accounts.setStatus(account.id, 'ok');
       await accountSession.cookies.flushStore();
       if (!win.isDestroyed()) win.close();
@@ -110,18 +89,18 @@ export function createPersonalLogin(
     contents.on('did-navigate', onNavigate);
     contents.on('did-navigate-in-page', onNavigate);
     contents.on('did-stop-loading', () => void checkLogin());
-    restrictToWeb(contents, () => config.loginUrl);
+    restrictToWeb(contents, () => site.loginUrl);
     win.on('closed', () => {
       windows.delete(account.id);
       clearTimeout(settleTimer);
       accountSession.cookies.off('changed', onCookieChanged);
       if (finished) return;
-      if (!isUnfinishedLoginUrl(lastUrl)) return onUnfinished(account.id);
+      if (!isUnfinishedLoginUrl(site, lastUrl)) return onUnfinished(account.id);
       accounts.setStatus(account.id, 'checkpoint');
       onChanged();
     });
     // Failures are shown by did-fail-load.
-    void win.loadURL(config.loginUrl).catch(() => undefined);
+    void win.loadURL(site.loginUrl).catch(() => undefined);
   };
 
   return {
