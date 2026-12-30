@@ -3,25 +3,32 @@ import {
   app,
   BrowserWindow,
   clipboard,
+  dialog,
   ipcMain,
   net,
+  Notification,
   powerMonitor,
   protocol,
   safeStorage,
   session,
   shell,
+  webContents,
+  type OpenDialogOptions,
 } from 'electron';
-import type { Account } from '../shared/accounts/types';
+import type { Account, Platform } from '../shared/accounts/types';
 import { APP_SECRET_NAME } from '../shared/facebook/types';
+import { THREADS_SECRET_NAME } from '../shared/threads/types';
 import { checkVideos, violationMessage, type VideoViolation } from '../shared/media/video-rules';
 import { APP_SECRET_OWNER_ID } from '../shared/secrets/types';
 import { createAccountDeletion } from './accounts/deletion';
 import { createAccountHandlers } from './accounts/handlers';
 import { createHealthService } from './accounts/health';
+import { createAccountNetwork } from './accounts/network';
 import { partitionCleaner } from './accounts/partitions';
 import { createPersonalLogin, findLoginCookie } from './accounts/personal-login';
+import { createProxyTester } from './accounts/proxy-tester';
 import { createAccountsRepository } from './accounts/repository';
-import { monitorSession } from './accounts/session-monitor';
+import { accountIdOfSession, monitorSession } from './accounts/session-monitor';
 import { createTagsRepository } from './accounts/tags-repository';
 import {
   AVATAR_SCHEME,
@@ -31,28 +38,60 @@ import {
   saveAvatar,
 } from './avatars';
 import { createFallbackFolders } from './assisted/fallback';
+import { createAiHandlers } from './ai/handlers';
+import type { AiFetch } from './ai/http';
+import { generateText, testText } from './ai/llm';
+import { createImageHandlers, createImageStudio } from './ai/image-studio';
+import { testRemote } from './ai/images';
+import { createPostWriter } from './ai/post-writer';
+import { createPromptHandlers, createPromptsRepository } from './ai/prompts';
+import { createAiRegistry } from './ai/registry';
+import { createVideoJobHandlers, createVideoJobs } from './ai/video-jobs';
 import { createAssistedHandlers } from './assisted/handlers';
 import { createPage } from './assisted/page';
 import { loadSelectors } from './assisted/selectors';
 import { createAssistedService } from './assisted/service';
+import { autoUpdater } from 'electron-updater';
+import { createUpdateHandlers } from './update/handlers';
+import { createUpdateService, type Updater } from './update/service';
+import { createBackupHandlers } from './backup/handlers';
+import { createBackupService } from './backup/service';
+import { openWithRestore, type StartResult } from './backup/swap';
 import { createBrowserHandlers } from './browser/handlers';
 import { createBrowserService } from './browser/service';
 import { bundledMigrations } from './db/bundled-migrations';
 import { openDatabase, type Db } from './db/database';
 import { migrate } from './db/migrate';
-import { createFacebookConnect, pageTokenName } from './facebook/connect';
-import { createGraphClient } from './facebook/graph-client';
+import { tokenName } from './accounts/token-name';
+import { createFacebookConnect } from './facebook/connect';
+import { createGraphClient, scopesFor, type Fetch } from './facebook/graph-client';
+import { createMediaHosts } from './facebook/media-host';
 import { getFacebookEndpoints, getGraphConfig } from './facebook/graph-config';
 import { createFacebookHandlers } from './facebook/handlers';
 import { createFacebookPublisher } from './facebook/publisher';
 import { createMainI18n } from './i18n';
-import { runLoginWindow } from './facebook/login-window';
+import {
+  dialogUrl,
+  OAUTH_PARTITION,
+  runLoginWindow,
+  THREADS_OAUTH_PARTITION,
+} from './facebook/login-window';
+import { createContainerPublish } from './platforms/container-publisher';
+import { createPublisher, type Publisher, type PublisherDeps } from './platforms/publisher';
+import { PublishError } from './platforms/requests';
+import { createThreadsClient, getThreadsEndpoints, THREADS_VERSION } from './threads/client';
+import { createThreadsConnect } from './threads/connect';
+import { createThreadsHandlers } from './threads/handlers';
+import { createImportHandlers } from './import/handlers';
+import { createImportService } from './import/service';
 import { sendEvent } from './ipc/events';
+import { CodedError } from './ipc/result';
 import { createAppHandlers } from './ipc/handlers';
 import { registerIpcHandlers } from './ipc/register';
 import { getOsLocale } from './locale/os-locale';
 import { createLogHandlers } from './logging/handlers';
 import { createLogger, type AppLogger } from './logging/logger';
+import { createImageCropper } from './media/crop';
 import { createMediaHandlers } from './media/handlers';
 import { MEDIA_SCHEME, serveMedia } from './media/protocol';
 import { loadVideoRules } from './media/video-rules';
@@ -67,6 +106,7 @@ import { createTelegramNotifier } from './notify/telegram';
 import { TELEGRAM_TOKEN_NAME } from '../shared/notify/types';
 import { createReminder } from './scheduler/reminder';
 import { createScheduler } from './scheduler/runtime';
+import { createStatsHandlers } from './stats/handlers';
 import { createStatusView } from './scheduler/status-view';
 import { createTargetsRepository } from './scheduler/targets';
 import { createSecretHandlers } from './secrets/handlers';
@@ -143,8 +183,9 @@ async function start(): Promise<void> {
 
   const dbPath = join(app.getPath('userData'), 'app.db');
   let db: Db;
+  let restore: StartResult['restore'];
   try {
-    db = openAppDatabase(dbPath);
+    ({ db, restore } = openWithRestore(app.getPath('userData'), () => openAppDatabase(dbPath)));
   } catch (err) {
     console.error('Startup failed:', err);
     setMainWindow(
@@ -153,6 +194,7 @@ async function start(): Promise<void> {
     return;
   }
   app.on('will-quit', () => db.close());
+  if (restore?.ok) logger.info('Restored a backup');
 
   const getDb = (): Db => db;
   const notify = (
@@ -161,7 +203,11 @@ async function start(): Promise<void> {
       | 'media:changed'
       | 'posts:changed'
       | 'browser:changed'
-      | 'assisted:changed',
+      | 'update:changed'
+      | 'assisted:changed'
+      | 'ai:changed'
+      | 'jobs:changed'
+      | 'prompts:changed',
   ): void => {
     if (mainWindow) sendEvent(mainWindow.webContents, event, null);
   };
@@ -174,23 +220,51 @@ async function start(): Promise<void> {
   };
   secrets.onChange(updateKnownSecrets);
   updateKnownSecrets();
+  const ai = createAiRegistry(getDb, secrets);
+  const aiFetch: AiFetch = (url, init) => net.fetch(url, init);
   const endpoints = getFacebookEndpoints(app.isPackaged);
 
   const accounts = createAccountsRepository(getDb);
   const graphConfig = () => getGraphConfig(settings, endpoints);
-  const createClient = () => createGraphClient(graphConfig(), (url, init) => net.fetch(url, init));
-  const getPageToken = ({ id, externalId }: Account): string | null => {
+  const apiFetch: Fetch = (url, init) => net.fetch(url, init);
+  const createClient = () => createGraphClient(graphConfig(), apiFetch);
+  const getPageToken = (account: Account): string | null => {
     try {
-      return secrets.getSecret('account', id, pageTokenName(externalId ?? ''));
+      return secrets.getSecret('account', account.id, tokenName(account));
     } catch (err) {
       if (err instanceof SecretUnreadableError) return null;
       throw err;
     }
   };
+  const testEnv = (name: string): string | undefined =>
+    app.isPackaged ? undefined : process.env[name];
+  const threadsEndpoints = getThreadsEndpoints(testEnv('SMM_TEST_THREADS'));
+  const threadsClient = createThreadsClient(threadsEndpoints, apiFetch);
+  const threads = createThreadsConnect({
+    ...{ accounts, secrets, saveAvatar, client: threadsClient, getToken: getPageToken },
+    getApp: () => {
+      const appId = settings.get('threads.appId');
+      const redirectUri = settings.get('threads.redirectUri');
+      const appSecret = secrets.getSecret('app', APP_SECRET_OWNER_ID, THREADS_SECRET_NAME);
+      return appId && redirectUri && appSecret ? { appId, redirectUri, appSecret } : null;
+    },
+    login: (threadsApp, differentAccount) =>
+      runLoginWindow({
+        ...{ title: 'Threads', partition: THREADS_OAUTH_PARTITION, differentAccount },
+        getUrl: (state) => threadsClient.loginUrl(threadsApp, state),
+        redirectUrl: threadsApp.redirectUri,
+      }),
+    transaction: (run) => getDb().transaction(run)(),
+  });
   const health = createHealthService({
     accounts,
     getPageToken,
-    checkPage: (pageId, token) => createClient().checkPage(pageId, token),
+    renewToken: (account, token) =>
+      account.platform === 'threads' ? threads.renewToken(account, token) : Promise.resolve(token),
+    checkPage: async (pageId, token, { platform }) => {
+      if (platform === 'threads') await threadsClient.getProfile(token);
+      else await createClient().checkPage(pageId, token);
+    },
     getLoginUser: async (partition) =>
       (await findLoginCookie(session.fromPartition(partition), endpoints.cookieDomain))?.value ??
       null,
@@ -202,13 +276,36 @@ async function start(): Promise<void> {
     notifyAccountsChanged,
     (accountId) => void health.checkAccount(accountId),
   );
-  app.on('web-contents-created', (_event, contents) =>
-    monitorSession(contents, endpoints.cookieDomain, health),
-  );
+  const network = createAccountNetwork({
+    ...{ accounts, secrets, log: logger },
+    transaction: (run) => getDb().transaction(run)(),
+    getSession: (partition) => session.fromPartition(partition),
+    getContents: (accountId) =>
+      webContents
+        .getAllWebContents()
+        .filter((contents) => accountIdOfSession(contents.session) === accountId),
+    reloadTabs: (accountId) => browser.run(accountId, 'reload'),
+    testProxy: createProxyTester({
+      echoUrl: testEnv('SMM_PROXY_TEST_ECHO_URL') ?? 'https://api.ipify.org?format=json',
+      timeoutMs: Number(testEnv('SMM_PROXY_TEST_TIMEOUT_MS') ?? 15_000),
+    }),
+    onProblemsChanged: () => notify('browser:changed'),
+  });
+  app.on('web-contents-created', (_event, contents) => {
+    monitorSession(contents, endpoints.cookieDomain, health);
+    const accountId = accountIdOfSession(contents.session);
+    if (accountId !== null) network.watch(accountId, contents);
+  });
+  app.on('login', (event, contents, _details, challenge, callback) => {
+    const accountId = contents && accountIdOfSession(contents.session);
+    if (!accountId) return;
+    if (network.answer(accountId, contents, challenge, callback)) event.preventDefault();
+  });
   const browser = createBrowserService({
     accounts,
     settings,
     homeUrl: new URL('/', endpoints.loginUrl).href,
+    hasProxyProblem: (accountId) => network.hasProblem(accountId),
     onChanged: () => notify('browser:changed'),
     onClosed: (accountId) => {
       assisted.tabClosed(accountId);
@@ -229,6 +326,8 @@ async function start(): Promise<void> {
   deletion.addHook({ beforeDelete: (account) => personalLogin.close(account.id) });
   deletion.addHook({ beforeDelete: (account) => browser.close(account.id) });
   await deletion.retryPendingCleanup();
+  // Before anything opens a page of an account.
+  await network.applyAll();
 
   const facebook = createFacebookConnect({
     accounts,
@@ -238,7 +337,14 @@ async function start(): Promise<void> {
       appSecret: secrets.getSecret('app', APP_SECRET_OWNER_ID, APP_SECRET_NAME),
     }),
     createClient,
-    login: (appId, differentAccount) => runLoginWindow(graphConfig(), appId, differentAccount),
+    login: (appId, differentAccount, platform) => {
+      const config = graphConfig();
+      return runLoginWindow({
+        ...{ title: 'Facebook', partition: OAUTH_PARTITION, differentAccount },
+        getUrl: (state) => dialogUrl(config, appId, state, scopesFor(platform)),
+        redirectUrl: config.redirectUrl,
+      });
+    },
     transaction: (run) => getDb().transaction(run)(),
     saveAvatar,
   });
@@ -264,9 +370,7 @@ async function start(): Promise<void> {
       return videoErrors(account, contentOf(postId, account));
     },
   });
-  const publishToPage = createFacebookPublisher({
-    getConfig: graphConfig,
-    fetch: (url, init) => net.fetch(url, init),
+  const publisherDeps: PublisherDeps = {
     getPageToken,
     onTokenExpired: (accountId) => {
       accounts.recordCheck(accountId, 'token_expired', 'TOKEN_EXPIRED');
@@ -275,7 +379,41 @@ async function start(): Promise<void> {
     mediaFolder,
     checkContent: (account, content) =>
       videoErrors(account, content).map(violationMessage).join('; ') || null,
-  });
+  };
+  const graphBase = (): string => `${graphConfig().graphBase}/${graphConfig().version}`;
+  const openPageHost = createMediaHosts({ getBase: graphBase, fetch: apiFetch, mediaFolder });
+  const publishers: Record<Platform, Publisher> = {
+    facebook: createFacebookPublisher({
+      ...publisherDeps,
+      ...{ getConfig: graphConfig, fetch: apiFetch },
+    }),
+    instagram: createPublisher(
+      publisherDeps,
+      createContainerPublish({
+        ...{ platform: 'instagram', getBase: graphBase, fetch: apiFetch, mediaFolder },
+        openHost: openPageHost,
+      }),
+    ),
+    threads: createPublisher(
+      publisherDeps,
+      createContainerPublish({
+        ...{ platform: 'threads', fetch: apiFetch, mediaFolder },
+        getBase: () => `${threadsEndpoints.apiBase}/${THREADS_VERSION}`,
+        // A Threads token cannot keep files, so any connected page has to.
+        openHost: () => {
+          for (const account of accounts.list()) {
+            if (account.type !== 'fanpage' || account.status === 'token_expired') continue;
+            const token = getPageToken(account);
+            if (token !== null) return openPageHost(token);
+          }
+          throw new PublishError(
+            'Connect a Facebook page first: Threads loads images and videos from it',
+            'NO_MEDIA_HOST',
+          );
+        },
+      }),
+    ),
+  };
   const folders = createFallbackFolders(join(app.getPath('temp'), 'smm-assisted'));
   const testTimeout = app.isPackaged ? undefined : process.env['SMM_ASSISTED_TIMEOUT_MS'];
   const assisted = createAssistedService({
@@ -325,27 +463,119 @@ async function start(): Promise<void> {
     fetch: createProxyFetch(() => settings.get('telegram.proxyUrl')),
     ...(testTelegram && { baseUrl: testTelegram }),
   });
+  const textOf = ({ postId, accountId }: { postId: string; accountId: string | null }): string => {
+    const post = posts.get(postId);
+    return accountId === null ? post.text : contentOf(postId, accounts.get(accountId)).text;
+  };
+  const prompts = createPromptsRepository(getDb);
+  const writer = createPostWriter({
+    ...{ prompts, posts, accounts, getLanguage: () => settings.get('ui.language') },
+    generate: async (request) => {
+      const provider = ai.getDefault('llm');
+      if (!provider) throw new CodedError('NO_AI_PROVIDER', 'No default text provider');
+      return generateText(aiFetch, provider, request);
+    },
+  });
   const isPaused = (): boolean => settings.get('scheduler.paused');
+  let restarting = false;
   const scheduler = createScheduler({
     targets,
     accounts,
-    publish: ({ postId }, account) => publishToPage(account, contentOf(postId, account)),
+    publish: ({ postId }, account) =>
+      publishers[account.platform](account, contentOf(postId, account)),
     onDue: (target) => {
       remind(target);
-      telegram.postDue(target, posts.get(target.postId).text);
+      telegram.postDue(target, textOf(target));
     },
     onFailed: (target, message) => {
       logger.error(`Post for ${target.accountName} failed: ${message}`);
       telegram.postFailed(target, message);
     },
     onChanged: () => notify('posts:changed'),
-    isPaused,
+    isPaused: () => restarting || isPaused(),
   });
   settings.onChange((key) => {
     if (key !== 'scheduler.paused') return;
     notify('posts:changed');
     scheduler.tick();
   });
+
+  const studio = createImageStudio({
+    ...{ registry: ai, media, fetch: aiFetch },
+    onProgress: (id, done) => {
+      if (mainWindow) sendEvent(mainWindow.webContents, 'images:progress', { session: id, done });
+    },
+  });
+  // Without a reference, a notification can disappear with its click handler.
+  const jobNotices = new Set<Notification>();
+  const testTick = app.isPackaged ? undefined : process.env['SMM_JOBS_TICK_MS'];
+  const videoJobs = createVideoJobs({
+    ...{ getDb, registry: ai, media, fetch: aiFetch },
+    onChanged: () => notify('jobs:changed'),
+    onVideo: (item, target) => {
+      notify('media:changed');
+      if (!target) return;
+      const { postId, accountId } = target;
+      try {
+        posts.attachMedia(postId, accountId, item.id);
+      } catch (err) {
+        logger.warn(`Could not add a video to its post: ${String(err)}`);
+        return;
+      }
+      targets.recheck(postId);
+      notify('posts:changed');
+      if (!mainWindow) return;
+      const added = { id: item.id, name: item.originalName, sha256: item.sha256 };
+      sendEvent(mainWindow.webContents, 'jobs:attached', { postId, accountId, media: added });
+    },
+    onFinished: ({ status, prompt }) => {
+      if (!Notification.isSupported()) return;
+      const done = status === 'succeeded';
+      const notice = new Notification({
+        title: mainI18n.t(done ? 'jobs.doneTitle' : 'jobs.failedTitle'),
+        body: prompt.slice(0, 100),
+      });
+      jobNotices.add(notice);
+      notice.on('close', () => jobNotices.delete(notice));
+      notice.on('click', () => {
+        openWindow();
+        if (mainWindow) sendEvent(mainWindow.webContents, 'app:navigate', { path: '/jobs' });
+      });
+      notice.show();
+    },
+    ...(testTick && { tickMs: Number(testTick) }),
+  });
+
+  const tags = createTagsRepository(getDb);
+  const importer = createImportService({
+    ...{ accounts, tags, media, posts, targets, i18n: mainI18n, fetch: aiFetch },
+  });
+  const backup = createBackupService({
+    ...{ getDb, secrets, cipher: safeStorage, migrations: bundledMigrations },
+    userData: app.getPath('userData'),
+    appVersion: app.getVersion(),
+    isPosting: () => targets.listByStatus('publishing').length > 0,
+  });
+  const updateUrl = testEnv('SMM_TEST_UPDATE_URL');
+  if (updateUrl !== undefined) {
+    autoUpdater.forceDevUpdateConfig = true;
+    autoUpdater.setFeedURL({ provider: 'generic', url: updateUrl });
+  }
+  if (app.isPackaged || updateUrl !== undefined) autoUpdater.logger = null;
+  const updates = createUpdateService({
+    updater: app.isPackaged || updateUrl !== undefined ? (autoUpdater as Updater) : null,
+    canInstall: process.platform === 'win32',
+    holdPosts: (hold) => {
+      restarting = hold;
+      if (!hold) scheduler.tick();
+    },
+    postsDone: () => scheduler.idle(),
+    isBusy: () => backup.isBusy(),
+    openExternal: (url) => shell.openExternal(url),
+    onChanged: () => notify('update:changed'),
+  });
+  const backupFilter = [{ name: 'Social Media Manager', extensions: ['smmbackup'] }];
+  const xlsxFilter = [{ name: 'Excel', extensions: ['xlsx'] }];
 
   registerAvatarProtocol();
   protocol.handle('media', (request) =>
@@ -358,19 +588,76 @@ async function start(): Promise<void> {
     ...createLogHandlers(logFolder, logger, (path) => shell.openPath(path)),
     ...createAccountHandlers({
       accounts,
-      tags: createTagsRepository(getDb),
+      tags,
       deletion,
       personalLogin,
       health,
+      network,
       avatarUrl,
       onChanged: notifyAccountsChanged,
     }),
     ...createBrowserHandlers(browser),
     ...createFacebookHandlers(facebook, (url) => shell.openExternal(url), notifyAccountsChanged),
-    ...createMediaHandlers(media, videoRules, () => notify('media:changed')),
+    ...createThreadsHandlers(threads, notifyAccountsChanged),
+    ...createMediaHandlers(media, videoRules, createImageCropper(media, mediaFolder), () =>
+      notify('media:changed'),
+    ),
     ...createPostsHandlers(posts, (savedId) => {
       if (savedId !== undefined) targets.recheck(savedId);
       notify('posts:changed');
+    }),
+    ...createAiHandlers(
+      ai,
+      (config) => (config.kind === 'llm' ? testText(aiFetch, config) : testRemote(aiFetch, config)),
+      writer,
+      () => notify('ai:changed'),
+      () => notify('posts:changed'),
+    ),
+    ...createImageHandlers(studio, () => notify('media:changed')),
+    ...createVideoJobHandlers(videoJobs),
+    ...createPromptHandlers(prompts, () => notify('prompts:changed')),
+    ...createImportHandlers({
+      service: importer,
+      chooseFile: async () => {
+        const options: OpenDialogOptions = { properties: ['openFile'], filters: xlsxFilter };
+        return (await dialog.showOpenDialog(options)).filePaths[0] ?? null;
+      },
+      chooseTarget: async (name) => {
+        const defaultPath = join(app.getPath('downloads'), name);
+        const result = await dialog.showSaveDialog({ defaultPath, filters: xlsxFilter });
+        return result.filePath || null;
+      },
+      getLanguage: mainI18n.getLanguage,
+      onImported: () => {
+        notify('media:changed');
+        notify('posts:changed');
+        scheduler.tick();
+      },
+    }),
+    ...createBackupHandlers({
+      service: backup,
+      chooseTarget: async (name) => {
+        const defaultPath = join(app.getPath('documents'), name);
+        const result = await dialog.showSaveDialog({ defaultPath, filters: backupFilter });
+        return result.filePath || null;
+      },
+      chooseFile: async () => {
+        const options: OpenDialogOptions = { properties: ['openFile'], filters: backupFilter };
+        return (await dialog.showOpenDialog(options)).filePaths[0] ?? null;
+      },
+      restart: () => {
+        scheduler.stop();
+        videoJobs.stop();
+        // Tests start the app again themselves.
+        if (testEnv('SMM_TEST_NO_RELAUNCH') === undefined) app.relaunch();
+        app.quit();
+      },
+    }),
+    ...createUpdateHandlers(updates),
+    ...createStatsHandlers(getDb, async (name) => {
+      const defaultPath = join(app.getPath('downloads'), name);
+      const filters = [{ name: 'CSV', extensions: ['csv'] }];
+      return (await dialog.showSaveDialog({ defaultPath, filters })).filePath || null;
     }),
     ...createNotifyHandlers(telegram),
     ...createAssistedHandlers(assisted, () => shell.openPath(app.getPath('userData'))),
@@ -388,7 +675,19 @@ async function start(): Promise<void> {
     tray.keepRunning(win);
   };
   openMainWindow();
+  if (restore?.ok === false) {
+    logger.error(`Restore failed: ${restore.reason}`);
+    void dialog.showMessageBox({
+      type: 'error',
+      message: mainI18n.t('backup.failed'),
+      detail: restore.reason,
+    });
+  }
   scheduler.start();
+  videoJobs.start();
+  updates.start();
+  app.on('will-quit', () => updates.stop());
+  app.on('will-quit', () => videoJobs.stop());
   void folders.cleanUp((name) => {
     try {
       return targets.get(name).status !== 'publishing';

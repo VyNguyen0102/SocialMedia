@@ -1,8 +1,13 @@
 # SOC-25: Phase 5: Video generation providers and long-running job engine
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-13](SOC-13.md), [SOC-16](SOC-16.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+- Veo was replaced by Gemini Omni, which can be cancelled. fal.ai is tested through its queue status. Extra error `interrupted` for jobs that the app lost.
+- No video was made with a real key.
 
 ## Description
 

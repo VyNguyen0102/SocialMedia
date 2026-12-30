@@ -1,7 +1,7 @@
 import type { Account } from '../../shared/accounts/types';
 import type { PublishResult } from '../../shared/scheduler/types';
 import type { AccountsRepository } from '../accounts/repository';
-import { unknownResult } from '../facebook/publisher';
+import { unknownResult } from '../platforms/requests';
 import type { Target, TargetsRepository } from './targets';
 
 const TICK_MS = 30_000;

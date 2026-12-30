@@ -1,8 +1,12 @@
 # SOC-20: Phase 3: Ready-made chatbot prompt for building the import file, plus Paste answer
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-19](SOC-19.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+- Done as described, on the import page.
 
 ## Description
 

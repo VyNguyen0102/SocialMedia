@@ -1,8 +1,15 @@
 # SOC-37: Phase 7: Instagram business accounts (Graph API)
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-36](SOC-36.md)
 - Spec: v1 (draft)
+
+## Implementation notes
+
+- Images are first uploaded unpublished to the linked Facebook page, because Instagram only loads public addresses. They are deleted afterwards. Videos are sent directly.
+- When the daily limit is reached, the post is tried again every hour, and this does not count as an attempt.
+- A carousel has at most 10 items, as specified.
+- Not checked with a real account.
 
 ## Description
 

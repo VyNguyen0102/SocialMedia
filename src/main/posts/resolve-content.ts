@@ -1,3 +1,4 @@
+import { applyVariation } from '../../shared/posts/rules';
 import type { MediaItem } from '../../shared/media/types';
 import type { Post } from '../../shared/posts/types';
 import type { Account } from '../../shared/accounts/types';
@@ -9,18 +10,14 @@ export interface PostContent {
   media: MediaItem[];
 }
 
-/** What a post says on one account. SOC-18 adds texts and media per account here. */
+/** What a post says on one account. */
 export function resolveContent(
   post: Post,
-  _account: Pick<Account, 'id'>,
+  account: Pick<Account, 'id'>,
   media: Pick<MediaService, 'get'>,
 ): PostContent {
-  const ids = post.media.flatMap(({ id }) => id ?? []);
-  return { text: post.text, link: post.link, media: ids.map((id) => media.get(id)) };
-}
-
-/** The text with the link at its end, unless the text already has it. */
-export function withLink({ text, link }: PostContent, separator: string): string {
-  if (link === '' || text.includes(link)) return text;
-  return text.trim() === '' ? link : `${text}${separator}${link}`;
+  const own = post.variations.find(({ accountId }) => accountId === account.id);
+  const content = applyVariation(post, own);
+  const ids = content.media.flatMap(({ id }) => id ?? []);
+  return { text: content.text, link: post.link, media: ids.map((id) => media.get(id)) };
 }

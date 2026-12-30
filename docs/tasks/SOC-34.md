@@ -1,8 +1,12 @@
 # SOC-34: Cross-cutting: Basic analytics (posts per account per day)
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-27](SOC-27.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+- At most 8 series plus Others instead of 10. The chart is plain HTML instead of recharts. Numbers stay grouped after an account is deleted.
 
 ## Description
 

@@ -3,6 +3,7 @@ import type { IpcHandlers } from '../ipc/register';
 import { toIpcResult, toIpcResultAsync } from '../ipc/result';
 import type { AccountDeletion } from './deletion';
 import type { HealthService } from './health';
+import type { AccountNetwork } from './network';
 import type { PersonalLogin } from './personal-login';
 import type { AccountsRepository } from './repository';
 import type { TagsRepository } from './tags-repository';
@@ -13,13 +14,14 @@ export interface AccountHandlerDeps {
   deletion: AccountDeletion;
   personalLogin: PersonalLogin;
   health: HealthService;
+  network: AccountNetwork;
   avatarUrl: (account: Account) => string | null;
   /** Tells the renderer to load the list again. */
   onChanged: () => void;
 }
 
 export function createAccountHandlers(deps: AccountHandlerDeps): IpcHandlers {
-  const { accounts, tags, deletion, personalLogin, health, avatarUrl, onChanged } = deps;
+  const { accounts, tags, deletion, personalLogin, health, network, avatarUrl, onChanged } = deps;
 
   const rows = (): AccountRow[] => {
     const all = accounts.list();
@@ -71,17 +73,22 @@ export function createAccountHandlers(deps: AccountHandlerDeps): IpcHandlers {
         }),
       ),
     'accounts:addPersonal': (_event, { name }) =>
-      toIpcResult(() =>
-        changing(() => {
-          const account = accounts.create({ platform: 'facebook', type: 'personal', name });
-          personalLogin.open(account);
-          return { id: account.id };
-        }),
-      ),
+      toIpcResultAsync(async () => {
+        const account = accounts.create({ platform: 'facebook', type: 'personal', name });
+        await network.apply(account);
+        personalLogin.open(account);
+        onChanged();
+        return { id: account.id };
+      }),
     'accounts:openLogin': (_event, { id }) =>
       toIpcResult(() => personalLogin.open(accounts.get(id))),
     'accounts:setTag': (_event, { accountId, tagId, assigned }) =>
       toIpcResult(() => changing(() => accounts.setTag(accountId, tagId, assigned))),
+    'accounts:getNetwork': (_event, { id }) => toIpcResult(() => network.get(id)),
+    'accounts:setNetwork': (_event, { id, settings }) =>
+      toIpcResultAsync(() => network.save(id, settings)),
+    'accounts:testProxy': (_event, { id, settings }) =>
+      toIpcResultAsync(() => network.test(id, settings)),
     'accounts:countBlocking': (_event, { id }) => toIpcResult(() => deletion.countBlocking(id)),
     'accounts:delete': (_event, { id }) =>
       toIpcResultAsync(async () => {

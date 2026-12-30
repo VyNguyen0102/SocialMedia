@@ -25,7 +25,13 @@ export function SettingField({
   hint,
   resetLabel,
 }: {
-  settingKey: 'facebook.appId' | 'facebook.graphVersion' | 'telegram.chatId' | 'telegram.proxyUrl';
+  settingKey:
+    | 'facebook.appId'
+    | 'facebook.graphVersion'
+    | 'threads.appId'
+    | 'threads.redirectUri'
+    | 'telegram.chatId'
+    | 'telegram.proxyUrl';
   label: string;
   invalidText: string;
   hint?: string;

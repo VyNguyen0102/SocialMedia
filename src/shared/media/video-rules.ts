@@ -1,4 +1,5 @@
 import en from '../i18n/en.json';
+import { INSTAGRAM_IMAGE_RATIO } from '../platforms/limits';
 import type { MediaItem } from './types';
 
 export interface VideoLimits {
@@ -156,7 +157,17 @@ function checkOne(video: Video, target: VideoTarget, rules: VideoRule[]) {
   return found;
 }
 
-/** Checks the videos of a post for one account. Personal profiles only get warnings. */
+/** Images that Instagram would refuse. */
+function checkImages(media: Video[]): Omit<VideoViolation, 'severity'>[] {
+  const { min, max, tolerance } = INSTAGRAM_IMAGE_RATIO;
+  return media.flatMap(({ kind, width, height }) => {
+    const ratio = width / height;
+    if (kind !== 'image' || (ratio >= min - tolerance && ratio <= max + tolerance)) return [];
+    return [{ code: 'IMAGE_ASPECT' as const, params: { ratio: ratio.toFixed(2) } }];
+  });
+}
+
+/** Checks the videos of a post for one account, and its images for Instagram. Personal profiles only get warnings. */
 export function checkVideos(
   media: Video[],
   target: VideoTarget,
@@ -164,6 +175,7 @@ export function checkVideos(
 ): VideoViolation[] {
   const videos = media.filter(({ kind }) => kind === 'video');
   const found = videos.flatMap((video) => checkOne(video, target, rules));
+  if (target.platform === 'instagram') found.push(...checkImages(media).slice(0, 1));
   if (target.platform === 'facebook') {
     if (videos.length > 1) found.push({ code: 'ONE_VIDEO', params: {} });
     if (videos.length > 0 && videos.length < media.length)

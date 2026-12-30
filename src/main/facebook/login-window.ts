@@ -8,6 +8,7 @@ export type LoginOutcome =
 
 /** Shared by all page connections and never used by an account. */
 export const OAUTH_PARTITION = 'persist:fb-oauth';
+export const THREADS_OAUTH_PARTITION = 'persist:threads-oauth';
 
 /** Texts of the pages Facebook shows when the Meta app is not set up for this login. */
 const CONFIG_ERROR_TEXTS = [
@@ -18,14 +19,19 @@ const CONFIG_ERROR_TEXTS = [
   'Invalid App ID',
 ];
 
-export function dialogUrl(config: GraphConfig, appId: string, state: string): string {
+export function dialogUrl(
+  config: GraphConfig,
+  appId: string,
+  state: string,
+  scopes: readonly string[] = SCOPES,
+): string {
   const url = new URL(`${config.dialogBase}/${config.version}/dialog/oauth`);
   url.search = new URLSearchParams({
     client_id: appId,
     redirect_uri: config.redirectUrl,
     response_type: 'code',
     state,
-    scope: SCOPES.join(','),
+    scope: scopes.join(','),
   }).toString();
   return url.href;
 }
@@ -49,22 +55,35 @@ export function isConfigError(url: string, pageText: string): boolean {
   );
 }
 
-/** Shows Facebook's login dialog and waits until it ends or the user closes it. */
-export async function runLoginWindow(
-  config: GraphConfig,
-  appId: string,
-  differentAccount: boolean,
-): Promise<LoginOutcome> {
-  if (differentAccount) await session.fromPartition(OAUTH_PARTITION).clearStorageData();
+export interface LoginWindowOptions {
+  title: string;
+  /** Session of the window. */
+  partition: string;
+  /** Address of the login page for a one-time state. */
+  getUrl: (state: string) => string;
+  redirectUrl: string;
+  /** Forgets who is logged in first. */
+  differentAccount: boolean;
+}
+
+/** Shows a login dialog and waits until it ends or the user closes it. */
+export async function runLoginWindow({
+  title,
+  partition,
+  getUrl,
+  redirectUrl,
+  differentAccount,
+}: LoginWindowOptions): Promise<LoginOutcome> {
+  if (differentAccount) await session.fromPartition(partition).clearStorageData();
   const state = randomBytes(24).toString('hex');
 
   return new Promise((resolve) => {
     const win = new BrowserWindow({
       width: 720,
       height: 780,
-      title: 'Facebook',
+      title,
       webPreferences: {
-        partition: OAUTH_PARTITION,
+        partition,
         nodeIntegration: false,
         contextIsolation: true,
         sandbox: true,
@@ -80,7 +99,7 @@ export async function runLoginWindow(
     };
 
     const onNavigation = (event: { url: string; preventDefault(): void }): void => {
-      const outcome = readRedirect(event.url, config.redirectUrl, state);
+      const outcome = readRedirect(event.url, redirectUrl, state);
       if (!outcome) return;
       event.preventDefault();
       finish(outcome);
@@ -88,7 +107,7 @@ export async function runLoginWindow(
     contents.on('will-redirect', onNavigation);
     contents.on('will-navigate', onNavigation);
     contents.on('did-navigate', (_event, url) => {
-      const outcome = readRedirect(url, config.redirectUrl, state);
+      const outcome = readRedirect(url, redirectUrl, state);
       if (outcome) finish(outcome);
     });
     contents.on('did-finish-load', () => {
@@ -104,6 +123,6 @@ export async function runLoginWindow(
       return { action: 'deny' };
     });
     win.on('closed', () => finish({ status: 'cancelled' }));
-    void win.loadURL(dialogUrl(config, appId, state)).catch(() => undefined);
+    void win.loadURL(getUrl(state)).catch(() => undefined);
   });
 }

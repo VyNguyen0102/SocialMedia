@@ -35,7 +35,8 @@
         "clientOAuth": "Bật “Client OAuth Login”.",
         "embeddedOAuth": "Bật “Embedded Browser OAuth Login”.",
         "redirectUri": "Thêm https://www.facebook.com/connect/login_success.html vào “Valid OAuth Redirect URIs”.",
-        "devMode": "Ở chế độ Development, bạn phải là quản trị viên của cả ứng dụng lẫn các trang."
+        "devMode": "Ở chế độ Development, bạn phải là quản trị viên của cả ứng dụng lẫn các trang.",
+        "instagram": "Chỉ cho Instagram: thêm sản phẩm Instagram với quyền instagram_basic và instagram_content_publish."
       }
     },
     "logs": {
@@ -68,6 +69,38 @@
       "invalidProxy": "Hãy nhập địa chỉ dạng http://127.0.0.1:8080",
       "sendTest": "Gửi tin nhắn thử",
       "sent": "Đã gửi"
+    },
+    "ai": {
+      "title": "AI",
+      "kind": {
+        "llm": "Viết bài",
+        "image": "Hình ảnh",
+        "video": "Video"
+      },
+      "videoHint": "Các model Kling, Luma và Runway dùng được qua Replicate hoặc fal.ai.",
+      "falHint": "Bài thử của fal.ai chỉ kiểm tra khóa, không chứng minh model sẽ chạy được.",
+      "none": "Chưa có nhà cung cấp nào",
+      "add": "Thêm nhà cung cấp",
+      "edit": "Sửa",
+      "editTitle": "Sửa nhà cung cấp",
+      "default": "Mặc định",
+      "setDefault": "Đặt làm mặc định",
+      "test": "Thử kết nối",
+      "testing": "Đang thử…",
+      "connected": "Đã kết nối ({{model}})",
+      "connectedPlain": "Đã kết nối",
+      "deleteText": "Xóa {{name}}? Khóa API của nó cũng bị xóa.",
+      "type": "Loại",
+      "name": "Tên",
+      "baseUrl": "Địa chỉ gốc",
+      "model": "Model",
+      "apiKey": "Khóa API (bắt buộc)",
+      "apiKeyOptional": "Khóa API (không bắt buộc)",
+      "keySaved": "Đã lưu: {{masked}}. Để trống để giữ nguyên.",
+      "timeoutSec": "Thời gian chờ tối đa (giây)",
+      "extraInput": "JSON tham số thêm (không bắt buộc)",
+      "workflow": "Workflow (định dạng API)",
+      "workflowHint": "Đặt {{prompt}} vào chỗ của câu lệnh. {{width}}, {{height}} và {{seed}} không bắt buộc."
     }
   },
   "common": {
@@ -103,13 +136,27 @@
     "INVALID_PERMALINK": "Bài này không có liên kết hợp lệ.",
     "ACCOUNT_LOGGED_OUT": "Tài khoản đã bị đăng xuất",
     "ACCOUNT_CHECKPOINT": "Tài khoản cần xác minh (checkpoint)",
-    "TELEGRAM_NOT_CONFIGURED": "Hãy lưu bot token và chat ID trước"
+    "TELEGRAM_NOT_CONFIGURED": "Hãy lưu bot token và chat ID trước",
+    "INVALID_PROVIDER": "Hãy kiểm tra lại các ô của nhà cung cấp.",
+    "INVALID_PROMPT": "Hãy kiểm tra lại câu lệnh và các ô.",
+    "NO_AI_PROVIDER": "Hãy thiết lập nhà cung cấp trong Cài đặt > AI trước.",
+    "AI_BUSY": "Đang viết bài rồi. Hãy đợi xong.",
+    "INVALID_AI_INPUT": "Hãy kiểm tra lại câu lệnh và các tùy chọn.",
+    "INVALID_CROP": "Không thể cắt phần ảnh này.",
+    "INVALID_NETWORK": "Cài đặt mạng không hợp lệ",
+    "NOT_A_BACKUP": "Đây không phải file sao lưu",
+    "BACKUP_DAMAGED": "File sao lưu bị hỏng",
+    "BACKUP_UNSAFE": "File sao lưu chứa đường dẫn không an toàn",
+    "BACKUP_TOO_NEW": "Bản sao lưu được tạo từ phiên bản app mới hơn",
+    "BACKUP_BUSY": "Đang có lượt sao lưu hoặc khôi phục khác",
+    "WRONG_PASSWORD": "Sai mật khẩu",
+    "DISK_FULL": "Không đủ dung lượng ổ đĩa"
   },
   "accounts": {
     "addFanpage": "Thêm fanpage",
     "addPersonal": "Thêm trang cá nhân",
     "emptyTitle": "Chưa có tài khoản nào",
-    "emptyText": "Thêm fanpage hoặc trang cá nhân để bắt đầu.",
+    "emptyText": "Thêm fanpage, trang cá nhân, Instagram hoặc Threads để bắt đầu.",
     "noMatch": "Không có tài khoản nào khớp bộ lọc",
     "clearFilters": "Xóa bộ lọc",
     "search": "Tìm tài khoản",
@@ -271,7 +318,12 @@
       "TEXT_TOO_LONG": "Nội dung quá dài so với giới hạn của Facebook",
       "TOO_MANY_IMAGES": "Tối đa 10 ảnh",
       "TOO_MANY_VIDEOS": "Mỗi bài chỉ được một video",
-      "MIXED_MEDIA": "Không thể dùng chung ảnh và video"
+      "MIXED_MEDIA": "Không thể dùng chung ảnh và video",
+      "INSTAGRAM_TEXT": "Nội dung quá dài cho Instagram (tối đa 2.200 ký tự, gồm cả liên kết)",
+      "INSTAGRAM_NEEDS_MEDIA": "Instagram cần có ảnh hoặc video",
+      "INSTAGRAM_TOO_MANY": "Instagram: một bài có từ 2 đến 10 mục",
+      "THREADS_TEXT": "Nội dung quá dài cho Threads (tối đa 500 ký tự)",
+      "THREADS_TOO_MANY": "Threads: tối đa 20 mục"
     },
     "deleteTitle": "Xóa bài",
     "deleteConfirm": "Xóa bài này?",
@@ -352,7 +404,8 @@
     "TOO_NARROW": "Chiều rộng {{width}} px nhỏ hơn {{min}} px",
     "FRAME_RATE": "Tốc độ khung hình {{fps}} fps vượt quá {{max}} fps",
     "ONE_VIDEO": "Fanpage chỉ nhận một video mỗi bài",
-    "MIXED": "Fanpage không nhận video chung với ảnh trong một bài"
+    "MIXED": "Fanpage không nhận video chung với ảnh trong một bài",
+    "IMAGE_ASPECT": "Tỉ lệ ảnh {{ratio}} nằm ngoài khoảng 4:5 đến 1.91:1. Hãy cắt ảnh trong Thư viện."
   },
   "calendar": {
     "previous": "Trước",
@@ -429,5 +482,344 @@
     "test": "Tin nhắn thử từ Social Media Manager",
     "due": "Đến giờ đăng bài trên {{name}} ({{time}})",
     "failed": "Đăng bài lên {{name}} thất bại: {{error}}"
+  },
+  "ai": {
+    "field": {
+      "nameRequired": "Nhập tên",
+      "nameTaken": "Tên này đã được dùng",
+      "modelRequired": "Nhập model",
+      "badUrl": "Nhập địa chỉ bắt đầu bằng http:// hoặc https://",
+      "keyRequired": "Nhập khóa API",
+      "badTimeout": "Nhập từ 10 đến 600 giây",
+      "badExtraInput": "Tham số thêm phải là một đối tượng JSON",
+      "workflowNotJson": "Workflow không phải JSON hợp lệ",
+      "workflowNotApi": "Hãy dùng định dạng \"Export (API)\" của ComfyUI",
+      "workflowNoPrompt": "Workflow phải có {{prompt}}"
+    },
+    "error": {
+      "invalid_config": "Địa chỉ gốc không hợp lệ",
+      "network": "Không kết nối được tới {{url}}. Máy chủ có đang chạy không?",
+      "timeout": "Quá {{detail}} giây không có phản hồi",
+      "auth": "Xác thực thất bại (HTTP {{status}}): {{detail}}",
+      "not_found": "Không tìm thấy model hoặc địa chỉ (HTTP {{status}}): {{detail}}",
+      "rate_limited": "Bị giới hạn số lần gọi (HTTP {{status}}): {{detail}}",
+      "http": "HTTP {{status}}: {{detail}}",
+      "bad_response": "Nhà cung cấp trả lời không hợp lệ",
+      "blocked": "Bị nhà cung cấp chặn: {{detail}}",
+      "canceled": "Đã hủy",
+      "failed": "{{detail}}"
+    },
+    "setUp": {
+      "llm": "Thiết lập nhà cung cấp AI viết bài",
+      "image": "Thiết lập nhà cung cấp ảnh",
+      "video": "Thiết lập nhà cung cấp video"
+    }
+  },
+  "prompts": {
+    "title": "Câu lệnh mẫu",
+    "template": "Mẫu",
+    "new": "Mẫu mới",
+    "name": "Tên",
+    "body": "Nội dung",
+    "variables": "Biến dùng được: {{list}}",
+    "kind": {
+      "post": "Mặc định",
+      "variation": "Biến thể bài đăng",
+      "image": "Câu lệnh tạo ảnh",
+      "video": "Câu lệnh tạo video"
+    },
+    "language": {
+      "en": "tiếng Anh",
+      "vi": "tiếng Việt"
+    },
+    "problem": {
+      "badName": "Nhập tên từ 1 đến 80 ký tự",
+      "nameTaken": "Tên đã tồn tại",
+      "badBody": "Nhập nội dung từ 1 đến 10.000 ký tự",
+      "unknownVariable": "Biến không tồn tại: {{name}}"
+    }
+  },
+  "generate": {
+    "open": "Viết bằng AI",
+    "title": "Viết bài bằng AI",
+    "topic": "Chủ đề",
+    "template": "Mẫu câu lệnh",
+    "tone": "Giọng văn",
+    "language": "Ngôn ngữ",
+    "count": "Số bài",
+    "accounts": "Tài khoản (không bắt buộc)",
+    "start": "Tạo bài",
+    "running": "Đang viết…",
+    "got": "Nhận được {{created}} trên {{count}} bài",
+    "created_other": "Đã tạo {{count}} bản nháp",
+    "unreadable": "Không đọc được bài nào từ câu trả lời. Chưa tạo bản nháp.",
+    "raw": "Câu trả lời của nhà cung cấp",
+    "copyRaw": "Chép toàn bộ câu trả lời"
+  },
+  "variation": {
+    "tabs": "Nội dung theo tài khoản",
+    "all": "Mọi tài khoản",
+    "customized": "Có nội dung riêng",
+    "hint": "Thay đổi ở đây chỉ áp dụng cho {{name}}.",
+    "reset": "Dùng lại nội dung chung",
+    "generate": "Tạo biến thể bằng AI",
+    "needs": "Cần có nội dung chung và ít nhất một tài khoản",
+    "running": "{{name}}: đang viết…",
+    "retry": "Thử lại",
+    "unchanged": "Biến thể trống hoặc giống hệt nội dung chung",
+    "overwrite": "Các tài khoản này đã có nội dung riêng và sẽ bị thay:",
+    "confirm": "Thay thế"
+  },
+  "import": {
+    "open": "Nhập từ Excel",
+    "title": "Nhập bài đăng",
+    "hint": "Điền file mẫu rồi chọn file, hoặc nhờ chatbot viết sẵn bảng.",
+    "choose": "Chọn file Excel",
+    "template": "Tải file mẫu",
+    "paste": "Dán câu trả lời",
+    "checkAnswer": "Kiểm tra và nhập",
+    "result": "Kết quả nhập",
+    "summary": "{{valid}} dòng hợp lệ, {{invalid}} dòng có lỗi",
+    "row": "Dòng",
+    "column": "Cột",
+    "problem": "Lỗi",
+    "more_other": "Còn {{count}} lỗi nữa trong báo cáo",
+    "run_other": "Nhập {{count}} dòng hợp lệ",
+    "running": "Đang xử lý…",
+    "report": "Tải báo cáo lỗi",
+    "done_other": "Đã tạo {{count}} bài.",
+    "scheduled": "Lượt đăng đã lên lịch: {{count}}.",
+    "notScheduled": "Chưa lên lịch được vì giới hạn đăng của tài khoản: {{count}}. Các lượt này vẫn là bản nháp.",
+    "show": "Xem bài đăng",
+    "downloadFailed": "Không tải được {{url}} (HTTP {{status}})",
+    "rejected": {
+      "notXlsx": "Không phải file .xlsx",
+      "noRows": "Không tìm thấy dòng bài đăng nào",
+      "tooManyRows": "Tối đa 1000 dòng",
+      "missing": "Thiếu cột: {{columns}}",
+      "unknown": "Cột không có trong mẫu: {{columns}}"
+    },
+    "error": {
+      "EMPTY_POST": "Dòng không có chữ, liên kết hay ảnh, video",
+      "INVALID_LINK": "Không phải địa chỉ web: {{value}}",
+      "TEXT_TOO_LONG": "Nội dung dài hơn 63.206 ký tự",
+      "mediaMissing": "Không tìm thấy file: {{value}}",
+      "accountUnknown": "Không có tài khoản tên này: {{value}}",
+      "accountAmbiguous": "Có nhiều tài khoản trùng tên: {{value}}",
+      "tagUnknown": "Không có nhãn này: {{value}}",
+      "tagEmpty": "Chưa tài khoản nào có nhãn này: {{value}}",
+      "badTime": "Hãy dùng dạng YYYY-MM-DD HH:mm: {{value}}",
+      "pastTime": "Giờ này đã qua: {{value}}",
+      "timeNeedsAccount": "Có giờ đăng thì phải có ít nhất một tài khoản",
+      "INSTAGRAM_TEXT": "Nội dung quá dài cho Instagram (2.200 ký tự)",
+      "THREADS_TEXT": "Nội dung quá dài cho Threads (500 ký tự)",
+      "INSTAGRAM_NEEDS_MEDIA": "Instagram cần có ảnh hoặc video"
+    },
+    "chatbot": {
+      "title": "Câu lệnh cho chatbot",
+      "hint": "Chép câu lệnh vào chatbot bất kỳ, rồi dán câu trả lời ở bên dưới.",
+      "topic": "Chủ đề (không bắt buộc)",
+      "count": "Số bài",
+      "separator": "Tên có ký tự |, hãy đổi tên để dùng được",
+      "language": "Ngôn ngữ bài đăng",
+      "english": "Tiếng Anh",
+      "vietnamese": "Tiếng Việt",
+      "start": "Từ ngày",
+      "end": "Đến ngày",
+      "copy": "Chép câu lệnh",
+      "copied": "Đã chép",
+      "problem": {
+        "badCount": "Nhập số nguyên từ 1 đến 1000",
+        "oneDate": "Điền cả hai ngày hoặc để trống cả hai",
+        "endBeforeStart": "Ngày kết thúc không được trước ngày bắt đầu",
+        "startInPast": "Ngày bắt đầu không được ở quá khứ"
+      }
+    }
+  },
+  "images": {
+    "open": "Tạo ảnh bằng AI",
+    "title": "Tạo ảnh bằng AI",
+    "prompt": "Câu lệnh",
+    "style": "Phong cách",
+    "provider": "Nhà cung cấp",
+    "shape": "Tỷ lệ khung hình",
+    "count": "Số ảnh",
+    "cut": "Nội dung bài đã được rút còn {{max}} ký tự",
+    "running": "Đã xong {{done}}/{{count}}…",
+    "partly": "{{failed}}/{{total}} ảnh lỗi: {{message}}",
+    "pick": "Ảnh {{number}}",
+    "start": "Tạo",
+    "again": "Tạo lại",
+    "save": "Lưu ảnh đã chọn",
+    "attach": "Thêm ảnh đã chọn vào bài"
+  },
+  "videos": {
+    "open": "Tạo video bằng AI",
+    "title": "Tạo video bằng AI",
+    "saveFirst": "Hãy lưu bài trước khi tạo video cho bài",
+    "started": "Video đang được tạo. Bạn cứ làm việc khác.",
+    "duration": "Thời lượng",
+    "modelDefault": "Theo mô hình",
+    "seconds": "{{value}} giây",
+    "hint": "Có thể mất vài phút, và nhà cung cấp tính phí cho mỗi video.",
+    "start": "Bắt đầu"
+  },
+  "jobs": {
+    "title": "Video đang tạo",
+    "active_other": "{{count}} video đang chạy",
+    "none": "Chưa tạo video nào",
+    "progress": "Tiến độ",
+    "inQueue": "Vị trí trong hàng đợi: {{position}}",
+    "status": {
+      "queued": "Đang chờ",
+      "running": "Đang chạy",
+      "succeeded": "Xong",
+      "failed": "Lỗi",
+      "cancelled": "Đã hủy"
+    },
+    "error": {
+      "submit_failed": "Nhà cung cấp không nhận yêu cầu: {{detail}}",
+      "provider_error": "Nhà cung cấp không tạo được video: {{detail}}",
+      "timeout": "Quá 30 phút mà chưa xong",
+      "provider_missing": "Chưa cài đặt nhà cung cấp video",
+      "interrupted": "App bị đóng khi đang gửi yêu cầu. Hãy kiểm tra ở nhà cung cấp trước khi tạo lại.",
+      "download_failed": "Video đã xong nhưng tải về bị lỗi: {{detail}}",
+      "expired": "Nhà cung cấp không còn giữ video này"
+    },
+    "mayCharge": "Nhà cung cấp vẫn có thể tính phí cho video này.",
+    "retryDownload": "Tải lại",
+    "doneTitle": "Video của bạn đã xong",
+    "failedTitle": "Không tạo được video"
+  },
+  "crop": {
+    "open": "Cắt",
+    "openNamed": "Cắt {{name}}",
+    "title": "Cắt ảnh",
+    "preset": "Kích thước",
+    "free": "Tự do",
+    "shape": {
+      "square": "vuông",
+      "portrait": "dọc",
+      "landscape": "ngang",
+      "story": "tin (story)"
+    },
+    "upscaled": "Ảnh sẽ bị phóng to",
+    "firstFrame": "Chỉ giữ lại khung hình đầu tiên",
+    "save": "Lưu thành ảnh mới",
+    "reused": "Thư viện đã có ảnh giống hệt"
+  },
+  "network": {
+    "button": "Mạng",
+    "title": "Mạng của {{name}}",
+    "type": "Proxy",
+    "none": "Không dùng",
+    "host": "Máy chủ",
+    "port": "Cổng",
+    "username": "Tên đăng nhập",
+    "password": "Mật khẩu",
+    "saved": "Đã lưu",
+    "userAgent": "User agent",
+    "defaultAgent": "Mặc định",
+    "willReload": "Tab đang mở của tài khoản này sẽ tải lại",
+    "testing": "Đang thử…",
+    "open": "Cài đặt mạng",
+    "test": {
+      "button": "Thử proxy",
+      "ip": "IP bên ngoài: {{ip}}",
+      "connection": "Không kết nối được proxy ({{detail}})",
+      "auth": "Proxy từ chối đăng nhập",
+      "timeout": "Quá {{seconds}} giây không có phản hồi",
+      "response": "Trang kiểm tra IP trả lời không đúng"
+    },
+    "error": {
+      "host": "Máy chủ không hợp lệ",
+      "port": "Cổng phải từ 1 đến 65535",
+      "credentials": "Cần cả tên đăng nhập và mật khẩu",
+      "socksAuth": "Không hỗ trợ proxy SOCKS5 có tên đăng nhập hoặc mật khẩu",
+      "userAgent": "User agent không hợp lệ"
+    }
+  },
+  "stats": {
+    "tab": "Thống kê",
+    "range": "Khoảng thời gian",
+    "days_other": "{{count}} ngày qua",
+    "export": "Xuất CSV",
+    "empty": "Không có bài nào trong khoảng thời gian này",
+    "nothingPosted": "Chưa đăng bài nào trong khoảng thời gian này",
+    "chartTitle": "Số bài đã đăng mỗi ngày",
+    "others": "Các tài khoản khác",
+    "deleted": "{{name}} (đã xóa)",
+    "platform": "Nền tảng",
+    "type": "Loại",
+    "total_other": "{{count}} bài"
+  },
+  "backup": {
+    "title": "Sao lưu",
+    "export": "Xuất bản sao lưu",
+    "exportText": "Một file chứa bài viết, ảnh và video, tài khoản, cài đặt. Không gồm đăng nhập trong trình duyệt.",
+    "withSecrets": "Gồm cả token và API key",
+    "password": "Mật khẩu",
+    "repeat": "Nhập lại mật khẩu",
+    "passwordNote": "Không có mật khẩu này thì không ai đọc được token trong bản sao lưu, kể cả bạn.",
+    "shortPassword_other": "Mật khẩu phải có ít nhất {{count}} ký tự",
+    "differentPasswords": "Hai mật khẩu không giống nhau",
+    "exportButton": "Xuất bản sao lưu",
+    "exporting": "Đang xuất…",
+    "exported": "Đã lưu vào {{path}}",
+    "missing_other": "{{count}} file bị thiếu nên không có trong bản sao lưu",
+    "unreadable_other": "{{count}} token hoặc key không đọc được nên không có trong bản sao lưu",
+    "restore": "Khôi phục bản sao lưu",
+    "restoreText": "Thay toàn bộ dữ liệu trong app. Dữ liệu hiện tại được giữ trong thư mục “backups”.",
+    "choose": "Chọn file sao lưu",
+    "checking": "Đang kiểm tra…",
+    "found": "Bản sao lưu lúc {{time}}, phiên bản app {{version}}",
+    "warning": "Dữ liệu hiện tại sẽ bị thay và app sẽ khởi động lại. Bạn cần đăng nhập lại các trang cá nhân.",
+    "replace": "Thay và khởi động lại",
+    "failed": "Không khôi phục được bản sao lưu. Dữ liệu trước đó đã được trả lại."
+  },
+  "connect": {
+    "reconnectIntro": "Đăng nhập lại để gia hạn quyền truy cập tài khoản này."
+  },
+  "instagram": {
+    "add": "Thêm Instagram",
+    "intro": "Đăng nhập Facebook. App sẽ tìm các tài khoản Instagram doanh nghiệp đã liên kết với trang của bạn.",
+    "none": "Không tìm thấy tài khoản Instagram nào",
+    "noneHint": "Tài khoản Instagram phải là tài khoản doanh nghiệp hoặc nhà sáng tạo, và đã liên kết với một trang Facebook bạn quản lý.",
+    "choose": "Chọn tài khoản cần thêm",
+    "addAccounts_other": "Thêm {{count}} tài khoản"
+  },
+  "threads": {
+    "title": "Threads",
+    "add": "Thêm Threads",
+    "intro": "Đăng nhập Threads và cho phép app đăng bài.",
+    "connect": "Kết nối Threads",
+    "different": "Dùng tài khoản Threads khác",
+    "waiting": "Hãy hoàn tất đăng nhập trong cửa sổ Threads…",
+    "cancelled": "Đã hủy đăng nhập Threads",
+    "missing": "Hãy nhập Threads App ID, App Secret và redirect URI trước.",
+    "openSettings": "Mở cài đặt Threads",
+    "otherAccount": "Bạn vừa đăng nhập bằng tài khoản Threads khác",
+    "setup": "Thêm use case “Access the Threads API” vào ứng dụng Meta. Threads có App ID và App Secret riêng ở đó.",
+    "appId": "Threads App ID",
+    "appSecret": "Threads App Secret",
+    "redirectUri": "Redirect URI",
+    "invalidRedirect": "Nhập địa chỉ bắt đầu bằng https://",
+    "redirectHint": "Địa chỉ https bất kỳ, ví dụ https://localhost/threads. Nhập đúng địa chỉ này trong ứng dụng Meta. App không mở trang đó.",
+    "mediaHint": "Bài có ảnh hoặc video cần thêm một fanpage đã kết nối, vì Threads tải file từ đó."
+  },
+  "update": {
+    "about": "Giới thiệu",
+    "check": "Kiểm tra bản cập nhật",
+    "checking": "Đang kiểm tra...",
+    "current": "Bạn đang dùng bản mới nhất",
+    "available": "Đã có phiên bản {{version}}",
+    "failed": "Không kiểm tra được bản cập nhật",
+    "disabled": "Không có cập nhật khi chạy bản phát triển",
+    "ready": "Phiên bản {{version}} đã sẵn sàng.",
+    "restart": "Khởi động lại để cập nhật",
+    "download": "Tải về",
+    "later": "Để sau",
+    "waiting": "Đang chờ đăng xong bài…",
+    "busy": "App đang bận đăng bài. Hãy thử lại sau giây lát."
   }
 }

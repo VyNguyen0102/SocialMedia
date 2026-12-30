@@ -42,7 +42,7 @@ export interface MediaService {
   list(): MediaItem[];
   get(id: string): MediaItem;
   /** Copies a file into the library. Never rejects. */
-  importFile(path: string): Promise<ImportResult>;
+  importFile(path: string, origin?: MediaOrigin): Promise<ImportResult>;
   importData(data: Buffer, name: string, origin: MediaOrigin): Promise<ImportResult>;
   /** Asks for confirmation if drafts would lose the media. */
   delete(id: string, confirmed: boolean): Promise<DeleteMediaResult>;
@@ -186,7 +186,11 @@ export function createMediaService({
   };
 
   /** Copies the file without reading it into memory: videos can be very big. */
-  const storeVideo = async (path: string, name: string): Promise<ImportResult> => {
+  const storeVideo = async (
+    path: string,
+    name: string,
+    origin: MediaOrigin,
+  ): Promise<ImportResult> => {
     const temp = join(folder, '.tmp', randomUUID());
     let files: { filePath: string; sha256: string } | undefined;
     try {
@@ -217,13 +221,21 @@ export function createMediaService({
       const id = randomUUID();
       getDb()
         .prepare(
-          `INSERT INTO media (id, kind, file_path, sha256, mime, width, height, size, source,
+          `INSERT INTO media (id, kind, file_path, sha256, mime, width, height, size, source, prompt,
              original_name, created_at, duration, video_codec, audio_codec, fps, rotation, poster_path)
-           VALUES (?, 'video', ?, ?, ?, ?, ?, ?, 'upload', ?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES (?, 'video', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           ...[id, files.filePath, sha256, VIDEO_MIME_TYPES[info.format], info.width, info.height],
-          ...[size, name, new Date().toISOString(), info.duration, info.videoCodec],
+          ...[
+            size,
+            origin.source,
+            origin.prompt ?? null,
+            name,
+            new Date().toISOString(),
+            info.duration,
+            info.videoCodec,
+          ],
           ...[info.audioCodec, info.fps, info.rotation, `posters/${sha256}.jpg`],
         );
       return { name, status: 'added', item: get(id) };
@@ -249,16 +261,16 @@ export function createMediaService({
         .all(),
     get,
 
-    importFile(path) {
+    importFile(path, origin = { source: 'upload' }) {
       const name = basename(path).normalize('NFC');
       return importWith(name, async () => {
         const start = await readStart(path);
         if (detectImageFormat(start) === null && looksLikeVideo(start, name)) {
-          return storeVideo(path, name);
+          return storeVideo(path, name, origin);
         }
         // Checked first, so a huge file is never read into memory.
         if ((await stat(path)).size > MAX_IMAGE_BYTES) throw new RejectedError('FILE_TOO_LARGE');
-        return store(await readFile(path), name, { source: 'upload' });
+        return store(await readFile(path), name, origin);
       });
     },
     importData: (data, name, origin) => importWith(name, () => store(data, name, origin)),

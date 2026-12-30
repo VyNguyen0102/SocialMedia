@@ -1,8 +1,13 @@
 # SOC-19: Phase 3: Excel import with template, validation and error report
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-14](SOC-14.md)
 - Spec: v1 (draft)
+
+## Implementation notes
+
+- Rows that the posting limits refuse stay drafts and are counted.
+- `exceljs` has known audit findings (unzipper, uuid). The app only reads .xlsx files from memory and never extracts them to disk.
 
 ## Description
 

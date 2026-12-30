@@ -17,8 +17,10 @@ export interface HealthDeps {
   accounts: AccountsRepository;
   /** Null if no readable token is stored. */
   getPageToken: (account: Account) => string | null;
+  /** Renews a token that ends soon, and returns the one to use. Rejects with a GraphError. */
+  renewToken?: (account: Account, token: string) => Promise<string>;
   /** Rejects with a GraphError if the page cannot be read. */
-  checkPage: (pageId: string, token: string) => Promise<void>;
+  checkPage: (pageId: string, token: string, account: Account) => Promise<void>;
   /** Facebook user id of the session's login cookie; null when logged out. */
   getLoginUser: (partition: string) => Promise<string | null>;
   /** A status changed, or a run started or ended. */
@@ -40,21 +42,22 @@ export interface HealthService {
 }
 
 export function createHealthService(deps: HealthDeps): HealthService {
-  const { accounts, getPageToken, checkPage, getLoginUser, onChanged } = deps;
+  const { accounts, getPageToken, renewToken, checkPage, getLoginUser, onChanged } = deps;
   let run: Promise<void> | null = null;
   let timer: NodeJS.Timeout | undefined;
 
   const find = (id: string): Account | undefined => accounts.list().find((a) => a.id === id);
 
-  const checkFanpage = async (account: Account): Promise<void> => {
-    const token = getPageToken(account);
+  const checkApiAccount = async (account: Account): Promise<void> => {
+    let token = getPageToken(account);
     let reason: CheckReason | null = null;
     let failure: string | null = null;
     if (token === null || account.externalId === null) {
       reason = 'TOKEN_EXPIRED';
     } else {
       try {
-        await checkPage(account.externalId, token);
+        if (renewToken) token = await renewToken(account, token);
+        await checkPage(account.externalId, token, account);
       } catch (err) {
         const code = err instanceof GraphError ? err.code : undefined;
         reason = (code !== undefined && REASON_BY_GRAPH_CODE[code]) || null;
@@ -79,7 +82,7 @@ export function createHealthService(deps: HealthDeps): HealthService {
   const check = async (account: Account): Promise<void> => {
     try {
       if (account.partition !== null) await checkProfile(account, account.partition);
-      else if (account.type === 'fanpage') await checkFanpage(account);
+      else await checkApiAccount(account);
     } catch (err) {
       accounts.recordCheckFailure(account.id, err instanceof Error ? err.message : String(err));
     }

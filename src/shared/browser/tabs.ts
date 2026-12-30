@@ -97,7 +97,7 @@ export function isTabsState(value: unknown): value is TabsState {
 
 /** What the browser page shows. */
 export interface BrowserInfo extends Omit<TabsState, 'tabs'> {
-  tabs: (BrowserTab & { canGoBack: boolean; canGoForward: boolean })[];
+  tabs: (BrowserTab & { canGoBack: boolean; canGoForward: boolean; proxyProblem: boolean })[];
 }
 
 export type BrowserAction = 'back' | 'forward' | 'reload';

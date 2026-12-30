@@ -1282,3 +1282,219 @@ textarea {
   display: grid;
   gap: 2px;
 }
+
+/* AI */
+.providers {
+  margin-bottom: 36px;
+}
+
+fieldset.plain {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dot.customized {
+  background: var(--accent);
+}
+
+.narrow {
+  max-width: 760px;
+}
+
+.narrow + .narrow {
+  margin-top: 40px;
+}
+
+.panel {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.panel summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.generated img {
+  margin: 0;
+}
+
+.cropper img {
+  max-width: 100%;
+  max-height: 50vh;
+}
+
+.nav-count {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+.job-thumb {
+  width: 96px;
+  height: 54px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.job-prompt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-main progress {
+  width: 100%;
+  max-width: 320px;
+}
+
+.import-start {
+  margin: 12px 0 24px;
+}
+
+.job-prompt,
+.job-prompt ~ .muted {
+  display: block;
+}
+
+/* Colors that stay apart for color-blind readers, in this order. */
+.chart {
+  --series-1: light-dark(#257de0, #338ced);
+  --series-2: light-dark(#f47230, #e76624);
+  --series-3: light-dark(#00b894, #00a888);
+  --series-4: light-dark(#f2a600, #d28e05);
+  --series-5: light-dark(#ee7fac, #e24d8b);
+  --series-6: light-dark(#008a17, #0aac23);
+  --series-7: light-dark(#6a4ce2, #9887ef);
+  --series-8: light-dark(#ec4647, #eb6263);
+  /* All other accounts together. */
+  --series-9: light-dark(#8b919c, #7b828f);
+
+  margin: 16px 0 32px;
+}
+
+.chart figcaption {
+  margin-bottom: 28px;
+  font-weight: 600;
+}
+
+.chart-plot {
+  position: relative;
+  height: 220px;
+  margin: 0 0 32px 32px;
+}
+
+.chart-tick {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--border);
+}
+
+.chart-tick span {
+  position: absolute;
+  top: -10px;
+  right: calc(100% + 8px);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chart-days {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.chart-day {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.chart-day:hover {
+  background: color-mix(in srgb, var(--bg-hover) 50%, transparent);
+}
+
+.chart-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  width: 60%;
+  max-width: 24px;
+}
+
+.chart-bar i {
+  flex-basis: 0;
+  min-height: 1px;
+}
+
+.chart-bar i:last-child {
+  border-radius: 4px 4px 0 0;
+}
+
+.chart-total {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  font-size: 12px;
+  transform: translateX(-50%);
+}
+
+.chart-label {
+  position: absolute;
+  top: calc(100% + 6px);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chart-tip {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart-tip[data-side='left'] {
+  left: calc(100% + 4px);
+}
+
+.chart-tip[data-side='right'] {
+  right: calc(100% + 4px);
+}
+
+.chart-tip i,
+.chart-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

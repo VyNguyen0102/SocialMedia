@@ -10,7 +10,8 @@ import {
 } from '../../shared/assisted/types';
 import type { AccountsRepository } from '../accounts/repository';
 import { CodedError } from '../ipc/result';
-import { withLink, type PostContent } from '../posts/resolve-content';
+import { withLink } from '../../shared/platforms/limits';
+import type { PostContent } from '../posts/resolve-content';
 import type { TargetsRepository } from '../scheduler/targets';
 import { attach, fill, open } from './automation';
 import { orderedFiles, type FallbackFile, type FallbackFolders } from './fallback';

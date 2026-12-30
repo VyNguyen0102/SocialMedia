@@ -4,6 +4,7 @@ import { createAccountsRepository } from '../../../src/main/accounts/repository'
 import { bundledMigrations } from '../../../src/main/db/bundled-migrations';
 import { migrate } from '../../../src/main/db/migrate';
 import { createMediaService } from '../../../src/main/media/service';
+import { resolveContent } from '../../../src/main/posts/resolve-content';
 import { createPostsService } from '../../../src/main/posts/service';
 import type { PostInput, PostStatus } from '../../../src/shared/posts/types';
 import { useTempDb } from '../helpers/temp-db';
@@ -147,5 +148,80 @@ describe('deleting accounts and media', () => {
     expect(await t.media.delete(two, true)).toEqual({ status: 'deleted' });
     expect(t.posts.get(id).media.map((item) => item.id)).toEqual([one, three]);
     expect(t.db.prepare('SELECT position FROM post_media').pluck().all()).toEqual([0, 1]);
+  });
+});
+
+describe('SOC-18: content per account', () => {
+  const variation = (accountId: string, text: string | null, mediaIds: string[] | null) => ({
+    ...{ accountId, text, mediaIds },
+  });
+
+  it('TC-1, 2, 6: resolves and stores overrides', () => {
+    const t = setup();
+    const [a, b, c] = [t.addPage('A'), t.addPage('B'), t.addPage('C')];
+    const [one, two] = [t.addImage('1.png'), t.addImage('2.png')];
+    const link = 'https://x.com';
+    const input = { text: 'Base', link, mediaIds: [one, two], accountIds: [a, b, c] };
+    const id = t.save({
+      ...input,
+      variations: [
+        variation(a, null, null),
+        variation(b, '', null),
+        variation(c, null, [two, one]),
+      ],
+    });
+    const on = (accountId: string) => {
+      const content = resolveContent(t.posts.get(id), { id: accountId }, t.media);
+      return { ...content, media: content.media.map((item) => item.id) };
+    };
+    expect(on(a)).toEqual({ text: 'Base', link, media: [one, two] });
+    expect(on(b)).toEqual({ text: '', link, media: [one, two] });
+    expect(on(c)).toEqual({ text: 'Base', link, media: [two, one] });
+    expect(t.count('post_variations')).toBe(2);
+
+    t.save({ ...input, id, accountIds: [a, b], variations: [variation(c, 'x', null)] });
+    expect(t.count('post_variations')).toBe(0);
+    expect(on(b).text).toBe('Base');
+  });
+
+  it('TC-7: checks the content of each account', () => {
+    const t = setup();
+    const b = t.addPage('Shop B');
+    const save = (text: string, mediaIds: string[] | null) =>
+      t.save({ accountIds: [b], variations: [variation(b, text, mediaIds)] });
+    expect(() => save('', [])).toThrow('on Shop B: EMPTY_POST');
+    expect(() => save('x'.repeat(63_207), null)).toThrow('on Shop B: TEXT_TOO_LONG');
+    expect(t.count('posts')).toBe(0);
+  });
+
+  it('keeps media of overrides from being deleted unnoticed', async () => {
+    const t = setup();
+    const [a, image] = [t.addPage('A'), t.addImage('1.png')];
+    const id = t.save({ accountIds: [a], variations: [variation(a, null, [image])] });
+    expect(await t.media.delete(image, false)).toMatchObject({ status: 'needs_confirm' });
+    t.setStatus(a, 'scheduled');
+    expect(await t.media.delete(image, true)).toMatchObject({ status: 'blocked' });
+    t.setStatus(a, 'draft');
+    expect(await t.media.delete(image, true)).toEqual({ status: 'deleted' });
+    expect(t.posts.get(id).variations[0]?.media).toEqual([]);
+  });
+
+  it('SOC-25: adds a finished video to the post or to one account', () => {
+    const t = setup();
+    const [a, b] = [t.addPage('A'), t.addPage('B')];
+    const [one, two] = [t.addImage('1.png'), t.addImage('2.png')];
+    const id = t.save({
+      ...{ text: 'Base', mediaIds: [one], accountIds: [a, b] },
+      variations: [variation(b, 'Own', null)],
+    });
+    t.posts.attachMedia(id, b, two);
+    const [own] = t.posts.get(id).variations;
+    expect([own?.text, own?.media?.map((item) => item.id)]).toEqual(['Own', [one, two]]);
+    expect(t.posts.get(id).media).toHaveLength(1);
+    t.posts.attachMedia(id, null, two);
+    t.posts.attachMedia(id, null, two);
+    expect(t.posts.get(id).media.map((item) => item.id)).toEqual([one, two]);
+    t.setStatus(a, 'posted');
+    expect(() => t.posts.attachMedia(id, null, one)).toThrow();
   });
 });

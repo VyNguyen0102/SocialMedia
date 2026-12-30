@@ -1,8 +1,13 @@
 # SOC-18: Phase 3: Per-account variations of a post
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-14](SOC-14.md), [SOC-16](SOC-16.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+- Content is locked once any target is posted or on its way. Variations keep the language of the original.
+- From SOC-38: for Instagram and Threads the prompt includes the platform's text limit.
 
 ## Description
 

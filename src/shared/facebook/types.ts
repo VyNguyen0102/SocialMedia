@@ -28,6 +28,7 @@ export const SETUP_DOCS = {
   embeddedOAuth: 'https://developers.facebook.com/docs/facebook-login/security',
   redirectUri: 'https://developers.facebook.com/docs/facebook-login/guides/advanced/manual-flow',
   devMode: 'https://developers.facebook.com/docs/development/build-and-test',
+  instagram: 'https://developers.facebook.com/docs/instagram-platform/content-publishing/',
 } as const;
 
 export type SetupStep = keyof typeof SETUP_DOCS;

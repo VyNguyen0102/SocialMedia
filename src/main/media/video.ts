@@ -1,8 +1,8 @@
 import { execFile } from 'node:child_process';
 import { open } from 'node:fs/promises';
 import { promisify } from 'node:util';
+import ffprobe from '@ffprobe-installer/ffprobe';
 import ffmpegPath from 'ffmpeg-static';
-import ffprobe from 'ffprobe-static';
 
 export type VideoFormat = 'mp4' | 'mov' | 'webm';
 

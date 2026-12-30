@@ -1,8 +1,12 @@
 # SOC-21: Phase 4: Image generation providers
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-13](SOC-13.md), [SOC-16](SOC-16.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+- DALL-E was dropped. Sizes follow the four supported ratios.
 
 ## Description
 

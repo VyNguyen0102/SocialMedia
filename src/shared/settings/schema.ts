@@ -25,6 +25,10 @@ export interface SettingValues {
   'facebook.appId': string;
   /** Graph API version like 'v26.0'; empty means the built-in default. */
   'facebook.graphVersion': string;
+  /** Threads App ID; not the Meta App ID. */
+  'threads.appId': string;
+  /** One of the redirect addresses that the user saved in the Meta app. */
+  'threads.redirectUri': string;
   /** Open tabs of the account browser. */
   'browser.tabs': TabsState;
   'scheduler.paused': boolean;
@@ -60,6 +64,8 @@ export const SETTINGS_SCHEMA: { [K in SettingKey]: SettingDefinition<SettingValu
   'ui.lastSection': { validate: isSection, default: 'accounts' },
   'facebook.appId': { validate: matches(/^\d{5,20}$/), default: '' },
   'facebook.graphVersion': { validate: matches(/^v\d{2}\.\d$/), default: '' },
+  'threads.appId': { validate: matches(/^\d{5,20}$/), default: '' },
+  'threads.redirectUri': { validate: matches(/^https:\/\/[^\s?#]+$/), default: '' },
   'browser.tabs': { validate: isTabsState, default: NO_TABS },
   'scheduler.paused': { validate: isBoolean, default: false },
   'ui.trayNoticeShown': { validate: isBoolean, default: false },

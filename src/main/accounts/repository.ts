@@ -8,6 +8,7 @@ import {
   type CheckReason,
   type Platform,
 } from '../../shared/accounts/types';
+import type { NetworkSettings } from '../../shared/accounts/network';
 import { DEFAULT_QUEUE_RULES, isQueueRules, type QueueRules } from '../../shared/scheduler/slots';
 import type { Db } from '../db/database';
 import { CodedError } from '../ipc/result';
@@ -40,6 +41,11 @@ export interface AccountsRepository {
   setTag(accountId: string, tagId: string, assigned: boolean): void;
   getQueueRules(id: string): QueueRules;
   setQueueRules(id: string, rules: QueueRules): void;
+  getNetwork(id: string): NetworkSettings;
+  setNetwork(id: string, settings: NetworkSettings): void;
+  /** ISO time; null if the token does not end. */
+  getTokenExpiry(id: string): string | null;
+  setTokenExpiry(id: string, time: string): void;
 }
 
 const COLUMNS = `id, platform, type, auth_mode AS authMode, external_id AS externalId, name,
@@ -64,7 +70,7 @@ function cleanName(name: unknown): string {
 export function createAccountsRepository(getDb: () => Db): AccountsRepository {
   const now = (): string => new Date().toISOString();
 
-  const update = (id: string, values: Record<string, string | null>): void => {
+  const update = (id: string, values: Record<string, string | number | null>): void => {
     const columns = Object.keys(values).map((column) => `${column} = ?`);
     getDb()
       .prepare(`UPDATE accounts SET ${columns.join(', ')}, updated_at = ? WHERE id = ?`)
@@ -175,6 +181,33 @@ export function createAccountsRepository(getDb: () => Db): AccountsRepository {
       if (!isQueueRules(rules)) throw new CodedError('INVALID_QUEUE_RULES', 'Invalid queue rules');
       update(id, { settings: JSON.stringify({ ...readSettings(id), queue: rules }) });
     },
+
+    getTokenExpiry(id) {
+      const { tokenExpiresAt } = readSettings(id);
+      return typeof tokenExpiresAt === 'string' ? tokenExpiresAt : null;
+    },
+    setTokenExpiry: (id, time) =>
+      update(id, { settings: JSON.stringify({ ...readSettings(id), tokenExpiresAt: time }) }),
+
+    getNetwork(id) {
+      const settings = getDb()
+        .prepare<[string], NetworkSettings>(
+          `SELECT proxy_type AS proxyType, proxy_host AS proxyHost, proxy_port AS proxyPort,
+             proxy_username AS proxyUsername, user_agent AS userAgent
+           FROM accounts WHERE id = ?`,
+        )
+        .get(id);
+      if (!settings) throw new CodedError('NOT_FOUND', 'Account not found');
+      return settings;
+    },
+    setNetwork: (id, settings) =>
+      update(id, {
+        proxy_type: settings.proxyType,
+        proxy_host: settings.proxyHost,
+        proxy_port: settings.proxyPort,
+        proxy_username: settings.proxyUsername,
+        user_agent: settings.userAgent,
+      }),
   };
   return repository;
 }

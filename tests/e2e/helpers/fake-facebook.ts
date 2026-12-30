@@ -51,10 +51,41 @@ export async function startFakeFacebook() {
     if (path === '/me/accounts') {
       const picture = { data: { url: `${url.origin}/avatar.png` } };
       const page = (id: string, name: string) => ({ id, name, access_token: `t-${id}`, picture });
+      if (url.searchParams.get('fields')?.includes('instagram')) {
+        const linked = { id: '178', username: 'quan.ca.phe' };
+        return json({
+          data: [{ ...page('1', 'Quán Cà Phê'), instagram_business_account: linked }],
+        });
+      }
       return json({ data: [page('1', 'Quán Cà Phê'), page('2', 'Tiệm Bánh')] });
     }
     if (path === '/avatar.png') {
       return response.writeHead(200, { 'Content-Type': 'image/png' }).end(PIXEL);
+    }
+    // Threads, which has its own login.
+    if (path === '/threads/authorize') {
+      const target = new URL(url.searchParams.get('redirect_uri') ?? '');
+      target.searchParams.set('code', 'code-2');
+      target.searchParams.set('state', url.searchParams.get('state') ?? '');
+      return redirect(`${target.href}#_`);
+    }
+    if (path === '/access_token') return json({ access_token: 'threads-token', expires_in: 5e6 });
+    if (path === '/me') return json({ id: '900', username: 'quan.threads' });
+    // Containers of Instagram and Threads, and the page that keeps their files.
+    if (/^\/(178|900)\/\w+_limit$/.test(path)) return json({ data: [] });
+    if (request.method === 'POST' && /^\/(178|900|me)\//.test(path)) {
+      const chunks: Buffer[] = [];
+      request.on('data', (chunk: Buffer) => chunks.push(chunk));
+      request.on('end', () => {
+        if (!path.startsWith('/me/')) published.push(path + Buffer.concat(chunks).toString());
+        json({ id: '555' });
+      });
+      return;
+    }
+    if (path === '/555') {
+      const images = [{ source: 'https://cdn.test/photo.jpg' }];
+      const permalink = 'https://example.com/post';
+      return json({ id: '555', status: 'FINISHED', status_code: 'FINISHED', images, permalink });
     }
     if (request.method === 'POST' && path === '/1/feed') {
       const chunks: Buffer[] = [];
@@ -85,6 +116,10 @@ export async function startFakeFacebook() {
         redirectUrl: `${base}/done`,
         loginUrl: `${base}/login`,
         cookieDomain: '127.0.0.1',
+      }),
+      SMM_TEST_THREADS: JSON.stringify({
+        apiBase: base,
+        authorizeUrl: `${base}/threads/authorize`,
       }),
     },
     published,

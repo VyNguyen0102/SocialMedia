@@ -46,7 +46,7 @@ function setup(
     ...(options.resumableBytes === undefined ? {} : { resumableBytes: options.resumableBytes }),
     fetch: async (address, init) => {
       const url = new URL(address);
-      const fields = Object.fromEntries(init?.body?.entries() ?? []);
+      const fields = Object.fromEntries((init?.body as FormData | undefined)?.entries() ?? []);
       const path = url.pathname.replace('/v26.0/', '');
       const call = { method: init?.method ?? 'GET', path, fields };
       calls.push(call);

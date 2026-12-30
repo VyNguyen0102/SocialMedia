@@ -1,8 +1,12 @@
 # SOC-26: Phase 5: Video generation UI with editable prompt and progress
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-24](SOC-24.md), [SOC-25](SOC-25.md)
 - Spec: v1 (draft)
+
+## Implementation notes
+
+- A video for a post needs a saved post. Jobs have their own page, `/jobs`.
 
 ## Description
 

@@ -47,6 +47,8 @@ export interface BrowserServiceDeps {
   settings: SettingsRepository;
   /** First page of a new tab. */
   homeUrl: string;
+  /** The account's proxy refused the saved login. */
+  hasProxyProblem: (accountId: string) => boolean;
   onChanged: () => void;
   /** The user closed a tab. */
   onClosed: (accountId: string) => void;
@@ -176,6 +178,7 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
           ...tab,
           canGoBack: history?.canGoBack() ?? false,
           canGoForward: history?.canGoForward() ?? false,
+          proxyProblem: deps.hasProxyProblem(tab.accountId),
         };
       }),
     }),

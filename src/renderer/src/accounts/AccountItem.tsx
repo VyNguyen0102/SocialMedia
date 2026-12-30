@@ -1,13 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import type { AccountRow, CheckReason, Tag } from '../../../shared/accounts/types';
+import {
+  PLATFORM_NAMES,
+  type AccountRow,
+  type CheckReason,
+  type Tag,
+} from '../../../shared/accounts/types';
 import { Icon } from '../components/Icon';
 import { Menu } from '../components/Menu';
 import { call } from '../ipc';
 import { Avatar } from './Avatar';
 import { TagChecklist } from './TagChecklist';
-
-const PLATFORM_NAMES = { facebook: 'Facebook', instagram: 'Instagram', threads: 'Threads' };
 
 interface AccountItemProps {
   account: AccountRow;
@@ -15,6 +18,7 @@ interface AccountItemProps {
   onDelete: () => void;
   onReconnect: () => void;
   onQueueRules: () => void;
+  onNetwork: () => void;
 }
 
 export function AccountItem({
@@ -23,6 +27,7 @@ export function AccountItem({
   onDelete,
   onReconnect,
   onQueueRules,
+  onNetwork,
 }: AccountItemProps): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -113,6 +118,11 @@ export function AccountItem({
         <button className="button" onClick={onQueueRules}>
           {t('queue.button')}
         </button>
+        {account.authMode === 'browser' && (
+          <button className="button" onClick={onNetwork}>
+            {t('network.button')}
+          </button>
+        )}
         <button className="button" onClick={onDelete}>
           {t('common.delete')}
         </button>

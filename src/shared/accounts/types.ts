@@ -1,4 +1,9 @@
 export type Platform = 'facebook' | 'instagram' | 'threads';
+export const PLATFORM_NAMES = {
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  threads: 'Threads',
+} as const satisfies Record<Platform, string>;
 export type AccountType = 'fanpage' | 'personal' | 'business' | 'profile';
 /** api: the app talks to an official API. browser: the user works in a browser session. */
 export type AuthMode = 'api' | 'browser';

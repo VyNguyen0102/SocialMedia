@@ -3,16 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import type { AccountsData } from '../../../shared/accounts/types';
 import type { MediaItem } from '../../../shared/media/types';
+import { applyVariation, contentLock, validatePost } from '../../../shared/posts/rules';
 import {
-  contentLock,
-  countCharacters,
-  FACEBOOK_TEXT_MAX,
-  hasFacebookTarget,
-  validatePost,
-} from '../../../shared/posts/rules';
+  countText,
+  publishedText,
+  strictestPlatform,
+  TEXT_MAX,
+} from '../../../shared/platforms/limits';
 import { selectedAccounts, type TargetSelection } from '../../../shared/posts/selection';
 import { checkVideos, type VideoRule } from '../../../shared/media/video-rules';
-import type { Post } from '../../../shared/posts/types';
+import type { Post, PostMedia, PostVariation } from '../../../shared/posts/types';
 import { parseLocalTime, toLocalInput } from '../../../shared/scheduler/slots';
 import { canSchedule } from '../../../shared/scheduler/status';
 import type { ChangeResult, SkippedTarget } from '../../../shared/scheduler/types';
@@ -21,6 +21,7 @@ import { SkippedList } from '../scheduler/SkippedList';
 import { DeletePostDialog } from './DeletePostDialog';
 import { PostMediaField } from './PostMediaField';
 import { TargetsField } from './TargetsField';
+import { VariationWriter } from './VariationWriter';
 
 interface PostFormProps {
   /** The id is '' for a new post. */
@@ -31,6 +32,17 @@ interface PostFormProps {
   skipped: SkippedTarget[];
   /** Shows the saved post again. */
   onReload: (postId: string, skipped: SkippedTarget[]) => Promise<void>;
+}
+
+/** Sets the text or the media of one account and keeps the rest. */
+function changeVariation(
+  all: PostVariation[],
+  accountId: string,
+  change: Partial<Pick<PostVariation, 'text' | 'media'>>,
+): PostVariation[] {
+  const before = all.find((item) => item.accountId === accountId);
+  const rest = all.filter((item) => item !== before);
+  return [...rest, { ...{ accountId, text: null, media: null }, ...before, ...change }];
 }
 
 export function PostForm({
@@ -49,6 +61,8 @@ export function PostForm({
     manual: post.targets.flatMap(({ accountId }) => accountId ?? []),
     tags: {},
   });
+  const [variations, setVariations] = useState(post.variations);
+  const [tabId, setTabId] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -56,14 +70,38 @@ export function PostForm({
   const lock = contentLock(post.targets);
   const accountIds = selectedAccounts(selection);
   const targets = accounts.accounts.filter(({ id }) => accountIds.includes(id));
+  const kindsOf = (items: PostMedia[]) =>
+    items.map(({ id }) => library.find((item) => item.id === id)?.kind ?? 'image');
+  const own = variations.filter(({ accountId }) => accountIds.includes(accountId));
   const { errors, warnings } = validatePost({
-    text,
-    link,
-    mediaKinds: media.map(({ id }) => library.find((item) => item.id === id)?.kind ?? 'image'),
-    accounts: targets,
+    ...{ text, link, mediaKinds: kindsOf(media) },
+    // The others have content of their own, which is checked below.
+    accounts: targets.filter(({ id }) => own.every(({ accountId }) => accountId !== id)),
   });
-  const count = countCharacters(text);
-  const limited = hasFacebookTarget(targets);
+  const ownProblems = own.flatMap((variation) => {
+    const account = targets.find(({ id }) => id === variation.accountId);
+    if (!account) return [];
+    const content = applyVariation({ text, media }, variation);
+    const found = validatePost({
+      ...{ text: content.text, link, mediaKinds: kindsOf(content.media), accounts: [account] },
+    });
+    return found.errors.map((problem) => ({ name: account.name, problem }));
+  });
+  // A tab closes when its account is no longer a target.
+  const tab = targets.find(({ id }) => id === tabId) ?? null;
+  const tabVariation = own.find(({ accountId }) => accountId === tab?.id);
+  const shown = tab ? applyVariation({ text, media }, tabVariation) : { text, media };
+  const changeShown = (change: Partial<{ text: string; media: PostMedia[] }>): void => {
+    if (tab) return setVariations((all) => changeVariation(all, tab.id, change));
+    if (change.text !== undefined) setText(change.text);
+    if (change.media !== undefined) setMedia(change.media);
+  };
+  const strictest = strictestPlatform(tab ? [tab] : targets);
+  const hasMedia = shown.media.length > 0;
+  const count = strictest
+    ? countText(strictest, publishedText(strictest, { text: shown.text, link, hasMedia }))
+    : countText('facebook', shown.text);
+  const limit = strictest && TEXT_MAX[strictest];
   const number = (value: number): string => value.toLocaleString(i18n.language);
 
   const [videoRules, setVideoRules] = useState<VideoRule[]>([]);
@@ -71,17 +109,36 @@ export function PostForm({
     call('media:getVideoRules').then(setVideoRules, (err: unknown) => setError(errorText(t, err)));
   }, [t]);
   // Without the rules, nothing can be said about a video yet.
-  const postMedia =
-    videoRules.length === 0
+  const mediaOn = (accountId: string): MediaItem[] => {
+    const variation = own.find((item) => item.accountId === accountId);
+    const items = applyVariation({ text, media }, variation).media;
+    return videoRules.length === 0
       ? []
-      : media.flatMap(({ id }) => library.find((item) => item.id === id) ?? []);
+      : items.flatMap(({ id }) => library.find((item) => item.id === id) ?? []);
+  };
+
+  // The main process has already added it to the saved post.
+  useEffect(
+    () =>
+      window.api.on('jobs:attached', ({ postId, accountId, media: added }) => {
+        if (postId !== post.id) return;
+        const add = (items: PostMedia[]): PostMedia[] =>
+          items.some(({ id }) => id === added.id) ? items : [...items, added];
+        if (accountId === null) return setMedia(add);
+        setVariations((all) => {
+          const before = all.find((item) => item.accountId === accountId)?.media ?? media;
+          return changeVariation(all, accountId, { media: add(before) });
+        });
+      }),
+    [post.id, media],
+  );
 
   const [time, setTime] = useState(() => toLocalInput(new Date(Date.now() + 60 * 60 * 1000)));
 
   /** Saves the post, then plans its targets that can still be planned. */
   const save = async (plan?: (ids: string[]) => Promise<ChangeResult>): Promise<void> => {
     setTried(true);
-    if (lock === null && errors.length > 0) return;
+    if (lock === null && errors.length + ownProblems.length > 0) return;
     try {
       const id = await call('posts:save', {
         id: post.id || null,
@@ -89,6 +146,10 @@ export function PostForm({
         link,
         mediaIds: media.flatMap(({ id }) => id ?? []),
         accountIds: targets.map((account) => account.id),
+        variations: own.map(({ accountId, text: ownText, media: ownMedia }) => ({
+          ...{ accountId, text: ownText },
+          mediaIds: ownMedia?.flatMap(({ id }) => id ?? []) ?? null,
+        })),
       });
       if (plan) {
         const saved = await call('posts:get', { id });
@@ -128,23 +189,68 @@ export function PostForm({
       }}
     >
       {lock && <p className="warning-text">{t(`posts.lock.${lock}`)}</p>}
+      {targets.length > 0 && (
+        <div className="tabs" role="tablist" aria-label={t('variation.tabs')}>
+          {[null, ...targets].map((account) => (
+            <button
+              key={account?.id ?? ''}
+              type="button"
+              role="tab"
+              className="tag-button"
+              aria-selected={account?.id === tab?.id}
+              onClick={() => setTabId(account?.id ?? null)}
+            >
+              {account?.name ?? t('variation.all')}
+              {own.some(({ accountId }) => accountId === account?.id) && (
+                <span className="dot customized" title={t('variation.customized')} />
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+      {tab && lock === null && (
+        <p className="muted">
+          {t('variation.hint', { name: tab.name })}{' '}
+          {tabVariation && (
+            <button
+              type="button"
+              className="link"
+              onClick={() =>
+                setVariations(variations.filter(({ accountId }) => accountId !== tab.id))
+              }
+            >
+              {t('variation.reset')}
+            </button>
+          )}
+        </p>
+      )}
       <div className="field">
         <label htmlFor="post-text">{t('posts.text')}</label>
         <textarea
           id="post-text"
           rows={8}
-          value={text}
+          value={shown.text}
           readOnly={lock !== null}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => changeShown({ text: event.target.value })}
         />
         <span
           className="counter"
           data-testid="counter"
-          data-over={(limited && count > FACEBOOK_TEXT_MAX) || undefined}
+          data-over={(limit !== null && count > limit) || undefined}
         >
-          {limited ? `${number(count)} / ${number(FACEBOOK_TEXT_MAX)}` : number(count)}
+          {limit === null ? number(count) : `${number(count)} / ${number(limit)}`}
         </span>
       </div>
+      {lock === null && (
+        <VariationWriter
+          text={text}
+          accounts={targets}
+          customized={own.flatMap((item) => (item.text === null ? [] : item.accountId))}
+          onText={(accountId, next) =>
+            setVariations((all) => changeVariation(all, accountId, { text: next }))
+          }
+        />
+      )}
       <label className="field">
         <span>{t('posts.link')}</span>
         <input
@@ -155,10 +261,13 @@ export function PostForm({
         />
       </label>
       <PostMediaField
-        media={media}
+        media={shown.media}
+        text={shown.text}
+        postId={post.id}
+        accountId={tab?.id ?? null}
         library={library}
         readOnly={lock !== null}
-        onChange={setMedia}
+        onChange={(next) => changeShown({ media: next })}
       />
       <TargetsField
         accounts={accounts}
@@ -166,7 +275,7 @@ export function PostForm({
         selection={selection}
         lock={lock}
         onChange={setSelection}
-        checkVideo={(account) => checkVideos(postMedia, account, videoRules)}
+        checkVideo={(account) => checkVideos(mediaOn(account.id), account, videoRules)}
         onError={setError}
         onUnschedule={(id) => void unschedule(id)}
       />
@@ -181,6 +290,13 @@ export function PostForm({
         errors.map((problem) => (
           <p key={problem} role="alert">
             {t(`posts.problem.${problem}`)}
+          </p>
+        ))}
+      {tried &&
+        lock === null &&
+        ownProblems.map(({ name, problem }) => (
+          <p key={`${name} ${problem}`} role="alert">
+            {name}: {t(`posts.problem.${problem}`)}
           </p>
         ))}
       {skipped.length > 0 && (

@@ -42,6 +42,25 @@ export interface Post {
   /** In the order of the post. */
   media: PostMedia[];
   targets: PostTarget[];
+  variations: PostVariation[];
+}
+
+/** Other text or media for one account. Null means the post's own. */
+export interface PostVariation {
+  accountId: string;
+  text: string | null;
+  /** An empty list means no media. */
+  media: PostMedia[] | null;
+}
+
+export type PostSource = 'manual' | 'llm' | 'excel';
+
+/** A post made by the app. */
+export interface DraftInput {
+  text: string;
+  link: string;
+  accountIds: string[];
+  mediaIds?: string[];
 }
 
 export interface PostInput {
@@ -51,6 +70,8 @@ export interface PostInput {
   link: string;
   mediaIds: string[];
   accountIds: string[];
+  /** Only for accounts in accountIds; others are ignored. */
+  variations?: { accountId: string; text: string | null; mediaIds: string[] | null }[];
 }
 
 export type StatusCounts = Partial<Record<PostStatus, number>>;

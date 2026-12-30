@@ -13,7 +13,15 @@ interface EditorState {
   skipped?: SkippedTarget[];
 }
 
-const NEW_POST: Post = { id: '', text: '', link: '', updatedAt: '', media: [], targets: [] };
+const NEW_POST: Post = {
+  id: '',
+  text: '',
+  link: '',
+  updatedAt: '',
+  media: [],
+  targets: [],
+  variations: [],
+};
 
 /** Loads what the editor needs. The route is /posts/new or /posts/<id>. */
 export function PostEditorPage(): React.JSX.Element {

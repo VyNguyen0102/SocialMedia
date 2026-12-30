@@ -26,7 +26,14 @@ export interface ChangeResult {
 /** code is a Graph error code, or one of the app's own such as UNKNOWN_RESULT. */
 export type PublishResult =
   | { ok: true; postId: string | null; permalink: string | null }
-  | { ok: false; retryable: boolean; code: string | null; message: string };
+  | {
+      ok: false;
+      retryable: boolean;
+      code: string | null;
+      message: string;
+      /** The platform is full for now. This does not count as an attempt. */
+      retryAfterMs?: number;
+    };
 
 /** The app does not know whether the post is on the page. */
 export const UNKNOWN_RESULT = 'UNKNOWN_RESULT';

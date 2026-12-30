@@ -8,6 +8,7 @@ interface MediaDetailsProps {
   parent: MediaItem | undefined;
   onOpen: (id: string) => void;
   onDelete: () => void;
+  onCrop: () => void;
 }
 
 export function MediaDetails({
@@ -15,6 +16,7 @@ export function MediaDetails({
   parent,
   onOpen,
   onDelete,
+  onCrop,
 }: MediaDetailsProps): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const rows = [
@@ -63,9 +65,16 @@ export function MediaDetails({
           </div>
         )}
       </dl>
-      <button className="button danger" onClick={onDelete}>
-        {t('common.delete')}
-      </button>
+      <div className="actions">
+        {item.kind === 'image' && (
+          <button className="button" onClick={onCrop}>
+            {t('crop.open')}
+          </button>
+        )}
+        <button className="button danger" onClick={onDelete}>
+          {t('common.delete')}
+        </button>
+      </div>
     </aside>
   );
 }

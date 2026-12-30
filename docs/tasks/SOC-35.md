@@ -1,6 +1,6 @@
 # SOC-35: Cross-cutting: Export, backup and restore
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-3](SOC-3.md), [SOC-13](SOC-13.md)
 - Spec: v7 (draft)
 
@@ -8,6 +8,7 @@
 
 - From SOC-3: secrets with owner_type `app` have owner_id `app`, not null. Where the spec below says "owner_id null for 'app'", use `app`.
 - From SOC-2: the settings repository keeps the database it was created with. Create it again, or give it an accessor like the secret store has, when a restore reopens the database.
+- The restored data replaces the current data at the next start, not while running. The 3 newest automatic backups are kept.
 
 ## Description
 

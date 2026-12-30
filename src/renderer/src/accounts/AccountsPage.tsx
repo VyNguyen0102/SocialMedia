@@ -1,21 +1,23 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { matchesFilter } from '../../../shared/accounts/search';
-import { needsAttention, type AccountRow } from '../../../shared/accounts/types';
+import { needsAttention, type AccountRow, type Platform } from '../../../shared/accounts/types';
 import { call } from '../ipc';
 import { Menu } from '../components/Menu';
 import { AccountItem } from './AccountItem';
 import { AccountsTabs } from './AccountsTabs';
-import { AddFanpageDialog } from './AddFanpageDialog';
 import { AddPersonalDialog } from './AddPersonalDialog';
+import { ConnectDialog } from './ConnectDialog';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { NetworkDialog } from './NetworkDialog';
 import { QueueRulesDialog } from './QueueRulesDialog';
 import { TagChecklist } from './TagChecklist';
 import { TagManagerDialog } from './TagManagerDialog';
 import { useAccounts } from './useAccounts';
 
 type OpenDialog =
-  | 'fanpage'
+  | { connect: Platform }
   | 'personal'
   | 'tags'
   | { delete: AccountRow }
@@ -30,6 +32,9 @@ export function AccountsPage(): React.JSX.Element {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  // The browser links to an account's network settings.
+  const [params, setParams] = useSearchParams();
+  const networkOf = data?.accounts.find(({ id }) => id === params.get('network'));
   const closeDialog = (): void => setDialog(null);
 
   if (!data) return <h1>{t('nav.accounts')}</h1>;
@@ -46,11 +51,17 @@ export function AccountsPage(): React.JSX.Element {
 
   const addButtons = (
     <div className="actions">
-      <button className="button primary" onClick={() => setDialog('fanpage')}>
+      <button className="button primary" onClick={() => setDialog({ connect: 'facebook' })}>
         {t('accounts.addFanpage')}
       </button>
       <button className="button" onClick={() => setDialog('personal')}>
         {t('accounts.addPersonal')}
+      </button>
+      <button className="button" onClick={() => setDialog({ connect: 'instagram' })}>
+        {t('instagram.add')}
+      </button>
+      <button className="button" onClick={() => setDialog({ connect: 'threads' })}>
+        {t('threads.add')}
       </button>
     </div>
   );
@@ -129,6 +140,7 @@ export function AccountsPage(): React.JSX.Element {
                   onDelete={() => setDialog({ delete: account })}
                   onReconnect={() => setDialog({ reconnect: account })}
                   onQueueRules={() => setDialog({ queue: account })}
+                  onNetwork={() => setParams({ network: account.id })}
                 />
               ))}
             </ul>
@@ -150,11 +162,20 @@ export function AccountsPage(): React.JSX.Element {
         </>
       )}
 
-      {dialog === 'fanpage' && <AddFanpageDialog onClose={closeDialog} />}
+      {networkOf && (
+        <NetworkDialog account={networkOf} onClose={() => setParams({}, { replace: true })} />
+      )}
+      {dialog !== null && typeof dialog === 'object' && 'connect' in dialog && (
+        <ConnectDialog platform={dialog.connect} onClose={closeDialog} />
+      )}
       {dialog === 'personal' && <AddPersonalDialog onClose={closeDialog} />}
       {dialog === 'tags' && <TagManagerDialog data={data} onClose={closeDialog} />}
       {dialog !== null && typeof dialog === 'object' && 'reconnect' in dialog && (
-        <AddFanpageDialog account={dialog.reconnect} onClose={closeDialog} />
+        <ConnectDialog
+          platform={dialog.reconnect.platform}
+          account={dialog.reconnect}
+          onClose={closeDialog}
+        />
       )}
       {dialog !== null && typeof dialog === 'object' && 'queue' in dialog && (
         <QueueRulesDialog account={dialog.queue} onClose={closeDialog} />

@@ -97,7 +97,12 @@ export function createTargetsRepository({
   };
 
   const write = (target: Target, status: PostStatus, values: TargetValues): void => {
-    const all = { status, updated_at: now().toISOString(), ...values };
+    const time = now().toISOString();
+    const all = {
+      ...{ status, updated_at: time },
+      ...(status !== target.status && { status_changed_at: time }),
+      ...values,
+    };
     const columns = Object.keys(all).map((column) => `${column} = ?`);
     const { changes } = getDb()
       .prepare(`UPDATE post_targets SET ${columns.join(', ')} WHERE id = ? AND status = ?`)
@@ -298,13 +303,14 @@ export function createTargetsRepository({
           });
         } else {
           transition(id, 'failed', {
-            attempts: attempts + 1,
+            attempts: result.retryAfterMs === undefined ? attempts + 1 : attempts,
             last_error: result.message,
             last_error_code: result.code,
           });
           const minutes = result.retryable ? RETRY_MINUTES[attempts] : undefined;
-          if (minutes !== undefined) {
-            const next = new Date(time.getTime() + minutes * MINUTE);
+          const delay = result.retryAfterMs ?? (minutes && minutes * MINUTE);
+          if (delay !== undefined) {
+            const next = new Date(time.getTime() + delay);
             transition(id, 'scheduled', { scheduled_at: next.toISOString() });
           }
         }

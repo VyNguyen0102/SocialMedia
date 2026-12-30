@@ -32,12 +32,17 @@ describe('validation', () => {
     }
   });
 
-  it('TC-4: counts characters, and limits them for Facebook only', () => {
+  it('TC-4: counts characters, and limits them per platform', () => {
     const longest = `😀${'a'.repeat(63_205)}`;
     expect([longest.length, countCharacters(longest)]).toEqual([63_207, 63_206]);
     expect(check({ text: longest, accounts: [page] }).errors).toEqual([]);
     expect(check({ text: `${longest}a`, accounts: [profile] }).errors).toEqual(['TEXT_TOO_LONG']);
-    expect(check({ text: `${longest}a`, accounts: [threads] }).errors).toEqual([]);
+    expect(check({ text: 'a'.repeat(500), accounts: [threads] }).errors).toEqual([]);
+    expect(check({ text: 'a'.repeat(501), accounts: [threads] }).errors).toEqual(['THREADS_TEXT']);
+    // Threads counts the four bytes of an emoji.
+    expect(check({ text: `😀${'a'.repeat(497)}`, accounts: [threads] }).errors).toEqual([
+      'THREADS_TEXT',
+    ]);
     expect(check({ text: `${longest}a` }).errors).toEqual([]);
   });
 
@@ -60,6 +65,21 @@ describe('validation', () => {
       expect(check({ mediaKinds, accounts: [page] })).toEqual({ errors: [], warnings: [] });
     }
   });
+});
+
+it('SOC-37: rules for Instagram', () => {
+  const instagram = { platform: 'instagram', type: 'business' } as const;
+  const images = (count: number): MediaKind[] => Array<MediaKind>(count).fill('image');
+  const errors = (text: string, count: number, link = '') =>
+    check({ text, link, mediaKinds: images(count), accounts: [instagram] }).errors;
+  expect(errors('Hi', 0)).toEqual(['INSTAGRAM_NEEDS_MEDIA']);
+  expect(errors('a'.repeat(2200), 1)).toEqual([]);
+  expect(errors('a'.repeat(2201), 1)).toEqual(['INSTAGRAM_TEXT']);
+  // The link becomes part of the caption.
+  expect(errors('a'.repeat(2190), 1, 'https://example.com')).toEqual(['INSTAGRAM_TEXT']);
+  expect(errors('', 10)).toEqual([]);
+  expect(errors('', 11)).toEqual(['INSTAGRAM_TOO_MANY']);
+  expect(check({ mediaKinds: ['image', 'video'], accounts: [instagram] }).errors).toEqual([]);
 });
 
 it('TC-7: one status for the whole post', () => {

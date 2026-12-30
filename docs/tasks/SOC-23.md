@@ -1,8 +1,12 @@
 # SOC-23: Phase 4: Crop and resize images per platform
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-13](SOC-13.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+- Done as described, from the media library.
 
 ## Description
 

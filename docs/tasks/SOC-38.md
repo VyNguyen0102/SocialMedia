@@ -1,8 +1,15 @@
 # SOC-38: Phase 7: Threads (Threads API)
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-36](SOC-36.md)
 - Spec: v1 (draft)
+
+## Implementation notes
+
+- Images and videos need a connected Facebook page that keeps the files while Threads loads them. Without one, the post fails with a clear message.
+- Threads needs its own App ID, App Secret and redirect URI (Settings > Threads).
+- The token is renewed by the account check in its last 7 days.
+- Not checked with a real account.
 
 ## Description
 

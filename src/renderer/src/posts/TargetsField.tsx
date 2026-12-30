@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AccountRow, AccountsData } from '../../../shared/accounts/types';
+import { PLATFORM_NAMES, type AccountRow, type AccountsData } from '../../../shared/accounts/types';
 import {
   addTag,
   removeTag,
@@ -93,7 +93,11 @@ export function TargetsField({
                   }
                 />
                 {account.name}
-                <span className="muted">{t(`accounts.type.${account.type}`)}</span>
+                <span className="muted">
+                  {account.platform === 'facebook'
+                    ? t(`accounts.type.${account.type}`)
+                    : PLATFORM_NAMES[account.platform]}
+                </span>
                 {target && target.status !== 'draft' && (
                   <span className="badge" data-status={target.status}>
                     {t(`posts.status.${target.status}`)}

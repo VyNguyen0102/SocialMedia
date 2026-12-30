@@ -1,8 +1,12 @@
 # SOC-17: Phase 3: LLM post generation with editable prompt templates
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-14](SOC-14.md), [SOC-16](SOC-16.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+- The time limit is the provider's setting (120 s by default). JSON mode is not used.
 
 ## Description
 

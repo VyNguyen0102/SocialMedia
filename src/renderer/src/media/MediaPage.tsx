@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { matchesMedia, type MediaFilter } from '../../../shared/media/names';
 import type { ImportResult, MediaItem } from '../../../shared/media/types';
+import { AiButton } from '../ai/AiButton';
+import { GenerateImagesDialog } from '../ai/GenerateImagesDialog';
+import { GenerateVideoDialog } from '../ai/GenerateVideoDialog';
+import { CropDialog } from './CropDialog';
 import { DeleteMediaDialog } from './DeleteMediaDialog';
 import { MediaDetails } from './MediaDetails';
 import { MediaGrid } from './MediaGrid';
@@ -21,6 +25,8 @@ export function MediaPage(): React.JSX.Element {
   const [filter, setFilter] = useState(NO_FILTER);
   const [openId, setOpenId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<MediaItem | null>(null);
+  const [dialog, setDialog] = useState<'image' | 'video' | 'crop' | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   if (!items) return <h1>{t('nav.media')}</h1>;
 
@@ -37,8 +43,17 @@ export function MediaPage(): React.JSX.Element {
     <DropArea onFiles={(files) => void onFiles(files)}>
       <header className="page-header">
         <h1>{t('nav.media')}</h1>
-        {items.length > 0 && uploadButton}
+        <div className="actions">
+          <AiButton kind="image" onClick={() => setDialog('image')}>
+            {t('images.open')}
+          </AiButton>
+          <AiButton kind="video" onClick={() => setDialog('video')}>
+            {t('videos.open')}
+          </AiButton>
+          {items.length > 0 && uploadButton}
+        </div>
       </header>
+      {notice && <p role="status">{notice}</p>}
       <UploadSummary upload={upload} />
       {items.length === 0 ? (
         <div className="empty">
@@ -100,10 +115,42 @@ export function MediaPage(): React.JSX.Element {
                 parent={items.find((item) => item.id === open.parentId)}
                 onOpen={setOpenId}
                 onDelete={() => setDeleting(open)}
+                onCrop={() => setDialog('crop')}
               />
             )}
           </div>
         </>
+      )}
+      {dialog === 'image' && (
+        <GenerateImagesDialog
+          postText=""
+          saveLabel={t('images.save')}
+          onSaved={() => setDialog(null)}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === 'video' && (
+        <GenerateVideoDialog
+          postText=""
+          target={null}
+          onStarted={() => {
+            setNotice(t('videos.started'));
+            setDialog(null);
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === 'crop' && open && (
+        <CropDialog
+          item={open}
+          onSaved={(item, reused) => {
+            setNotice(reused ? t('crop.reused') : null);
+            setFilter(NO_FILTER);
+            setOpenId(item.id);
+            setDialog(null);
+          }}
+          onClose={() => setDialog(null)}
+        />
       )}
       {deleting && <DeleteMediaDialog item={deleting} onClose={() => setDeleting(null)} />}
     </DropArea>

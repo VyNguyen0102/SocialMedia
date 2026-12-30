@@ -1,12 +1,13 @@
 # SOC-12: Phase 2: Optional per-session proxy and user agent
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-11](SOC-11.md)
 - Spec: v2 (draft)
 
 ## Implementation notes
 
 - From SOC-3: secret names cannot contain `:`. Use `proxy.<accountId>` (the form SOC-35 expects) instead of `proxy:<accountId>`.
+- Only for personal profiles. Settings are in their own dialog. If the proxy cannot be used, the profile stays offline instead of using the direct connection.
 
 ## Description
 

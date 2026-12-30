@@ -1,8 +1,12 @@
 # SOC-36: Phase 7: Platform abstraction for social networks
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-10](SOC-10.md), [SOC-29](SOC-29.md)
 - Spec: v7 (draft)
+
+## Implementation notes
+
+- Simplified: no adapter registry or lint boundary. Limits are in `src/shared/platforms/limits.ts`, and `src/main/index.ts` has one publisher for each platform. Requests, checks and error handling are shared in `src/main/platforms`.
 
 ## Description
 

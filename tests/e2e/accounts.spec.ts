@@ -250,7 +250,7 @@ test('SOC-8: set up the Meta app and connect fanpages', async () => {
   await expect(page.getByTestId('secret-status')).toHaveText('Saved: ****9876');
   expect(await page.content()).not.toContain('super-secret');
   await expect(secret).toHaveValue('');
-  await expect(page.locator('.checklist li')).toHaveCount(5);
+  await expect(page.locator('.checklist li')).toHaveCount(6);
   await takeScreenshot(page, 'SOC-8-settings');
 
   await page.getByRole('link', { name: 'Accounts' }).click();

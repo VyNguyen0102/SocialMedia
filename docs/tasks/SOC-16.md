@@ -1,12 +1,14 @@
 # SOC-16: Phase 3: AI provider framework and LLM providers
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-3](SOC-3.md), [SOC-4](SOC-4.md)
 - Spec: v2 (draft)
 
 ## Implementation notes
 
 - From SOC-3: secret names cannot contain `:`. Use `ai-provider.<id>` (the form SOC-35 expects) instead of `ai-provider:<id>`.
+- Keys are shown as `****7890`. All kinds of providers are on one AI page. Secrets are named `ai-provider.<id>`.
+- No provider was tried with a real key.
 
 ## Description
 

@@ -1,8 +1,16 @@
 # SOC-5: Phase 0: Packaging (.exe, .dmg) and auto-update from a public releases repo
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-4](SOC-4.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+- Built with electron-builder 26; config in `electron-builder.yml`, steps in `docs/RELEASING.md`.
+- Changed: each Mac processor is built on its own runner, one after the other, because ffmpeg, ffprobe and sharp are only installed for the machine's processor. The second Mac build overwrites `latest-mac.yml`; the app only reads the version from it.
+- The renderer reads one update state (`update:get`, `update:changed`) instead of separate events.
+- `ffprobe-static` was replaced by `@ffprobe-installer/ffprobe`: its Apple Silicon file was an Intel program.
+- Checked: the Intel .dmg/.zip builds, and the packaged app starts and imports a video. Not checked: Windows, Apple Silicon, the GitHub workflow, a real update.
 
 ## Description
 

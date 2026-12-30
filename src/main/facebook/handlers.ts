@@ -9,8 +9,8 @@ export function createFacebookHandlers(
   onAccountsChanged: () => void,
 ): IpcHandlers {
   return {
-    'facebook:connect': (_event, { differentAccount }) =>
-      toIpcResultAsync(() => facebook.connect(differentAccount)),
+    'facebook:connect': (_event, { differentAccount, platform }) =>
+      toIpcResultAsync(() => facebook.connect(differentAccount, platform)),
     'facebook:reconnect': (_event, { accountId, differentAccount }) =>
       toIpcResultAsync(async () => {
         const result = await facebook.reconnect(accountId, differentAccount);

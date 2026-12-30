@@ -1,0 +1,41 @@
+appId: com.vynguyen.social-media-manager
+productName: Social Media Manager
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  # Prebuilt binaries for other systems.
+  - '!node_modules/better-sqlite3/prebuilds/!(${platform}-${arch}).node'
+  - '!node_modules/better-sqlite3/{deps,src}/**'
+# Programs and libraries cannot be loaded from inside the archive.
+asarUnpack:
+  - '**/*.node'
+  - node_modules/ffmpeg-static/ffmpeg*
+  - node_modules/@ffprobe-installer/**
+  - node_modules/@img/**
+# better-sqlite3 and sharp ship binaries that fit Electron.
+npmRebuild: false
+artifactName: ${name}-${version}-${os}-${arch}.${ext}
+win:
+  target:
+    - target: nsis
+      arch: x64
+nsis:
+  artifactName: ${name}-${version}-setup.${ext}
+mac:
+  category: public.app-category.social-networking
+  # Not a paid certificate, but without any signature Apple Silicon refuses to start the app.
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false
+  # Each Mac builds for its own processor, see .github/workflows/release.yml.
+  target:
+    - dmg
+    - zip
+publish:
+  provider: github
+  owner: VyNguyen0102
+  repo: SocialMedia-releases
+  releaseType: draft

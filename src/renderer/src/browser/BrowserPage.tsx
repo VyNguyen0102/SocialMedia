@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import type { AccountRow } from '../../../shared/accounts/types';
 import { LAYOUTS, type BrowserInfo } from '../../../shared/browser/tabs';
 import { AccountsTabs } from '../accounts/AccountsTabs';
@@ -191,6 +192,14 @@ export function BrowserPage(): React.JSX.Element {
         <>
           <TabStrip info={info} accounts={accounts} />
           <Toolbar info={info} />
+          {info.tabs
+            .filter((tab) => tab.proxyProblem && info.panes.includes(tab.accountId))
+            .map(({ accountId }) => (
+              <p key={accountId} role="alert">
+                {accounts.find(({ id }) => id === accountId)?.name}: {t('network.test.auth')}.{' '}
+                <Link to={`/accounts?network=${accountId}`}>{t('network.open')}</Link>
+              </p>
+            ))}
           {flows
             ?.filter(({ accountId }) => info.panes.includes(accountId))
             .map((flow) => (

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { MediaItem } from '../../shared/media/types';
 import {
+  applyVariation,
   contentLock,
   countStatuses,
   isDraft,
@@ -9,9 +10,11 @@ import {
 } from '../../shared/posts/rules';
 import type {
   DeletePostResult,
+  DraftInput,
   Post,
   PostInput,
   PostMedia,
+  PostSource,
   PostStatus,
   PostTarget,
 } from '../../shared/posts/types';
@@ -27,6 +30,10 @@ export interface PostsService {
   get(id: string): Post;
   /** Creates or changes a post and returns its id. New targets are drafts. */
   save(input: PostInput): string;
+  /** Creates all drafts or none. Returns their ids. */
+  createDrafts(drafts: DraftInput[], source: PostSource): string[];
+  /** Adds media to a post, or to one account's version. Throws if the post cannot change. */
+  attachMedia(postId: string, accountId: string | null, mediaId: string): void;
   delete(id: string, confirmed: boolean): DeletePostResult;
   /** Keeps media that unfinished posts need. */
   mediaUsage: MediaUsageProvider;
@@ -44,17 +51,24 @@ const NEEDS_ACCOUNT: PostStatus[] = ['scheduled', 'due', 'overdue', 'publishing'
 const NEEDS_MEDIA: PostStatus[] = [...NEEDS_ACCOUNT, 'failed'];
 
 export function createPostsService({ getDb, accounts, media }: PostsServiceDeps): PostsService {
+  const mediaOf = (id: string): PostMedia =>
+    getDb()
+      .prepare<[string], PostMedia>(
+        'SELECT id, sha256, original_name AS name FROM media WHERE id = ?',
+      )
+      .get(id) ?? { id: null, name: '', sha256: null };
+
   /** Reads all posts, or the ones that match a condition on posts.id. */
   const read = (where = '', ...params: string[]): Post[] => {
     const db = getDb();
     const posts = db
-      .prepare<string[], Omit<Post, 'media' | 'targets'>>(
+      .prepare<string[], Omit<Post, 'media' | 'targets' | 'variations'>>(
         `SELECT id, text, link, updated_at AS updatedAt FROM posts ${where}
          ORDER BY updated_at DESC, rowid DESC`,
       )
       .all(...params);
     const byId = new Map(
-      posts.map((post) => [post.id, { ...post, media: [], targets: [] } as Post]),
+      posts.map((post) => [post.id, { ...post, media: [], targets: [], variations: [] } as Post]),
     );
     const filter = where.replace('posts.id', 'post_id');
     const mediaRows = db
@@ -73,6 +87,16 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
       )
       .all(...params);
     for (const { postId, ...target } of targetRows) byId.get(postId)?.targets.push(target);
+    const variationRows = db
+      .prepare<string[], { postId: string; accountId: string; text: string | null; ids: string }>(
+        `SELECT post_id AS postId, account_id AS accountId, text, media_ids AS ids
+         FROM post_variations ${filter} ORDER BY rowid`,
+      )
+      .all(...params);
+    for (const { postId, accountId, text, ids } of variationRows) {
+      const media = ids === null ? null : (JSON.parse(ids) as string[]).map(mediaOf);
+      byId.get(postId)?.variations.push({ accountId, text, media });
+    }
     return [...byId.values()];
   };
 
@@ -83,7 +107,13 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
   };
 
   const postsWithMedia = (mediaId: string): Post[] =>
-    read('WHERE posts.id IN (SELECT post_id FROM post_media WHERE media_id = ?)', mediaId);
+    read(
+      `WHERE posts.id IN (
+         SELECT post_id FROM post_media WHERE media_id = ? UNION
+         SELECT post_id FROM post_variations, json_each(media_ids) WHERE value = ?)`,
+      mediaId,
+      mediaId,
+    );
 
   const writeMedia = (postId: string, mediaIds: string[]): void => {
     const db = getDb();
@@ -92,6 +122,52 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
       'INSERT INTO post_media (post_id, position, media_id) VALUES (?, ?, ?)',
     );
     mediaIds.forEach((mediaId, position) => insert.run(postId, position, mediaId));
+  };
+
+  const writeVariations = (postId: string, input: PostInput): void => {
+    const db = getDb();
+    db.prepare('DELETE FROM post_variations WHERE post_id = ?').run(postId);
+    const insert = db.prepare('INSERT INTO post_variations VALUES (?, ?, ?, ?, ?)');
+    for (const { accountId, text, mediaIds } of input.variations ?? []) {
+      if (!input.accountIds.includes(accountId) || (text === null && mediaIds === null)) continue;
+      const ids = mediaIds && JSON.stringify(mediaIds);
+      insert.run(postId, accountId, text, ids, new Date().toISOString());
+    }
+  };
+
+  /** Throws unless the post is valid for all accounts, with their own content. */
+  const check = ({ text, link, mediaIds, accountIds, variations = [] }: PostInput): void => {
+    const targets = accountIds.map((id) => accounts.get(id));
+    const base = { text, media: mediaIds };
+    const verify = (content: { text: string; media: string[] }, on: typeof targets): void => {
+      const { errors } = validatePost({
+        text: content.text,
+        link,
+        mediaKinds: content.media.map((id) => media.get(id).kind),
+        accounts: on,
+      });
+      if (errors.length === 0) return;
+      const where = content === base ? '' : ` on ${on.map(({ name }) => name).join()}`;
+      throw new CodedError('INVALID_POST', `Post is not valid${where}: ${errors.join(', ')}`);
+    };
+    // The other accounts have content of their own, which is checked below.
+    const own = variations.map(({ accountId }) => accountId);
+    const onBase = targets.filter(({ id }) => !own.includes(id));
+    verify(base, onBase);
+    for (const { accountId, text: ownText, mediaIds: ownMedia } of variations) {
+      const target = targets.find(({ id }) => id === accountId);
+      if (target) verify(applyVariation(base, { text: ownText, media: ownMedia }), [target]);
+    }
+  };
+
+  const dropFromVariations = ({ id: postId, variations }: Post, mediaId: string): void => {
+    const update = getDb().prepare(
+      'UPDATE post_variations SET media_ids = ? WHERE post_id = ? AND account_id = ?',
+    );
+    for (const { accountId, media: own } of variations) {
+      const ids = own?.flatMap(({ id }) => (id === null || id === mediaId ? [] : id));
+      if (ids) update.run(JSON.stringify(ids), postId, accountId);
+    }
   };
 
   /** Targets that are being published or are finished stay, whatever the input says. */
@@ -116,7 +192,7 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
     }
   };
 
-  const save = (input: PostInput): string => {
+  const save = (input: PostInput, source: PostSource = 'manual'): string => {
     const db = getDb();
     const before = input.id === null ? null : get(input.id);
     const id = before?.id ?? randomUUID();
@@ -127,22 +203,15 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
     }
 
     if (lock === null) {
-      const { errors } = validatePost({
-        text: input.text,
-        link: input.link,
-        mediaKinds: input.mediaIds.map((mediaId) => media.get(mediaId).kind),
-        accounts: input.accountIds.map((accountId) => accounts.get(accountId)),
-      });
-      if (errors.length > 0) {
-        throw new CodedError('INVALID_POST', `Post is not valid: ${errors.join(', ')}`);
-      }
+      check(input);
       db.prepare(
         `INSERT INTO posts (id, text, link, source, created_at, updated_at)
-         VALUES (?, ?, ?, 'manual', ?, ?)
+         VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT (id) DO UPDATE
          SET text = excluded.text, link = excluded.link, updated_at = excluded.updated_at`,
-      ).run(id, input.text, input.link.trim(), now, now);
+      ).run(id, input.text, input.link.trim(), source, now, now);
       writeMedia(id, input.mediaIds);
+      writeVariations(id, input);
     } else {
       db.prepare('UPDATE posts SET updated_at = ? WHERE id = ?').run(now, id);
     }
@@ -154,6 +223,37 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
     list: () => read(),
     get,
     save: (input) => getDb().transaction(() => save(input))(),
+
+    createDrafts: (drafts, source) =>
+      getDb().transaction(() =>
+        drafts.map((draft) => save({ id: null, mediaIds: [], ...draft }, source)),
+      )(),
+
+    attachMedia: (postId, accountId, mediaId) =>
+      getDb().transaction(() => {
+        const post = get(postId);
+        if (contentLock(post.targets) !== null) {
+          throw new CodedError('INVALID_POST', 'The post can no longer be changed');
+        }
+        const idsOf = (items: PostMedia[]): string[] => items.flatMap((item) => item.id ?? []);
+        const add = (items: PostMedia[]): string[] => [...new Set([...idsOf(items), mediaId])];
+        const variations = post.variations.map((own) => ({
+          ...{ accountId: own.accountId, text: own.text, mediaIds: own.media && idsOf(own.media) },
+        }));
+        if (accountId !== null) {
+          const own = post.variations.find((item) => item.accountId === accountId);
+          const mediaIds = add(own?.media ?? post.media);
+          const rest = variations.filter((item) => item.accountId !== accountId);
+          variations.splice(0, variations.length, ...rest, {
+            ...{ accountId, text: own?.text ?? null, mediaIds },
+          });
+        }
+        save({
+          ...{ id: postId, text: post.text, link: post.link, variations },
+          mediaIds: accountId === null ? add(post.media) : idsOf(post.media),
+          accountIds: post.targets.flatMap((target) => target.accountId ?? []),
+        });
+      })(),
 
     delete(id, confirmed) {
       const { targets } = get(id);
@@ -189,6 +289,7 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
               post.id,
               rest.filter((item) => item !== id),
             );
+            dropFromVariations(post, id);
           } else {
             getDb()
               .prepare('UPDATE post_media SET deleted_name = ? WHERE post_id = ? AND media_id = ?')

@@ -1,8 +1,12 @@
 # SOC-22: Phase 4: Image generation UI (editable prompt, regenerate, pick)
 
-- Status: Todo
+- Status: Done
 - Depends on: [SOC-21](SOC-21.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+- Images stay in memory until picked. The prompt follows the style until it is edited by hand.
 
 ## Description
 

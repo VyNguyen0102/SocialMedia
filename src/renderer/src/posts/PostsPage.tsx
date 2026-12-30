@@ -4,10 +4,12 @@ import { Link } from 'react-router-dom';
 import { thumbUrl } from '../../../shared/media/types';
 import { countStatuses, derivePostStatus } from '../../../shared/posts/rules';
 import type { Post } from '../../../shared/posts/types';
+import { AiButton } from '../ai/AiButton';
 import { AssistedButton } from '../assisted/AssistedButton';
 import { useLiveData } from '../useLiveData';
 import { formatTime } from '../scheduler/format';
 import { DeletePostDialog } from './DeletePostDialog';
+import { GeneratePostsDialog } from './GeneratePostsDialog';
 import { PostsHeader } from './PostsHeader';
 import { useStatusText } from './useStatusText';
 
@@ -87,11 +89,21 @@ export function PostsPage(): React.JSX.Element {
   const { t } = useTranslation();
   const posts = useLiveData('posts:list', 'posts:changed');
   const [error, setError] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   return (
     <>
-      <PostsHeader />
+      <PostsHeader>
+        <AiButton kind="llm" onClick={() => setGenerating(true)}>
+          {t('generate.open')}
+        </AiButton>
+        <Link className="button" to="/posts/import">
+          {t('import.open')}
+        </Link>
+      </PostsHeader>
+      {notice !== null && <p role="status">{notice}</p>}
       {posts?.length === 0 && (
         <div className="empty">
           <h2>{t('posts.emptyTitle')}</h2>
@@ -109,6 +121,19 @@ export function PostsPage(): React.JSX.Element {
           />
         ))}
       </ul>
+      {generating && (
+        <GeneratePostsDialog
+          onDone={(created, count) => {
+            setGenerating(false);
+            setNotice(
+              created < count
+                ? t('generate.got', { created, count })
+                : t('generate.created', { count }),
+            );
+          }}
+          onClose={() => setGenerating(false)}
+        />
+      )}
       {deletingId !== null && (
         <DeletePostDialog
           postId={deletingId}

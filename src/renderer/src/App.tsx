@@ -6,12 +6,17 @@ import { AccountsPage } from './accounts/AccountsPage';
 import { BrowserPage } from './browser/BrowserPage';
 import { CalendarPage } from './calendar/CalendarPage';
 import { Icon } from './components/Icon';
+import { JobsLink } from './jobs/JobsLink';
+import { JobsPage } from './jobs/JobsPage';
+import { ImportPage } from './import/ImportPage';
 import { MediaPage } from './media/MediaPage';
 import { PostEditorPage } from './posts/PostEditorPage';
 import { PostsPage } from './posts/PostsPage';
 import { StatusPage } from './posts/StatusPage';
 import { SchedulerBanner } from './scheduler/SchedulerBanner';
 import { WaitingPage } from './scheduler/WaitingPage';
+import { StatsPage } from './stats/StatsPage';
+import { UpdateBanner } from './update/UpdateBanner';
 import { SettingsPage } from './settings/SettingsPage';
 
 export function App({ version }: { version: string }): React.JSX.Element {
@@ -36,12 +41,14 @@ export function App({ version }: { version: string }): React.JSX.Element {
               {t(`nav.${id}`)}
             </NavLink>
           ))}
+          <JobsLink />
         </nav>
         <p className="version" data-testid="app-version">
           {t('app.version', { version })}
         </p>
       </aside>
       <div className="main-column">
+        <UpdateBanner />
         <SchedulerBanner />
         <main className="content">
           <Routes>
@@ -49,10 +56,13 @@ export function App({ version }: { version: string }): React.JSX.Element {
             <Route path="/accounts/browser" element={<BrowserPage />} />
             <Route path="/posts" element={<PostsPage />} />
             <Route path="/posts/status" element={<StatusPage />} />
+            <Route path="/posts/stats" element={<StatsPage />} />
             <Route path="/posts/waiting" element={<WaitingPage />} />
+            <Route path="/posts/import" element={<ImportPage />} />
             <Route path="/posts/:postId" element={<PostEditorPage />} />
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/media" element={<MediaPage />} />
+            <Route path="/jobs" element={<JobsPage />} />
             <Route path="/settings/:sectionId?" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/accounts" replace />} />
           </Routes>
