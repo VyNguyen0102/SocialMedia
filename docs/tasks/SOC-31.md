@@ -1,8 +1,17 @@
 # SOC-31: Phase 6: Reminders and assisted flow for personal profiles at scheduled time
 
-- Status: Todo
+- Status: Implemented on 2026-12-30, on `main`
 - Depends on: [SOC-15](SOC-15.md), [SOC-28](SOC-28.md)
 - Spec: v1 (draft)
+
+## Implementation notes
+
+These replace the matching parts of the spec below.
+
+- **Due now** is part of the 'Waiting for you' page (`/posts/waiting`), together with the overdue posts.
+- **The button is called 'Post assisted'** everywhere, also in the Due now list.
+- **24 hours count from the scheduled time.** Snoozing or opening a post does not extend them.
+- **Snoozes** are stored in `post_targets.snoozed_until`, so they survive a restart.
 
 ## Description
 

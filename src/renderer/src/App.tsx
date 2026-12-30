@@ -1,23 +1,29 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { isSection, SECTIONS } from '../../shared/sections';
 import { AccountsPage } from './accounts/AccountsPage';
 import { BrowserPage } from './browser/BrowserPage';
+import { CalendarPage } from './calendar/CalendarPage';
 import { Icon } from './components/Icon';
 import { MediaPage } from './media/MediaPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
 import { PostEditorPage } from './posts/PostEditorPage';
 import { PostsPage } from './posts/PostsPage';
+import { StatusPage } from './posts/StatusPage';
+import { SchedulerBanner } from './scheduler/SchedulerBanner';
+import { WaitingPage } from './scheduler/WaitingPage';
 import { SettingsPage } from './settings/SettingsPage';
 
 export function App({ version }: { version: string }): React.JSX.Element {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const section = useLocation().pathname.split('/')[1];
 
   useEffect(() => {
     if (isSection(section)) void window.api.settings.set('ui.lastSection', section);
   }, [section]);
+
+  useEffect(() => window.api.on('app:navigate', ({ path }) => void navigate(path)), [navigate]);
 
   return (
     <div className="shell">
@@ -35,18 +41,23 @@ export function App({ version }: { version: string }): React.JSX.Element {
           {t('app.version', { version })}
         </p>
       </aside>
-      <main className="content">
-        <Routes>
-          <Route path="/accounts" element={<AccountsPage />} />
-          <Route path="/accounts/browser" element={<BrowserPage />} />
-          <Route path="/posts" element={<PostsPage />} />
-          <Route path="/posts/:postId" element={<PostEditorPage />} />
-          <Route path="/calendar" element={<PlaceholderPage section="calendar" />} />
-          <Route path="/media" element={<MediaPage />} />
-          <Route path="/settings/:sectionId?" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/accounts" replace />} />
-        </Routes>
-      </main>
+      <div className="main-column">
+        <SchedulerBanner />
+        <main className="content">
+          <Routes>
+            <Route path="/accounts" element={<AccountsPage />} />
+            <Route path="/accounts/browser" element={<BrowserPage />} />
+            <Route path="/posts" element={<PostsPage />} />
+            <Route path="/posts/status" element={<StatusPage />} />
+            <Route path="/posts/waiting" element={<WaitingPage />} />
+            <Route path="/posts/:postId" element={<PostEditorPage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/media" element={<MediaPage />} />
+            <Route path="/settings/:sectionId?" element={<SettingsPage />} />
+            <Route path="*" element={<Navigate to="/accounts" replace />} />
+          </Routes>
+        </main>
+      </div>
     </div>
   );
 }

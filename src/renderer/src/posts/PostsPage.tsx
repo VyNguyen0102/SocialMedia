@@ -4,16 +4,31 @@ import { Link } from 'react-router-dom';
 import { thumbUrl } from '../../../shared/media/types';
 import { countStatuses, derivePostStatus } from '../../../shared/posts/rules';
 import type { Post } from '../../../shared/posts/types';
+import { AssistedButton } from '../assisted/AssistedButton';
 import { useLiveData } from '../useLiveData';
+import { formatTime } from '../scheduler/format';
 import { DeletePostDialog } from './DeletePostDialog';
+import { PostsHeader } from './PostsHeader';
 import { useStatusText } from './useStatusText';
 
 const THUMBS_MAX = 4;
 
-function PostRow({ post, onDelete }: { post: Post; onDelete: () => void }): React.JSX.Element {
+function PostRow({
+  post,
+  onDelete,
+  onError,
+}: {
+  post: Post;
+  onDelete: () => void;
+  onError: (message: string | null) => void;
+}): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const listStatuses = useStatusText();
   const status = derivePostStatus(post.targets);
+  // ISO times sort as text.
+  const [next] = post.targets
+    .flatMap((target) => (target.status === 'scheduled' ? (target.scheduledAt ?? []) : []))
+    .sort();
   const more = post.media.length - THUMBS_MAX;
 
   return (
@@ -22,9 +37,26 @@ function PostRow({ post, onDelete }: { post: Post; onDelete: () => void }): Reac
         <span className="post-text">{post.text.trim() || post.link || t('posts.untitled')}</span>
         <span className="muted">
           {t('posts.targetCount', { count: post.targets.length })} ·{' '}
-          {new Date(post.updatedAt).toLocaleString(i18n.language)}
+          {next === undefined
+            ? new Date(post.updatedAt).toLocaleString(i18n.language)
+            : t('schedule.next', { time: formatTime(next, i18n.language) })}
         </span>
       </Link>
+      {post.targets.some(({ accountType }) => accountType === 'personal') && (
+        <span className="assisted-links">
+          {post.targets
+            .filter(({ accountType }) => accountType === 'personal')
+            .map((target) => (
+              <AssistedButton
+                key={target.id}
+                target={target}
+                withName
+                className="link"
+                onError={onError}
+              />
+            ))}
+        </span>
+      )}
       {post.media.length > 0 && (
         <span className="post-thumbs">
           {post.media.slice(0, THUMBS_MAX).map((item, index) =>
@@ -54,29 +86,27 @@ function PostRow({ post, onDelete }: { post: Post; onDelete: () => void }): Reac
 export function PostsPage(): React.JSX.Element {
   const { t } = useTranslation();
   const posts = useLiveData('posts:list', 'posts:changed');
+  const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const newPost = (
-    <Link className="button primary" to="/posts/new">
-      {t('posts.new')}
-    </Link>
-  );
   return (
     <>
-      <header className="page-header">
-        <h1>{t('nav.posts')}</h1>
-        {posts && posts.length > 0 && newPost}
-      </header>
+      <PostsHeader />
       {posts?.length === 0 && (
         <div className="empty">
           <h2>{t('posts.emptyTitle')}</h2>
           <p className="muted">{t('posts.emptyText')}</p>
-          {newPost}
         </div>
       )}
+      {error && <p role="alert">{error}</p>}
       <ul className="post-list">
         {posts?.map((post) => (
-          <PostRow key={post.id} post={post} onDelete={() => setDeletingId(post.id)} />
+          <PostRow
+            key={post.id}
+            post={post}
+            onDelete={() => setDeletingId(post.id)}
+            onError={setError}
+          />
         ))}
       </ul>
       {deletingId !== null && (

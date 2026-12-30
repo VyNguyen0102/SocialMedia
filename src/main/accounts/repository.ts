@@ -8,6 +8,7 @@ import {
   type CheckReason,
   type Platform,
 } from '../../shared/accounts/types';
+import { DEFAULT_QUEUE_RULES, isQueueRules, type QueueRules } from '../../shared/scheduler/slots';
 import type { Db } from '../db/database';
 import { CodedError } from '../ipc/result';
 
@@ -37,6 +38,8 @@ export interface AccountsRepository {
   /** Tag ids per account id. */
   tagLinks(): Map<string, string[]>;
   setTag(accountId: string, tagId: string, assigned: boolean): void;
+  getQueueRules(id: string): QueueRules;
+  setQueueRules(id: string, rules: QueueRules): void;
 }
 
 const COLUMNS = `id, platform, type, auth_mode AS authMode, external_id AS externalId, name,
@@ -66,6 +69,15 @@ export function createAccountsRepository(getDb: () => Db): AccountsRepository {
     getDb()
       .prepare(`UPDATE accounts SET ${columns.join(', ')}, updated_at = ? WHERE id = ?`)
       .run(...Object.values(values), now(), id);
+  };
+
+  const readSettings = (id: string): Record<string, unknown> => {
+    const text = getDb()
+      .prepare<[string], string>('SELECT settings FROM accounts WHERE id = ?')
+      .pluck()
+      .get(id);
+    if (text === undefined) throw new CodedError('NOT_FOUND', 'Account not found');
+    return JSON.parse(text) as Record<string, unknown>;
   };
 
   const repository: AccountsRepository = {
@@ -153,6 +165,15 @@ export function createAccountsRepository(getDb: () => Db): AccountsRepository {
         ? 'INSERT OR IGNORE INTO account_tags (account_id, tag_id) VALUES (?, ?)'
         : 'DELETE FROM account_tags WHERE account_id = ? AND tag_id = ?';
       getDb().prepare(sql).run(accountId, tagId);
+    },
+
+    getQueueRules(id) {
+      const { queue } = readSettings(id);
+      return isQueueRules(queue) ? queue : DEFAULT_QUEUE_RULES;
+    },
+    setQueueRules(id, rules) {
+      if (!isQueueRules(rules)) throw new CodedError('INVALID_QUEUE_RULES', 'Invalid queue rules');
+      update(id, { settings: JSON.stringify({ ...readSettings(id), queue: rules }) });
     },
   };
   return repository;

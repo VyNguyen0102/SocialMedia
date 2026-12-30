@@ -1,8 +1,16 @@
 # SOC-28: Phase 6: Scheduler runtime, tray icon and overdue handling
 
-- Status: Todo
+- Status: Implemented on 2026-12-30, on `main`
 - Depends on: [SOC-27](SOC-27.md)
 - Spec: v1 (draft)
+
+## Implementation notes
+
+These replace the matching parts of the spec below.
+
+- **Late posts** become overdue when they are more than 5 minutes late, checked at every tick and not only at startup.
+- **Unknown results.** A page post that was being published when the app ended becomes failed with an unknown result, so that it is not posted twice.
+- **Closing the window** hides the app in the tray. Quit from the tray menu or with Cmd+Q.
 
 ## Description
 

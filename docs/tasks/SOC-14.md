@@ -1,6 +1,6 @@
 # SOC-14: Phase 3: Post data model and post editor
 
-- Status: Implemented on 2026-12-30, not committed or merged yet
+- Status: Implemented on 2026-12-30, on `main` since commit 7bd21b4
 - Depends on: [SOC-7](SOC-7.md), [SOC-13](SOC-13.md)
 - Spec: v2 (draft)
 

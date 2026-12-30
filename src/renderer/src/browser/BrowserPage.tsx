@@ -4,6 +4,7 @@ import type { AccountRow } from '../../../shared/accounts/types';
 import { LAYOUTS, type BrowserInfo } from '../../../shared/browser/tabs';
 import { AccountsTabs } from '../accounts/AccountsTabs';
 import { Avatar } from '../accounts/Avatar';
+import { AssistedBanner } from '../assisted/AssistedBanner';
 import { useAccounts } from '../accounts/useAccounts';
 import { call, errorText } from '../ipc';
 import { useLiveData } from '../useLiveData';
@@ -175,6 +176,7 @@ export function BrowserPage(): React.JSX.Element {
   const { t } = useTranslation();
   const info = useLiveData('browser:get', 'browser:changed');
   const accounts = useAccounts()?.accounts;
+  const flows = useLiveData('assisted:list', 'assisted:changed');
 
   return (
     <div className="browser">
@@ -189,6 +191,15 @@ export function BrowserPage(): React.JSX.Element {
         <>
           <TabStrip info={info} accounts={accounts} />
           <Toolbar info={info} />
+          {flows
+            ?.filter(({ accountId }) => info.panes.includes(accountId))
+            .map((flow) => (
+              <AssistedBanner
+                key={flow.accountId}
+                flow={flow}
+                accountName={accounts.find(({ id }) => id === flow.accountId)?.name ?? ''}
+              />
+            ))}
           <Panes info={info} accounts={accounts} />
         </>
       )}

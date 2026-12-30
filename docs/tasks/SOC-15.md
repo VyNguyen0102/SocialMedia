@@ -1,8 +1,18 @@
 # SOC-15: Phase 2: Assisted posting for personal profiles (user clicks Post)
 
-- Status: Todo
+- Status: Implemented on 2026-12-30, on `main`
 - Depends on: [SOC-11](SOC-11.md), [SOC-14](SOC-14.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+These replace the matching parts of the spec below.
+
+- **Code.** `src/main/assisted/`. `automation.ts` exports only `open`, `fill` and `attach`; `click.ts` holds the only click and refuses everything except the composer trigger and the Photo/video button, also when such an element turns out to be the Post button.
+- **Status changes.** Starting and ending go through `startAssisted`, `endAssisted` and `cancelAllAssisted` in the targets repository, not through the transition table. There is no separate status-rules file.
+- **Startup.** `scheduler.start()` first restores posts by hand to their old status, then treats other `publishing` targets as unknown results.
+- **Test address.** `SMM_TEST_FACEBOOK` replaces the website, so there is no `SMM_FB_BASE_URL`. `SMM_ASSISTED_TIMEOUT_MS` works in unpackaged builds only.
+- **Not tested on the real Facebook website.** The selectors were written without access to it and may need a correction in `selectors.json` or in the user's `assisted-selectors.json`.
 
 ## Description
 

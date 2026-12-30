@@ -1,8 +1,17 @@
 # SOC-32: Phase 6: Telegram bot reminders (optional)
 
-- Status: Todo
+- Status: Implemented on 2026-12-30, on `main`
 - Depends on: [SOC-28](SOC-28.md)
 - Spec: v1 (draft)
+
+## Implementation notes
+
+These replace the matching parts of the spec below.
+
+- **Code.** `src/main/notify/`. The token is an app secret named `telegram.bot_token`.
+- **Proxy.** An optional proxy address was added; without one the system's proxy is used.
+- **Snoozed reminders** are sent to Telegram again when they come back.
+- **Tested against a fake server only**, never against the real Telegram.
 
 ## Description
 

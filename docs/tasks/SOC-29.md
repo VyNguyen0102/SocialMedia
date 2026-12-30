@@ -1,8 +1,15 @@
 # SOC-29: Phase 6: Auto-publish to Facebook fanpages via Graph API
 
-- Status: Todo
+- Status: Implemented on 2026-12-30, on `main`
 - Depends on: [SOC-8](SOC-8.md), [SOC-24](SOC-24.md), [SOC-28](SOC-28.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+These replace the matching parts of the spec below.
+
+- **Code.** `src/main/facebook/publisher.ts`; the content comes from `src/main/posts/resolve-content.ts`.
+- **Tested against a fake Graph API only**, never against a real page.
 
 ## Description
 

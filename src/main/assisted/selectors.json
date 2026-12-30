@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "keys": {
+    "composerTrigger": [
+      {
+        "css": "[data-pagelet*='Composer'] [role='button']:has(span):not(:has(svg, i, img))"
+      },
+      {
+        "css": "[aria-label='Create a post'] [role='button']:has(span):not(:has(svg, i, img))"
+      },
+      {
+        "css": "[role='button'], button",
+        "text": ["Create a post", "What's on your mind"]
+      },
+      {
+        "css": "[role='button'], button",
+        "text": ["Tạo bài viết", "Bạn đang nghĩ gì"]
+      }
+    ],
+    "composerTextbox": [
+      {
+        "css": "[role='dialog'] [contenteditable='true'][role='textbox']"
+      },
+      {
+        "css": "[role='dialog'] [contenteditable='true']"
+      },
+      {
+        "css": "[contenteditable='true']",
+        "text": ["Create a post", "What's on your mind"]
+      },
+      {
+        "css": "[contenteditable='true']",
+        "text": ["Tạo bài viết", "Bạn đang nghĩ gì"]
+      }
+    ],
+    "photoVideoButton": [
+      {
+        "css": "[role='dialog'] [role='button'], [role='dialog'] button",
+        "text": ["Photo/video"]
+      },
+      {
+        "css": "[role='dialog'] [role='button'], [role='dialog'] button",
+        "text": ["Ảnh/video"]
+      },
+      {
+        "css": "[role='button'], button",
+        "text": ["Photo/video"]
+      },
+      {
+        "css": "[role='button'], button",
+        "text": ["Ảnh/video"]
+      }
+    ],
+    "fileInput": [
+      {
+        "css": "[role='dialog'] input[type='file'][multiple]"
+      },
+      {
+        "css": "[role='dialog'] input[type='file']"
+      },
+      {
+        "css": "input[type='file'][multiple]"
+      }
+    ],
+    "attachmentPreview": [
+      {
+        "css": "[role='dialog'] img[src^='blob:'], [role='dialog'] video"
+      },
+      {
+        "css": "img[src^='blob:'], video"
+      }
+    ],
+    "postButton": [
+      {
+        "css": "[role='dialog'] [type='submit']"
+      },
+      {
+        "css": "[role='dialog'] [aria-label='Post'], [role='dialog'] [aria-label='Next']"
+      },
+      {
+        "css": "[role='dialog'] [aria-label='Đăng'], [role='dialog'] [aria-label='Tiếp']"
+      },
+      {
+        "css": "[aria-label='Post']"
+      },
+      {
+        "css": "[aria-label='Đăng']"
+      }
+    ]
+  }
+}

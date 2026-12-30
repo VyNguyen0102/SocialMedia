@@ -10,9 +10,6 @@
   "app": {
     "version": "Version {{version}}"
   },
-  "placeholder": {
-    "calendar": "See and move scheduled posts here. This page is not built yet."
-  },
   "settings": {
     "general": {
       "title": "General",
@@ -52,6 +49,26 @@
       "malformed_one": "{{count}} malformed line skipped",
       "malformed_other": "{{count}} malformed lines skipped",
       "empty": "No log entries"
+    },
+    "browser": {
+      "title": "Browser",
+      "selectorsHint": "If Facebook changes its page, put a corrected assisted-selectors.json in this folder.",
+      "openFolder": "Open selector override folder"
+    },
+    "telegram": {
+      "title": "Notifications",
+      "hint": "While the app is running, your bot reminds you to post on personal profiles and tells you when a page post fails.",
+      "enabled": "Send messages to Telegram",
+      "token": "Bot token",
+      "tokenHint": "Create a bot with @BotFather in Telegram and copy its token.",
+      "chatId": "Chat ID",
+      "chatIdHint": "Send your bot a message first, or it cannot write to you.",
+      "invalidChatId": "Enter a number, or @name for a channel",
+      "proxy": "Proxy (optional)",
+      "proxyHint": "Like socks5://127.0.0.1:1080. Without one, the app uses the system settings.",
+      "invalidProxy": "Enter an address like http://127.0.0.1:8080",
+      "sendTest": "Send test message",
+      "sent": "Sent"
     }
   },
   "common": {
@@ -77,7 +94,17 @@
     "INTERNAL_ERROR": "Something went wrong. Try again.",
     "INVALID_POST": "This post cannot be saved. Check its content.",
     "POST_PUBLISHING": "Publishing in progress, try again later",
-    "INVALID_ADDRESS": "Enter a web address, for example facebook.com"
+    "INVALID_ADDRESS": "Enter a web address, for example facebook.com",
+    "INVALID_TRANSITION": "The post has changed meanwhile. Try again.",
+    "INVALID_TIME": "Enter a date and time.",
+    "INVALID_QUEUE_RULES": "Check the limits: the end must be later than the start.",
+    "RECONNECT_REQUIRED": "Reconnect the account first.",
+    "SCHEDULER_PAUSED": "Resume the scheduler first.",
+    "CONFIRM_REQUIRED": "Check the page first: the post may already be there.",
+    "INVALID_PERMALINK": "There is no valid link to this post.",
+    "ACCOUNT_LOGGED_OUT": "Account is logged out",
+    "ACCOUNT_CHECKPOINT": "Account needs a checkpoint check",
+    "TELEGRAM_NOT_CONFIGURED": "Save the bot token and the chat ID first"
   },
   "accounts": {
     "addFanpage": "Add fanpage",
@@ -191,7 +218,8 @@
       "FILE_TOO_LARGE": "File larger than 30 MB",
       "UNSUPPORTED_FORMAT": "Unsupported format",
       "INVALID_IMAGE": "Invalid image file",
-      "IMPORT_FAILED": "Could not add this file"
+      "IMPORT_FAILED": "Could not add this file",
+      "INVALID_VIDEO": "Cannot read video"
     },
     "details": "Details",
     "dimensions": "Dimensions",
@@ -204,7 +232,9 @@
     "deleteConfirm": "Delete “{{name}}” from the library?",
     "deleteBlocked": "These posts still need this media:",
     "deleteDrafts": "These drafts will lose this media:",
-    "deleteAnyway": "Delete anyway"
+    "deleteAnyway": "Delete anyway",
+    "duration": "Duration",
+    "codec": "Codec"
   },
   "posts": {
     "untitled": "Untitled post",
@@ -252,7 +282,9 @@
     "deleteTitle": "Delete post",
     "deleteConfirm": "Delete this post?",
     "deleteActive": "This post has targets that are not drafts: {{statuses}}. Its history will also be removed from the statistics. Posts on Facebook stay.",
-    "deleteAnyway": "Delete anyway"
+    "deleteAnyway": "Delete anyway",
+    "tabPosts": "Posts",
+    "tabStatus": "Status"
   },
   "browser": {
     "title": "Browser",
@@ -266,5 +298,145 @@
     "panes_other": "{{count}} panes",
     "emptyTitle": "No open tabs",
     "emptyText": "Click Open on a personal profile in the list. Each profile keeps its own login."
+  },
+  "schedule": {
+    "time": "Time to post",
+    "schedule": "Schedule",
+    "addToQueue": "Add to queue",
+    "queueHint": "Uses the next free time after the last waiting post",
+    "unschedule": "Unschedule",
+    "next": "Next: {{time}}",
+    "nextFree": "Next free time: {{time}}",
+    "useSlot": "Schedule at {{time}}",
+    "reason": {
+      "DAILY_LIMIT": "Daily limit {{dailyLimit}} reached.",
+      "SPACING": "Posts need {{spacingMinutes}} minutes between them.",
+      "WINDOW": "Posts go out between {{windowStart}} and {{windowEnd}}.",
+      "PAST_TIME": "This time has passed.",
+      "WRONG_STATUS": "Not possible with status \"{{status}}\".",
+      "NO_ACCOUNT": "The account was deleted."
+    }
+  },
+  "queue": {
+    "button": "Posting limits",
+    "title": "Posting limits of {{name}}",
+    "dailyLimit": "Posts per day",
+    "spacing": "Minutes between posts",
+    "from": "Post from",
+    "until": "Post until"
+  },
+  "tray": {
+    "open": "Open",
+    "quit": "Quit",
+    "notice": "The app keeps running so scheduled posts go out. Use its icon in the menu bar or taskbar to open or quit it."
+  },
+  "scheduler": {
+    "pause": "Pause scheduler",
+    "resume": "Resume scheduler",
+    "paused": "The scheduler is paused. Nothing is posted.",
+    "due_one": "{{count}} post to publish by hand",
+    "due_other": "{{count}} posts to publish by hand",
+    "overdue_one": "{{count}} overdue",
+    "overdue_other": "{{count}} overdue",
+    "waiting": "Waiting for you",
+    "nothingWaiting": "Nothing is waiting.",
+    "dueTitle": "Due now",
+    "overdueTitle": "Overdue",
+    "overdueText": "These posts missed their time, so the app did not publish them.",
+    "postNow": "Post now",
+    "reschedule": "Reschedule",
+    "skip": "Skip",
+    "snooze": "Snooze {{minutes}} min",
+    "snoozed": "Reminder at {{time}}"
+  },
+  "video": {
+    "NO_RULES": "No video rules for {{key}}",
+    "CONTAINER": "Container {{value}} is not allowed (allowed: {{list}})",
+    "VIDEO_CODEC": "Video codec {{value}} is not allowed (allowed: {{list}})",
+    "AUDIO_CODEC": "Audio codec {{value}} is not allowed (allowed: {{list}})",
+    "TOO_LONG": "Duration {{actual}} exceeds {{limit}}",
+    "TOO_SHORT": "Duration {{actual}} is below {{limit}}",
+    "TOO_BIG": "Size {{actual}} exceeds {{limit}}",
+    "ASPECT": "Aspect ratio {{ratio}} is outside {{min}} to {{max}}",
+    "TOO_NARROW": "Width {{width}} px is below {{min}} px",
+    "FRAME_RATE": "Frame rate {{fps}} fps exceeds {{max}} fps",
+    "ONE_VIDEO": "Facebook pages allow only one video per post",
+    "MIXED": "Facebook pages cannot mix a video with photos in one post"
+  },
+  "calendar": {
+    "previous": "Previous",
+    "next": "Next",
+    "today": "Today",
+    "month": "Month",
+    "week": "Week",
+    "allAccounts": "All accounts",
+    "allTags": "All tags",
+    "drafts": "Drafts",
+    "noDrafts": "No drafts with an account.",
+    "draftsHint": "Drag a draft onto the calendar to schedule it."
+  },
+  "status": {
+    "all": "All",
+    "bulk": "Selected posts",
+    "selected": "{{count}} selected",
+    "selectAll": "Select all on this page",
+    "account": "Account",
+    "post": "Post",
+    "status": "Status",
+    "time": "Time",
+    "result": "Result",
+    "errorCode": "Error code",
+    "message": "Message",
+    "retry": "Retry now",
+    "reconnect": "Reconnect account",
+    "openPost": "Open post",
+    "openPage": "Open page",
+    "postedManually": "Posted manually",
+    "edit": "Edit post",
+    "log": "View log",
+    "logTitle": "Publish attempts on {{name}}",
+    "noAttempts": "No publish attempts yet",
+    "empty": "Nothing here",
+    "previous": "Previous page",
+    "next": "Next page",
+    "range": "{{from}}-{{to}} of {{total}}",
+    "deleteDrafts": "Delete drafts",
+    "deleteDraftsText": "Remove the drafts among the {{count}} selected? The posts themselves stay.",
+    "maybeLive": "This post may already be live. Retrying can post it twice.",
+    "retryAnyway": "Retry anyway",
+    "retryRefused": "The post cannot go out now",
+    "rescheduleTitle": "Reschedule {{count}} selected",
+    "futureTime": "Choose a future time",
+    "rescheduled": "{{changed}} rescheduled, {{skipped}} skipped",
+    "unscheduled": "{{changed}} unscheduled, {{skipped}} skipped",
+    "deleted": "{{changed}} deleted, {{skipped}} skipped"
+  },
+  "assisted": {
+    "start": "Post assisted",
+    "working": "Filling in the post…",
+    "review": "Review and click Post on Facebook",
+    "posted": "I posted it",
+    "problem": {
+      "COMPOSER": "The box for a new post was not found. The text is on the clipboard: click \"What's on your mind\" on your profile, paste it and add the files from the folder.",
+      "TEXT": "The text was not filled in correctly. It is on the clipboard: clear the composer and paste, then add the files from the folder.",
+      "MEDIA": "Not all files are attached. Add them from the folder."
+    },
+    "missing": "{{files}} missing",
+    "busy": "Finish or skip the current post on this account first",
+    "selectorsInvalid": "Selector override file is invalid, using built-in selectors",
+    "stop": {
+      "LOGGED_OUT": "Account is logged out",
+      "CHECKPOINT": "Account needs a checkpoint check",
+      "ERROR": "Something went wrong. Details are in the log."
+    }
+  },
+  "reminder": {
+    "title": "Time to post on {{name}}",
+    "body": "Click to open the post."
+  },
+  "telegram": {
+    "test": "Test message from Social Media Manager",
+    "due": "Time to post on {{name}} ({{time}})",
+    "failed": "A post on {{name}} failed: {{error}}"
   }
 }

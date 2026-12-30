@@ -1,6 +1,6 @@
 # SOC-7: Phase 1: Account data model, Accounts page, groups and tags
 
-- Status: Implemented on 2026-12-30, not committed or merged yet
+- Status: Implemented on 2026-12-30, on `main` since commit 7bd21b4
 - Depends on: [SOC-3](SOC-3.md), [SOC-4](SOC-4.md)
 - Spec: v2 (draft)
 

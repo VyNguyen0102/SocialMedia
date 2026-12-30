@@ -12,6 +12,7 @@
     "tests/unit/**/*",
     "tests/e2e/helpers/**/*",
     "src/main/**/*",
+    "src/main/**/*.json",
     "src/preload/**/*",
     "src/renderer/**/*",
     "src/shared/**/*",

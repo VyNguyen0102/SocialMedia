@@ -1,3 +1,5 @@
+import type { AccountType } from '../accounts/types';
+
 /** A target starts as a draft. The scheduler (SOC-27) sets the other values. */
 export const POST_STATUSES = [
   'draft',
@@ -24,7 +26,12 @@ export interface PostTarget {
   /** Null if the account was deleted. */
   accountId: string | null;
   accountName: string;
+  /** Null if the account was deleted. */
+  accountType: AccountType | null;
   status: PostStatus;
+  /** ISO time. */
+  scheduledAt: string | null;
+  lastError: string | null;
 }
 
 export interface Post {

@@ -1,8 +1,14 @@
 # SOC-33: Phase 6: Posts status view with retry and error log
 
-- Status: Todo
+- Status: Implemented on 2026-12-30, on `main`
 - Depends on: [SOC-27](SOC-27.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+These replace the matching parts of the spec below.
+
+- **The Stats sub-tab** is not shown until SOC-34 is built.
 
 ## Description
 

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { mediaUrl, type MediaItem } from '../../../shared/media/types';
+import { mediaUrl, posterUrl, type MediaItem } from '../../../shared/media/types';
+import { formatDuration } from '../../../shared/media/video-rules';
 import { formatSize } from './useMedia';
 
 interface MediaDetailsProps {
@@ -18,6 +19,12 @@ export function MediaDetails({
   const { t, i18n } = useTranslation();
   const rows = [
     [t('media.dimensions'), `${item.width}×${item.height}`],
+    ...(item.duration === null
+      ? []
+      : [
+          [t('media.duration'), formatDuration(item.duration)],
+          [t('media.codec'), [item.videoCodec, item.audioCodec].filter(Boolean).join(', ')],
+        ]),
     [t('media.size'), formatSize(item.size, i18n.language)],
     [t('media.type'), item.mime],
     [t('media.sourceLabel'), t(`media.source.${item.source}`)],
@@ -26,7 +33,17 @@ export function MediaDetails({
   ];
   return (
     <aside className="media-details" aria-label={t('media.details')}>
-      <img src={mediaUrl(item)} alt={item.originalName} />
+      {item.kind === 'video' ? (
+        <video
+          src={mediaUrl(item)}
+          poster={posterUrl(item.sha256)}
+          controls
+          preload="metadata"
+          aria-label={item.originalName}
+        />
+      ) : (
+        <img src={mediaUrl(item)} alt={item.originalName} />
+      )}
       <h2>{item.originalName}</h2>
       <dl>
         {rows.map(([label, value]) => (

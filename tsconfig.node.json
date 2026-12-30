@@ -8,10 +8,12 @@
   },
   "include": [
     "src/main/**/*",
+    "src/main/**/*.json",
     "src/preload/**/*",
     "src/shared/**/*",
     "src/shared/**/*.json",
     "tests/e2e/**/*",
+    "tests/unit/helpers/video.ts",
     "electron.vite.config.ts",
     "vitest.config.mts",
     "playwright.config.ts",

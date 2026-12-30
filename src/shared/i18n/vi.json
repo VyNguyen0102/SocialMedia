@@ -10,9 +10,6 @@
   "app": {
     "version": "Phiên bản {{version}}"
   },
-  "placeholder": {
-    "calendar": "Nơi xem và dời lịch đăng bài. Trang này chưa được làm."
-  },
   "settings": {
     "general": {
       "title": "Chung",
@@ -51,6 +48,26 @@
       "readError": "Không đọc được file log: {{reason}}",
       "malformed_other": "Đã bỏ qua {{count}} dòng lỗi định dạng",
       "empty": "Chưa có mục nào"
+    },
+    "browser": {
+      "title": "Trình duyệt",
+      "selectorsHint": "Nếu Facebook đổi giao diện, hãy đặt tệp assisted-selectors.json đã sửa vào thư mục này.",
+      "openFolder": "Mở thư mục chứa tệp selector"
+    },
+    "telegram": {
+      "title": "Thông báo",
+      "hint": "Khi app đang chạy, bot sẽ nhắc bạn đăng bài trên trang cá nhân và báo khi đăng fanpage thất bại.",
+      "enabled": "Gửi tin nhắn qua Telegram",
+      "token": "Bot token",
+      "tokenHint": "Tạo bot bằng @BotFather trong Telegram rồi chép token vào đây.",
+      "chatId": "Chat ID",
+      "chatIdHint": "Hãy nhắn cho bot một tin trước, nếu không bot không gửi được cho bạn.",
+      "invalidChatId": "Hãy nhập một dãy số, hoặc @tên nếu là kênh",
+      "proxy": "Proxy (không bắt buộc)",
+      "proxyHint": "Ví dụ socks5://127.0.0.1:1080. Nếu để trống, app dùng cài đặt mạng của máy.",
+      "invalidProxy": "Hãy nhập địa chỉ dạng http://127.0.0.1:8080",
+      "sendTest": "Gửi tin nhắn thử",
+      "sent": "Đã gửi"
     }
   },
   "common": {
@@ -76,7 +93,17 @@
     "INTERNAL_ERROR": "Đã có lỗi. Hãy thử lại.",
     "INVALID_POST": "Không lưu được bài này. Hãy kiểm tra lại nội dung.",
     "POST_PUBLISHING": "Bài đang được đăng, hãy thử lại sau",
-    "INVALID_ADDRESS": "Hãy nhập một địa chỉ web, ví dụ facebook.com"
+    "INVALID_ADDRESS": "Hãy nhập một địa chỉ web, ví dụ facebook.com",
+    "INVALID_TRANSITION": "Bài đã thay đổi trong lúc đó. Hãy thử lại.",
+    "INVALID_TIME": "Hãy nhập ngày và giờ.",
+    "INVALID_QUEUE_RULES": "Hãy kiểm tra lại giới hạn: giờ kết thúc phải sau giờ bắt đầu.",
+    "RECONNECT_REQUIRED": "Hãy kết nối lại tài khoản trước.",
+    "SCHEDULER_PAUSED": "Hãy bật lại lịch đăng trước.",
+    "CONFIRM_REQUIRED": "Hãy kiểm tra trang trước: bài có thể đã được đăng.",
+    "INVALID_PERMALINK": "Bài này không có liên kết hợp lệ.",
+    "ACCOUNT_LOGGED_OUT": "Tài khoản đã bị đăng xuất",
+    "ACCOUNT_CHECKPOINT": "Tài khoản cần xác minh (checkpoint)",
+    "TELEGRAM_NOT_CONFIGURED": "Hãy lưu bot token và chat ID trước"
   },
   "accounts": {
     "addFanpage": "Thêm fanpage",
@@ -186,7 +213,8 @@
       "FILE_TOO_LARGE": "File lớn hơn 30 MB",
       "UNSUPPORTED_FORMAT": "Định dạng không được hỗ trợ",
       "INVALID_IMAGE": "File ảnh không hợp lệ",
-      "IMPORT_FAILED": "Không thêm được file này"
+      "IMPORT_FAILED": "Không thêm được file này",
+      "INVALID_VIDEO": "Không đọc được video"
     },
     "details": "Chi tiết",
     "dimensions": "Kích thước",
@@ -199,7 +227,9 @@
     "deleteConfirm": "Xóa “{{name}}” khỏi thư viện?",
     "deleteBlocked": "Các bài sau còn cần mục này:",
     "deleteDrafts": "Các bản nháp sau sẽ mất mục này:",
-    "deleteAnyway": "Vẫn xóa"
+    "deleteAnyway": "Vẫn xóa",
+    "duration": "Thời lượng",
+    "codec": "Bộ mã hóa"
   },
   "posts": {
     "untitled": "Bài chưa có nội dung",
@@ -246,7 +276,9 @@
     "deleteTitle": "Xóa bài",
     "deleteConfirm": "Xóa bài này?",
     "deleteActive": "Bài này có nơi đăng không còn là bản nháp: {{statuses}}. Lịch sử của bài cũng bị xóa khỏi thống kê. Bài trên Facebook vẫn còn.",
-    "deleteAnyway": "Vẫn xóa"
+    "deleteAnyway": "Vẫn xóa",
+    "tabPosts": "Bài viết",
+    "tabStatus": "Trạng thái"
   },
   "browser": {
     "title": "Trình duyệt",
@@ -259,5 +291,143 @@
     "panes_other": "{{count}} khung",
     "emptyTitle": "Chưa mở tab nào",
     "emptyText": "Bấm Mở ở một trang cá nhân trong danh sách. Mỗi trang giữ phiên đăng nhập riêng."
+  },
+  "schedule": {
+    "time": "Giờ đăng",
+    "schedule": "Lên lịch",
+    "addToQueue": "Thêm vào hàng đợi",
+    "queueHint": "Lấy giờ trống kế tiếp sau bài đang chờ cuối cùng",
+    "unschedule": "Hủy lịch",
+    "next": "Lần tới: {{time}}",
+    "nextFree": "Giờ trống kế tiếp: {{time}}",
+    "useSlot": "Lên lịch lúc {{time}}",
+    "reason": {
+      "DAILY_LIMIT": "Đã đủ {{dailyLimit}} bài trong ngày.",
+      "SPACING": "Các bài phải cách nhau {{spacingMinutes}} phút.",
+      "WINDOW": "Chỉ đăng trong khung giờ {{windowStart}}–{{windowEnd}}.",
+      "PAST_TIME": "Giờ này đã qua.",
+      "WRONG_STATUS": "Không làm được khi trạng thái là \"{{status}}\".",
+      "NO_ACCOUNT": "Tài khoản đã bị xóa."
+    }
+  },
+  "queue": {
+    "button": "Giới hạn đăng",
+    "title": "Giới hạn đăng của {{name}}",
+    "dailyLimit": "Số bài mỗi ngày",
+    "spacing": "Số phút giữa hai bài",
+    "from": "Đăng từ",
+    "until": "Đăng đến"
+  },
+  "tray": {
+    "open": "Mở",
+    "quit": "Thoát",
+    "notice": "App vẫn chạy để đăng các bài đã lên lịch. Dùng biểu tượng của app trên thanh menu hoặc thanh tác vụ để mở lại hoặc thoát."
+  },
+  "scheduler": {
+    "pause": "Tạm dừng lịch đăng",
+    "resume": "Tiếp tục lịch đăng",
+    "paused": "Lịch đăng đang tạm dừng. Không có bài nào được đăng.",
+    "due_other": "{{count}} bài cần bạn tự đăng",
+    "overdue_other": "{{count}} bài quá hạn",
+    "waiting": "Đang chờ bạn",
+    "nothingWaiting": "Không có gì đang chờ.",
+    "dueTitle": "Đến giờ đăng",
+    "overdueTitle": "Quá hạn",
+    "overdueText": "Các bài này đã lỡ giờ nên app không tự đăng.",
+    "postNow": "Đăng ngay",
+    "reschedule": "Đổi giờ",
+    "skip": "Bỏ qua",
+    "snooze": "Nhắc lại sau {{minutes}} phút",
+    "snoozed": "Nhắc lại lúc {{time}}"
+  },
+  "video": {
+    "NO_RULES": "Chưa có quy tắc video cho {{key}}",
+    "CONTAINER": "Không nhận định dạng {{value}} (cho phép: {{list}})",
+    "VIDEO_CODEC": "Không nhận mã hóa hình {{value}} (cho phép: {{list}})",
+    "AUDIO_CODEC": "Không nhận mã hóa tiếng {{value}} (cho phép: {{list}})",
+    "TOO_LONG": "Thời lượng {{actual}} vượt quá {{limit}}",
+    "TOO_SHORT": "Thời lượng {{actual}} ngắn hơn {{limit}}",
+    "TOO_BIG": "Dung lượng {{actual}} vượt quá {{limit}}",
+    "ASPECT": "Tỉ lệ khung hình {{ratio}} nằm ngoài {{min}} đến {{max}}",
+    "TOO_NARROW": "Chiều rộng {{width}} px nhỏ hơn {{min}} px",
+    "FRAME_RATE": "Tốc độ khung hình {{fps}} fps vượt quá {{max}} fps",
+    "ONE_VIDEO": "Fanpage chỉ nhận một video mỗi bài",
+    "MIXED": "Fanpage không nhận video chung với ảnh trong một bài"
+  },
+  "calendar": {
+    "previous": "Trước",
+    "next": "Sau",
+    "today": "Hôm nay",
+    "month": "Tháng",
+    "week": "Tuần",
+    "allAccounts": "Mọi tài khoản",
+    "allTags": "Mọi nhãn",
+    "drafts": "Bản nháp",
+    "noDrafts": "Chưa có bản nháp nào đã chọn tài khoản.",
+    "draftsHint": "Kéo bản nháp vào lịch để đặt giờ đăng."
+  },
+  "status": {
+    "all": "Tất cả",
+    "bulk": "Các bài đã chọn",
+    "selected": "Đã chọn {{count}}",
+    "selectAll": "Chọn cả trang này",
+    "account": "Tài khoản",
+    "post": "Bài viết",
+    "status": "Trạng thái",
+    "time": "Thời gian",
+    "result": "Kết quả",
+    "errorCode": "Mã lỗi",
+    "message": "Nội dung lỗi",
+    "retry": "Thử lại ngay",
+    "reconnect": "Kết nối lại tài khoản",
+    "openPost": "Mở bài đăng",
+    "openPage": "Mở trang",
+    "postedManually": "Đăng thủ công",
+    "edit": "Sửa bài",
+    "log": "Xem nhật ký",
+    "logTitle": "Các lần đăng lên {{name}}",
+    "noAttempts": "Chưa đăng lần nào",
+    "empty": "Không có gì ở đây",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "range": "{{from}}-{{to}} trên {{total}}",
+    "deleteDrafts": "Xóa bản nháp",
+    "deleteDraftsText": "Xóa các bản nháp trong {{count}} mục đã chọn? Bản thân bài viết vẫn còn.",
+    "maybeLive": "Bài này có thể đã được đăng. Thử lại có thể khiến bài bị đăng hai lần.",
+    "retryAnyway": "Vẫn thử lại",
+    "retryRefused": "Chưa thể đăng bài lúc này",
+    "rescheduleTitle": "Đổi giờ {{count}} mục đã chọn",
+    "futureTime": "Hãy chọn thời gian trong tương lai",
+    "rescheduled": "Đã đổi giờ {{changed}}, bỏ qua {{skipped}}",
+    "unscheduled": "Đã hủy lịch {{changed}}, bỏ qua {{skipped}}",
+    "deleted": "Đã xóa {{changed}}, bỏ qua {{skipped}}"
+  },
+  "assisted": {
+    "start": "Đăng có hỗ trợ",
+    "working": "Đang điền bài…",
+    "review": "Hãy xem lại rồi tự bấm Đăng trên Facebook",
+    "posted": "Tôi đã đăng",
+    "problem": {
+      "COMPOSER": "Không tìm thấy khung soạn bài. Nội dung đã được chép sẵn: hãy bấm \"Bạn đang nghĩ gì\", dán vào rồi thêm các tệp trong thư mục vừa mở.",
+      "TEXT": "Nội dung điền vào chưa đúng. Nội dung đã được chép sẵn: hãy xóa khung soạn rồi dán lại, sau đó thêm các tệp trong thư mục vừa mở.",
+      "MEDIA": "Chưa đính kèm đủ tệp. Hãy thêm từ thư mục vừa mở."
+    },
+    "missing": "Thiếu {{files}}",
+    "busy": "Hãy hoàn tất hoặc bỏ qua bài đang mở của tài khoản này trước",
+    "selectorsInvalid": "Tệp selector riêng bị lỗi, app đang dùng bộ có sẵn",
+    "stop": {
+      "LOGGED_OUT": "Tài khoản đã bị đăng xuất",
+      "CHECKPOINT": "Tài khoản cần xác minh (checkpoint)",
+      "ERROR": "Đã xảy ra lỗi. Chi tiết nằm trong nhật ký."
+    }
+  },
+  "reminder": {
+    "title": "Đến giờ đăng bài trên {{name}}",
+    "body": "Bấm để mở bài."
+  },
+  "telegram": {
+    "test": "Tin nhắn thử từ Social Media Manager",
+    "due": "Đến giờ đăng bài trên {{name}} ({{time}})",
+    "failed": "Đăng bài lên {{name}} thất bại: {{error}}"
   }
 }

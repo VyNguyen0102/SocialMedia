@@ -15,6 +15,17 @@ import type { BrowserAction, BrowserInfo, Layout, PaneBounds } from '../browser/
 import type { LogLevel, LogPage } from '../logging/types';
 import type { DeleteMediaResult, ImportResult, MediaItem } from '../media/types';
 import type { DeletePostResult, Post, PostInput } from '../posts/types';
+import type { VideoRule } from '../media/video-rules';
+import type { AssistedInfo, AssistedOutcome } from '../assisted/types';
+import type { QueueRules } from '../scheduler/slots';
+import type {
+  ChangeResult,
+  PublishAttempt,
+  SchedulerInfo,
+  StatusFilter,
+  TargetPage,
+  TargetRow,
+} from '../scheduler/types';
 import type {
   SecretDeleted,
   SecretEntry,
@@ -73,6 +84,37 @@ export interface IpcChannelMap {
   /** Returns the id of the post. */
   'posts:save': ChannelSpec<[PostInput], IpcResult<string>>;
   'posts:delete': ChannelSpec<[{ id: string; confirmed: boolean }], IpcResult<DeletePostResult>>;
+  /** at is an ISO time. */
+  'targets:schedule': ChannelSpec<
+    [{ ids: string[]; at: string; atomic?: boolean }],
+    IpcResult<ChangeResult>
+  >;
+  'targets:list': ChannelSpec<[{ filter: StatusFilter; offset: number }], IpcResult<TargetPage>>;
+  /** from and to are ISO times. */
+  'targets:between': ChannelSpec<[{ from: string; to: string }], IpcResult<TargetRow[]>>;
+  'targets:log': ChannelSpec<[{ id: string }], IpcResult<PublishAttempt[]>>;
+  'targets:retry': ChannelSpec<[{ id: string; confirmed: boolean }], IpcResult<ChangeResult>>;
+  'targets:reschedule': ChannelSpec<[{ ids: string[]; at: string }], IpcResult<ChangeResult>>;
+  'targets:deleteDrafts': ChannelSpec<[{ ids: string[] }], IpcResult<ChangeResult>>;
+  'targets:openPost': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  'targets:openPage': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  'targets:addToQueue': ChannelSpec<[{ ids: string[] }], IpcResult<ChangeResult>>;
+  'targets:unschedule': ChannelSpec<[{ ids: string[] }], IpcResult<ChangeResult>>;
+  'accounts:getQueueRules': ChannelSpec<[{ id: string }], IpcResult<QueueRules>>;
+  'accounts:setQueueRules': ChannelSpec<[{ id: string; rules: QueueRules }], IpcResult<void>>;
+  'media:getVideoRules': ChannelSpec<[], IpcResult<VideoRule[]>>;
+  'scheduler:get': ChannelSpec<[], IpcResult<SchedulerInfo>>;
+  'scheduler:setPaused': ChannelSpec<[{ paused: boolean }], IpcResult<void>>;
+  'scheduler:postNow': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  'scheduler:snooze': ChannelSpec<[{ id: string; minutes: number }], IpcResult<void>>;
+  /** Returns an error text, or '' if the message was sent. */
+  'telegram:test': ChannelSpec<[], IpcResult<string>>;
+  'assisted:list': ChannelSpec<[], IpcResult<AssistedInfo[]>>;
+  'assisted:start': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  'assisted:finish': ChannelSpec<[{ id: string; outcome: AssistedOutcome }], IpcResult<void>>;
+  /** Returns an error text, or '' if the folder opened. */
+  'assisted:openSelectorFolder': ChannelSpec<[], IpcResult<string>>;
+  'scheduler:skip': ChannelSpec<[{ id: string }], IpcResult<void>>;
   'logs:write': ChannelSpec<[{ level: LogLevel; message: string }], void>;
   'logs:read': ChannelSpec<[{ level: LogLevel | 'all' }], IpcResult<LogPage>>;
   /** Returns an error text, or '' if the folder was opened. */
@@ -95,6 +137,10 @@ export interface IpcEventMap {
   'media:changed': null;
   'posts:changed': null;
   'browser:changed': null;
+  /** Posting by hand started, went on or ended. */
+  'assisted:changed': null;
+  /** The window has to show this page of the app. */
+  'app:navigate': { path: string };
 }
 
 export type IpcChannel = keyof IpcChannelMap;
@@ -137,6 +183,30 @@ export const IPC_CHANNELS = {
   'posts:get': true,
   'posts:save': true,
   'posts:delete': true,
+  'targets:schedule': true,
+  'targets:list': true,
+  'targets:between': true,
+  'targets:log': true,
+  'targets:retry': true,
+  'targets:reschedule': true,
+  'targets:deleteDrafts': true,
+  'targets:openPost': true,
+  'targets:openPage': true,
+  'targets:addToQueue': true,
+  'targets:unschedule': true,
+  'accounts:getQueueRules': true,
+  'accounts:setQueueRules': true,
+  'media:getVideoRules': true,
+  'scheduler:get': true,
+  'scheduler:setPaused': true,
+  'scheduler:postNow': true,
+  'scheduler:snooze': true,
+  'telegram:test': true,
+  'assisted:list': true,
+  'assisted:start': true,
+  'assisted:finish': true,
+  'assisted:openSelectorFolder': true,
+  'scheduler:skip': true,
   'logs:write': true,
   'logs:read': true,
   'logs:openFolder': true,
@@ -157,6 +227,8 @@ export const IPC_EVENTS = {
   'media:changed': true,
   'posts:changed': true,
   'browser:changed': true,
+  'assisted:changed': true,
+  'app:navigate': true,
 } as const satisfies Record<IpcEvent, true>;
 
 export function isIpcChannel(name: unknown): name is IpcChannel {

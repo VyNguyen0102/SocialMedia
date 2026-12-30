@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import sharp from 'sharp';
 import {
@@ -14,6 +15,7 @@ import {
 import type { Db } from '../db/database';
 import { CodedError } from '../ipc/result';
 import { detectImageFormat, MIME_TYPES } from './image-format';
+import { createPoster, looksLikeVideo, probeVideo, readStart, VIDEO_MIME_TYPES } from './video';
 
 const THUMB_SIZE = 320;
 
@@ -62,6 +64,7 @@ class RejectedError extends Error {
 }
 
 const COLUMNS = `id, kind, file_path AS filePath, sha256, mime, width, height, duration, size, source,
+  video_codec AS videoCodec, audio_codec AS audioCodec, fps, rotation, poster_path AS posterPath,
   prompt, parent_id AS parentId, original_name AS originalName, created_at AS createdAt`;
 
 // 'error' accepts photos with small format mistakes, but not truncated ones.
@@ -78,6 +81,16 @@ function createWebpThumbnail(data: Buffer): Promise<Buffer> {
 
 export function thumbnailFile(folder: string, sha256: string): string {
   return join(folder, 'thumbs', `${sha256}.webp`);
+}
+
+export function posterFile(folder: string, sha256: string): string {
+  return join(folder, 'posters', `${sha256}.jpg`);
+}
+
+async function hashFile(path: string): Promise<string> {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);
+  return hash.digest('hex');
 }
 
 export function createMediaService({
@@ -111,10 +124,11 @@ export function createMediaService({
     return item;
   };
 
-  const removeFiles = (item: Pick<MediaItem, 'filePath' | 'sha256'>): Promise<unknown> =>
+  const removeFiles = (item: { filePath: string; sha256: string }): Promise<unknown> =>
     Promise.all([
       rm(join(folder, item.filePath), { force: true }),
       rm(thumbnailFile(folder, item.sha256), { force: true }),
+      rm(posterFile(folder, item.sha256), { force: true }),
     ]);
 
   const writeInto = async (path: string, data: Buffer): Promise<void> => {
@@ -171,6 +185,56 @@ export function createMediaService({
     }
   };
 
+  /** Copies the file without reading it into memory: videos can be very big. */
+  const storeVideo = async (path: string, name: string): Promise<ImportResult> => {
+    const temp = join(folder, '.tmp', randomUUID());
+    let files: { filePath: string; sha256: string } | undefined;
+    try {
+      for (const sub of ['.tmp', 'thumbs', 'posters']) {
+        await mkdir(join(folder, sub), { recursive: true });
+      }
+      await copyFile(path, temp);
+      const info = await probeVideo(temp);
+      if (info === 'other') throw new RejectedError('UNSUPPORTED_FORMAT');
+      if (info === null) throw new RejectedError('INVALID_VIDEO');
+      const sha256 = await hashFile(temp);
+      const existing = findBy('sha256', sha256);
+      if (existing) return { name, status: 'duplicate', item: existing };
+
+      let poster: Buffer;
+      let thumbnail: Buffer;
+      try {
+        poster = await createPoster(temp, info);
+        thumbnail = await createThumbnail(poster);
+      } catch {
+        throw new RejectedError('INVALID_VIDEO');
+      }
+      files = { filePath: `${sha256}.${info.format}`, sha256 };
+      await writeInto(thumbnailFile(folder, sha256), thumbnail);
+      await writeInto(posterFile(folder, sha256), poster);
+      const { size } = await stat(temp);
+      await rename(temp, join(folder, files.filePath));
+      const id = randomUUID();
+      getDb()
+        .prepare(
+          `INSERT INTO media (id, kind, file_path, sha256, mime, width, height, size, source,
+             original_name, created_at, duration, video_codec, audio_codec, fps, rotation, poster_path)
+           VALUES (?, 'video', ?, ?, ?, ?, ?, ?, 'upload', ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(
+          ...[id, files.filePath, sha256, VIDEO_MIME_TYPES[info.format], info.width, info.height],
+          ...[size, name, new Date().toISOString(), info.duration, info.videoCodec],
+          ...[info.audioCodec, info.fps, info.rotation, `posters/${sha256}.jpg`],
+        );
+      return { name, status: 'added', item: get(id) };
+    } catch (err) {
+      if (files) await removeFiles(files);
+      throw err;
+    } finally {
+      await rm(temp, { force: true });
+    }
+  };
+
   const importWith = (name: string, run: () => Promise<ImportResult>): Promise<ImportResult> =>
     inQueue(run).catch((err: unknown) => {
       if (err instanceof RejectedError) return { name, status: 'rejected', reason: err.reason };
@@ -188,6 +252,10 @@ export function createMediaService({
     importFile(path) {
       const name = basename(path).normalize('NFC');
       return importWith(name, async () => {
+        const start = await readStart(path);
+        if (detectImageFormat(start) === null && looksLikeVideo(start, name)) {
+          return storeVideo(path, name);
+        }
         // Checked first, so a huge file is never read into memory.
         if ((await stat(path)).size > MAX_IMAGE_BYTES) throw new RejectedError('FILE_TOO_LARGE');
         return store(await readFile(path), name, { source: 'upload' });

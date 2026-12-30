@@ -9,12 +9,19 @@ import { AccountsTabs } from './AccountsTabs';
 import { AddFanpageDialog } from './AddFanpageDialog';
 import { AddPersonalDialog } from './AddPersonalDialog';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { QueueRulesDialog } from './QueueRulesDialog';
 import { TagChecklist } from './TagChecklist';
 import { TagManagerDialog } from './TagManagerDialog';
 import { useAccounts } from './useAccounts';
 
 type OpenDialog =
-  'fanpage' | 'personal' | 'tags' | { delete: AccountRow } | { reconnect: AccountRow } | null;
+  | 'fanpage'
+  | 'personal'
+  | 'tags'
+  | { delete: AccountRow }
+  | { reconnect: AccountRow }
+  | { queue: AccountRow }
+  | null;
 
 export function AccountsPage(): React.JSX.Element {
   const { t } = useTranslation();
@@ -121,6 +128,7 @@ export function AccountsPage(): React.JSX.Element {
                   tags={data.tags}
                   onDelete={() => setDialog({ delete: account })}
                   onReconnect={() => setDialog({ reconnect: account })}
+                  onQueueRules={() => setDialog({ queue: account })}
                 />
               ))}
             </ul>
@@ -147,6 +155,9 @@ export function AccountsPage(): React.JSX.Element {
       {dialog === 'tags' && <TagManagerDialog data={data} onClose={closeDialog} />}
       {dialog !== null && typeof dialog === 'object' && 'reconnect' in dialog && (
         <AddFanpageDialog account={dialog.reconnect} onClose={closeDialog} />
+      )}
+      {dialog !== null && typeof dialog === 'object' && 'queue' in dialog && (
+        <QueueRulesDialog account={dialog.queue} onClose={closeDialog} />
       )}
       {dialog !== null && typeof dialog === 'object' && 'delete' in dialog && (
         <DeleteAccountDialog account={dialog.delete} onClose={closeDialog} />

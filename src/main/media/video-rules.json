@@ -1,0 +1,47 @@
+[
+  {
+    "id": "facebook-page-video",
+    "platform": "facebook",
+    "accountType": "page",
+    "postKind": "video",
+    "sourceUrl": "https://developers.facebook.com/docs/graph-api/reference/event/videos/",
+    "limits": {
+      "containers": ["mp4", "mov", "webm"],
+      "maxDurationSec": 2700,
+      "maxSizeBytes": 1879048192
+    }
+  },
+  {
+    "id": "instagram-business-reel",
+    "platform": "instagram",
+    "accountType": "business",
+    "postKind": "reel",
+    "sourceUrl": "https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media",
+    "limits": {
+      "containers": ["mp4", "mov"],
+      "videoCodecs": ["h264", "hevc"],
+      "audioCodecs": ["aac"],
+      "minDurationSec": 3,
+      "maxDurationSec": 900,
+      "maxSizeBytes": 314572800,
+      "minAspectRatio": 0.01,
+      "maxAspectRatio": 10,
+      "maxFps": 60
+    }
+  },
+  {
+    "id": "threads-profile-video",
+    "platform": "threads",
+    "accountType": "profile",
+    "postKind": "video",
+    "sourceUrl": "https://developers.facebook.com/documentation/threads/posts",
+    "limits": {
+      "containers": ["mp4", "mov"],
+      "videoCodecs": ["h264", "hevc"],
+      "audioCodecs": ["aac"],
+      "maxDurationSec": 300,
+      "maxSizeBytes": 1073741824,
+      "maxFps": 60
+    }
+  }
+]

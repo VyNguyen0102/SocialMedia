@@ -1,6 +1,6 @@
 # SOC-4: Phase 0: Base UI layout with sidebar, Settings sub-navigation and English/Vietnamese i18n
 
-- Status: Implemented on 2026-12-30, not committed or merged yet
+- Status: Implemented on 2026-12-30, on `main` since commit 7bd21b4
 - Depends on: [SOC-2](SOC-2.md)
 - Spec: v2 (draft)
 

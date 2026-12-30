@@ -84,3 +84,12 @@ export function contentLock(targets: { status: PostStatus }[]): 'publishing' | '
   const has = (status: PostStatus): boolean => targets.some((target) => target.status === status);
   return has('publishing') ? 'publishing' : has('posted') ? 'posted' : null;
 }
+
+const TITLE_MAX = 60;
+
+/** First line of the post, cut to a title. */
+export function titleText({ text, link }: { text: string; link: string }): string {
+  const line = text.trim().split('\n')[0] || link;
+  const characters = [...line];
+  return characters.length > TITLE_MAX ? `${characters.slice(0, TITLE_MAX).join('')}…` : line;
+}

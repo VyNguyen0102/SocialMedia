@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { MediaItem } from '../../shared/media/types';
-import { contentLock, countStatuses, isDraft, validatePost } from '../../shared/posts/rules';
+import {
+  contentLock,
+  countStatuses,
+  isDraft,
+  titleText,
+  validatePost,
+} from '../../shared/posts/rules';
 import type {
   DeletePostResult,
   Post,
@@ -36,13 +42,6 @@ export interface PostsServiceDeps {
 
 const NEEDS_ACCOUNT: PostStatus[] = ['scheduled', 'due', 'overdue', 'publishing'];
 const NEEDS_MEDIA: PostStatus[] = [...NEEDS_ACCOUNT, 'failed'];
-const TITLE_MAX = 60;
-
-function titleOf({ text, link }: Post): string {
-  const line = text.trim().split('\n')[0] || link;
-  const characters = [...line];
-  return characters.length > TITLE_MAX ? `${characters.slice(0, TITLE_MAX).join('')}…` : line;
-}
 
 export function createPostsService({ getDb, accounts, media }: PostsServiceDeps): PostsService {
   /** Reads all posts, or the ones that match a condition on posts.id. */
@@ -67,7 +66,9 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
     for (const { postId, ...item } of mediaRows) byId.get(postId)?.media.push(item);
     const targetRows = db
       .prepare<string[], PostTarget & { postId: string }>(
-        `SELECT post_id AS postId, id, account_id AS accountId, account_name AS accountName, status
+        `SELECT post_id AS postId, id, account_id AS accountId, account_name AS accountName, status,
+           scheduled_at AS scheduledAt, last_error AS lastError,
+           (SELECT type FROM accounts WHERE accounts.id = account_id) AS accountType
          FROM post_targets ${filter} ORDER BY rowid`,
       )
       .all(...params);
@@ -105,11 +106,13 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
     }
     if (locked) return;
     const insert = db.prepare(
-      'INSERT INTO post_targets (id, post_id, account_id, account_name) VALUES (?, ?, ?, ?)',
+      `INSERT INTO post_targets (id, post_id, account_id, account_name, updated_at)
+       VALUES (?, ?, ?, ?, ?)`,
     );
     for (const accountId of new Set(accountIds)) {
       if (before.some((target) => target.accountId === accountId)) continue;
-      insert.run(randomUUID(), postId, accountId, accounts.get(accountId).name);
+      const { name } = accounts.get(accountId);
+      insert.run(randomUUID(), postId, accountId, name, new Date().toISOString());
     }
   };
 
@@ -170,12 +173,12 @@ export function createPostsService({ getDb, accounts, media }: PostsServiceDeps)
             post.targets
               .filter(({ status }) => NEEDS_MEDIA.includes(status))
               .map(({ accountName, status }) => ({
-                postTitle: titleOf(post),
+                postTitle: titleText(post),
                 accountName,
                 status,
               })),
           ),
-          drafts: posts.filter((post) => isDraft(post.targets)).map(titleOf),
+          drafts: posts.filter((post) => isDraft(post.targets)).map(titleText),
         };
       },
       release({ id, originalName }: MediaItem) {

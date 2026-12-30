@@ -14,6 +14,7 @@ interface AccountItemProps {
   tags: Tag[];
   onDelete: () => void;
   onReconnect: () => void;
+  onQueueRules: () => void;
 }
 
 export function AccountItem({
@@ -21,6 +22,7 @@ export function AccountItem({
   tags,
   onDelete,
   onReconnect,
+  onQueueRules,
 }: AccountItemProps): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -108,6 +110,9 @@ export function AccountItem({
         <Menu label={t('tags.tags')}>
           <TagChecklist tags={tags} selected={account.tagIds} onToggle={setTag} />
         </Menu>
+        <button className="button" onClick={onQueueRules}>
+          {t('queue.button')}
+        </button>
         <button className="button" onClick={onDelete}>
           {t('common.delete')}
         </button>

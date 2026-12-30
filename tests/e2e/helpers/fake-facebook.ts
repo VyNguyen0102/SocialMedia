@@ -10,6 +10,9 @@ const PIXEL = Buffer.from(
 /** Local stand-in for Facebook's login pages and Graph API. */
 export async function startFakeFacebook() {
   let deny = false;
+  let home: string | { redirect: string } | null = null;
+  /** Bodies of the posts that were published. */
+  const published: string[] = [];
   /** Graph error code for page checks; 0 means the page is fine. */
   let pageError = 0;
   const server = createServer((request, response) => {
@@ -23,6 +26,9 @@ export async function startFakeFacebook() {
     const cookie = { 'Set-Cookie': 'c_user=1000; Max-Age=86400; Path=/' };
 
     const path = url.pathname.replace(/^\/v\d+\.\d/, '');
+    if (path === '/' && home !== null) {
+      return typeof home === 'string' ? html(home, cookie) : redirect(home.redirect, cookie);
+    }
     if (path === '/login') {
       return html(`<h1>Fake login</h1><a href="/do-login">Log in</a>
         <a href="/do-checkpoint">Need check</a><a href="/other" target="_blank">New tab</a>`);
@@ -50,6 +56,16 @@ export async function startFakeFacebook() {
     if (path === '/avatar.png') {
       return response.writeHead(200, { 'Content-Type': 'image/png' }).end(PIXEL);
     }
+    if (request.method === 'POST' && path === '/1/feed') {
+      const chunks: Buffer[] = [];
+      request.on('data', (chunk: Buffer) => chunks.push(chunk));
+      request.on('end', () => {
+        published.push(Buffer.concat(chunks).toString());
+        json({ id: '1_100' });
+      });
+      return;
+    }
+    if (path === '/1_100') return json({ permalink_url: 'https://www.facebook.com/1/posts/100' });
     if (/^\/\d+$/.test(path)) {
       if (pageError === 0) return json({ id: path.slice(1) });
       response.statusCode = 400;
@@ -71,6 +87,9 @@ export async function startFakeFacebook() {
         cookieDomain: '127.0.0.1',
       }),
     },
+    published,
+    /** Start page of personal profiles, or where it redirects to. */
+    setHome: (page: string | { redirect: string }) => (home = page),
     denyLogin: () => (deny = true),
     failPages: (code: number) => (pageError = code),
     stop: () => {

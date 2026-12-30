@@ -1,6 +1,6 @@
 # SOC-11: Phase 2: Multi-session browser with tabs and side-by-side panes
 
-- Status: Implemented on 2026-12-30, not committed or merged yet
+- Status: Implemented on 2026-12-30, on `main` since commit 7bd21b4
 - Depends on: [SOC-9](SOC-9.md)
 - Spec: v1 (draft)
 

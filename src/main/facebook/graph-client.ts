@@ -1,7 +1,10 @@
 import type { FacebookPage } from '../../shared/facebook/types';
 import type { GraphConfig } from './graph-config';
 
-export type Fetch = (url: string, init?: { signal?: AbortSignal }) => Promise<Response>;
+export type Fetch = (
+  url: string,
+  init?: { method?: string; body?: FormData; signal?: AbortSignal },
+) => Promise<Response>;
 
 export interface PageWithToken extends FacebookPage {
   token: string;

@@ -1,8 +1,15 @@
 # SOC-30: Phase 6: Content calendar with drag and drop
 
-- Status: Todo
+- Status: Implemented on 2026-12-30, on `main`
 - Depends on: [SOC-27](SOC-27.md)
 - Spec: v1 (draft)
+
+## Implementation notes
+
+These replace the matching parts of the spec below.
+
+- **Drafts** are listed beside the calendar and can be dragged onto it.
+- **Times** are shown as 24-hour times so that the title fits in a day.
 
 ## Description
 

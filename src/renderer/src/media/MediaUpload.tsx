@@ -59,7 +59,7 @@ export function UploadButton({
         type="file"
         multiple
         hidden
-        accept="image/jpeg,image/png,image/webp,image/gif"
+        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm"
         data-testid="media-file-input"
         onChange={(event) => {
           if (event.target.files) onFiles(event.target.files);

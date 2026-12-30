@@ -1,8 +1,16 @@
 # SOC-24: Phase 5: Video upload and per-platform format, length and size checks
 
-- Status: Todo
+- Status: Implemented on 2026-12-30, on `main`
 - Depends on: [SOC-13](SOC-13.md), [SOC-14](SOC-14.md)
 - Spec: v2 (draft)
+
+## Implementation notes
+
+These replace the matching parts of the spec below.
+
+- **Tools.** `ffmpeg-static` and `ffprobe-static` read videos and make posters. ffprobe-static's darwin arm64 file is really x86_64, so Apple Silicon needs Rosetta (see SOC-5).
+- **Page limits.** Meta's page-videos reference states no limits, so the values 1.75 GB and 45 minutes come from its Event Videos page. They are in `src/main/media/video-rules.json`.
+- **Packaging (AC-13)** is left to SOC-5: the two programs must be unpacked from the asar file. `unpackedPath` already expects that.
 
 ## Description
 

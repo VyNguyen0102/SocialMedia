@@ -27,6 +27,13 @@ export interface SettingValues {
   'facebook.graphVersion': string;
   /** Open tabs of the account browser. */
   'browser.tabs': TabsState;
+  'scheduler.paused': boolean;
+  /** The user knows that closing the window does not quit the app. */
+  'ui.trayNoticeShown': boolean;
+  'telegram.enabled': boolean;
+  'telegram.chatId': string;
+  /** Empty means the system's proxy. */
+  'telegram.proxyUrl': string;
 }
 
 export type SettingKey = keyof SettingValues;
@@ -43,6 +50,8 @@ function matches(pattern: RegExp): (value: unknown) => value is string {
     typeof value === 'string' && (value === '' || pattern.test(value));
 }
 
+const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
+
 export const SETTINGS_SCHEMA: { [K in SettingKey]: SettingDefinition<SettingValue<K>> } = {
   'ui.language': {
     validate: (value): value is UiLanguage => value === 'en' || value === 'vi',
@@ -52,6 +61,14 @@ export const SETTINGS_SCHEMA: { [K in SettingKey]: SettingDefinition<SettingValu
   'facebook.appId': { validate: matches(/^\d{5,20}$/), default: '' },
   'facebook.graphVersion': { validate: matches(/^v\d{2}\.\d$/), default: '' },
   'browser.tabs': { validate: isTabsState, default: NO_TABS },
+  'scheduler.paused': { validate: isBoolean, default: false },
+  'ui.trayNoticeShown': { validate: isBoolean, default: false },
+  'telegram.enabled': { validate: isBoolean, default: false },
+  'telegram.chatId': { validate: matches(/^(-?\d{1,20}|@\w{5,32})$/), default: '' },
+  'telegram.proxyUrl': {
+    validate: matches(/^(https?|socks5):\/\/[^\s/@]+:\d{1,5}$/),
+    default: '',
+  },
 };
 
 export function isSettingKey(key: unknown): key is SettingKey {

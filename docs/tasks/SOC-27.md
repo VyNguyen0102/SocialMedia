@@ -1,8 +1,15 @@
 # SOC-27: Phase 6: Scheduling core (status machine, queue rules, retry, error log)
 
-- Status: Todo
+- Status: Implemented on 2026-12-30, on `main`
 - Depends on: [SOC-6](SOC-6.md), [SOC-14](SOC-14.md)
 - Spec: v1 (draft)
+
+## Implementation notes
+
+These replace the matching parts of the spec below.
+
+- **Code.** Rules in `src/shared/scheduler/` (`status.ts`, `slots.ts`), storage in `src/main/scheduler/targets.ts`, migration `007_scheduler.sql`.
+- **Limits per account** are edited with 'Posting limits' in the account list.
 
 ## Description
 

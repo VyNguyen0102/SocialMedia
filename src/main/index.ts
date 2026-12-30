@@ -1,6 +1,19 @@
 import { join } from 'node:path';
-import { app, BrowserWindow, ipcMain, net, protocol, safeStorage, session, shell } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  clipboard,
+  ipcMain,
+  net,
+  powerMonitor,
+  protocol,
+  safeStorage,
+  session,
+  shell,
+} from 'electron';
+import type { Account } from '../shared/accounts/types';
 import { APP_SECRET_NAME } from '../shared/facebook/types';
+import { checkVideos, violationMessage, type VideoViolation } from '../shared/media/video-rules';
 import { APP_SECRET_OWNER_ID } from '../shared/secrets/types';
 import { createAccountDeletion } from './accounts/deletion';
 import { createAccountHandlers } from './accounts/handlers';
@@ -17,6 +30,11 @@ import {
   removeAvatar,
   saveAvatar,
 } from './avatars';
+import { createFallbackFolders } from './assisted/fallback';
+import { createAssistedHandlers } from './assisted/handlers';
+import { createPage } from './assisted/page';
+import { loadSelectors } from './assisted/selectors';
+import { createAssistedService } from './assisted/service';
 import { createBrowserHandlers } from './browser/handlers';
 import { createBrowserService } from './browser/service';
 import { bundledMigrations } from './db/bundled-migrations';
@@ -26,6 +44,8 @@ import { createFacebookConnect, pageTokenName } from './facebook/connect';
 import { createGraphClient } from './facebook/graph-client';
 import { getFacebookEndpoints, getGraphConfig } from './facebook/graph-config';
 import { createFacebookHandlers } from './facebook/handlers';
+import { createFacebookPublisher } from './facebook/publisher';
+import { createMainI18n } from './i18n';
 import { runLoginWindow } from './facebook/login-window';
 import { sendEvent } from './ipc/events';
 import { createAppHandlers } from './ipc/handlers';
@@ -35,14 +55,26 @@ import { createLogHandlers } from './logging/handlers';
 import { createLogger, type AppLogger } from './logging/logger';
 import { createMediaHandlers } from './media/handlers';
 import { MEDIA_SCHEME, serveMedia } from './media/protocol';
+import { loadVideoRules } from './media/video-rules';
 import { createMediaService } from './media/service';
 import { createPostsHandlers } from './posts/handlers';
+import { resolveContent, type PostContent } from './posts/resolve-content';
 import { createPostsService } from './posts/service';
+import { createSchedulerHandlers } from './scheduler/handlers';
+import { createNotifyHandlers } from './notify/handlers';
+import { createProxyFetch } from './notify/proxy-fetch';
+import { createTelegramNotifier } from './notify/telegram';
+import { TELEGRAM_TOKEN_NAME } from '../shared/notify/types';
+import { createReminder } from './scheduler/reminder';
+import { createScheduler } from './scheduler/runtime';
+import { createStatusView } from './scheduler/status-view';
+import { createTargetsRepository } from './scheduler/targets';
 import { createSecretHandlers } from './secrets/handlers';
 import { createSecretStore, SecretUnreadableError } from './secrets/store';
 import { createSettingsHandlers } from './settings/handlers';
 import { createSettingsRepository } from './settings/repository';
 import { createStartupErrorWindow } from './startup-error-window';
+import { createTray } from './tray';
 import { userDataOverride } from './user-data';
 import { mainWindowOptions } from './window';
 
@@ -124,7 +156,12 @@ async function start(): Promise<void> {
 
   const getDb = (): Db => db;
   const notify = (
-    event: 'accounts:changed' | 'media:changed' | 'posts:changed' | 'browser:changed',
+    event:
+      | 'accounts:changed'
+      | 'media:changed'
+      | 'posts:changed'
+      | 'browser:changed'
+      | 'assisted:changed',
   ): void => {
     if (mainWindow) sendEvent(mainWindow.webContents, event, null);
   };
@@ -142,16 +179,17 @@ async function start(): Promise<void> {
   const accounts = createAccountsRepository(getDb);
   const graphConfig = () => getGraphConfig(settings, endpoints);
   const createClient = () => createGraphClient(graphConfig(), (url, init) => net.fetch(url, init));
+  const getPageToken = ({ id, externalId }: Account): string | null => {
+    try {
+      return secrets.getSecret('account', id, pageTokenName(externalId ?? ''));
+    } catch (err) {
+      if (err instanceof SecretUnreadableError) return null;
+      throw err;
+    }
+  };
   const health = createHealthService({
     accounts,
-    getPageToken: ({ id, externalId }) => {
-      try {
-        return secrets.getSecret('account', id, pageTokenName(externalId ?? ''));
-      } catch (err) {
-        if (err instanceof SecretUnreadableError) return null;
-        throw err;
-      }
-    },
+    getPageToken,
     checkPage: (pageId, token) => createClient().checkPage(pageId, token),
     getLoginUser: async (partition) =>
       (await findLoginCookie(session.fromPartition(partition), endpoints.cookieDomain))?.value ??
@@ -172,7 +210,10 @@ async function start(): Promise<void> {
     settings,
     homeUrl: new URL('/', endpoints.loginUrl).href,
     onChanged: () => notify('browser:changed'),
-    onClosed: (accountId) => void health.checkAccount(accountId),
+    onClosed: (accountId) => {
+      assisted.tabClosed(accountId);
+      void health.checkAccount(accountId);
+    },
   });
   app.on('before-quit', () => {
     void personalLogin.flush();
@@ -208,8 +249,108 @@ async function start(): Promise<void> {
   media.setUsageProvider(posts.mediaUsage);
   deletion.addHook(posts.accountDeleteHook);
 
+  const videoRules = loadVideoRules(
+    app.isPackaged ? undefined : process.env['SMM_VIDEO_RULES_PATH'],
+  );
+  const contentOf = (postId: string, account: Account): PostContent =>
+    resolveContent(posts.get(postId), account, media);
+  const videoErrors = (account: Account, content: PostContent): VideoViolation[] =>
+    checkVideos(content.media, account, videoRules).filter(({ severity }) => severity === 'error');
+  const targets = createTargetsRepository({
+    getDb,
+    accounts,
+    checkVideo: ({ accountId, postId }) => {
+      const account = accounts.get(accountId ?? '');
+      return videoErrors(account, contentOf(postId, account));
+    },
+  });
+  const publishToPage = createFacebookPublisher({
+    getConfig: graphConfig,
+    fetch: (url, init) => net.fetch(url, init),
+    getPageToken,
+    onTokenExpired: (accountId) => {
+      accounts.recordCheck(accountId, 'token_expired', 'TOKEN_EXPIRED');
+      notifyAccountsChanged();
+    },
+    mediaFolder,
+    checkContent: (account, content) =>
+      videoErrors(account, content).map(violationMessage).join('; ') || null,
+  });
+  const folders = createFallbackFolders(join(app.getPath('temp'), 'smm-assisted'));
+  const testTimeout = app.isPackaged ? undefined : process.env['SMM_ASSISTED_TIMEOUT_MS'];
+  const assisted = createAssistedService({
+    ...{ targets, accounts, folders, mediaFolder, getContent: contentOf },
+    openPage: (accountId) => {
+      const contents = browser.openHome(accountId);
+      return { page: createPage(contents), getUrl: () => contents.getURL() };
+    },
+    showPage: (accountId) => {
+      browser.open(accountId);
+      if (mainWindow) {
+        sendEvent(mainWindow.webContents, 'app:navigate', { path: '/accounts/browser' });
+      }
+    },
+    loadSelectors: () => loadSelectors(join(app.getPath('userData'), 'assisted-selectors.json')),
+    copyText: (text) => clipboard.writeText(text),
+    openFolder: (path) => void shell.openPath(path),
+    setAccountStatus: (accountId, status) => {
+      accounts.setStatus(accountId, status);
+      notifyAccountsChanged();
+    },
+    onChanged: () => {
+      notify('assisted:changed');
+      notify('posts:changed');
+    },
+    ...(testTimeout && { timeoutMs: Number(testTimeout) }),
+  });
+  const mainI18n = createMainI18n(settings);
+  const openWindow = (): void => {
+    if (mainWindow) focusExistingWindow();
+    else openMainWindow();
+  };
+  const remind = createReminder(mainI18n, (targetId) => {
+    openWindow();
+    try {
+      assisted.start(targetId);
+    } catch (err) {
+      logger.warn(`Could not open a due post: ${String(err)}`);
+      if (mainWindow) sendEvent(mainWindow.webContents, 'app:navigate', { path: '/posts/waiting' });
+    }
+  });
+  const testTelegram = app.isPackaged ? undefined : process.env['SMM_TEST_TELEGRAM'];
+  const telegram = createTelegramNotifier({
+    settings,
+    getToken: () => secrets.getSecret('app', APP_SECRET_OWNER_ID, TELEGRAM_TOKEN_NAME),
+    i18n: mainI18n,
+    fetch: createProxyFetch(() => settings.get('telegram.proxyUrl')),
+    ...(testTelegram && { baseUrl: testTelegram }),
+  });
+  const isPaused = (): boolean => settings.get('scheduler.paused');
+  const scheduler = createScheduler({
+    targets,
+    accounts,
+    publish: ({ postId }, account) => publishToPage(account, contentOf(postId, account)),
+    onDue: (target) => {
+      remind(target);
+      telegram.postDue(target, posts.get(target.postId).text);
+    },
+    onFailed: (target, message) => {
+      logger.error(`Post for ${target.accountName} failed: ${message}`);
+      telegram.postFailed(target, message);
+    },
+    onChanged: () => notify('posts:changed'),
+    isPaused,
+  });
+  settings.onChange((key) => {
+    if (key !== 'scheduler.paused') return;
+    notify('posts:changed');
+    scheduler.tick();
+  });
+
   registerAvatarProtocol();
-  protocol.handle('media', (request) => serveMedia(mediaFolder, request.url));
+  protocol.handle('media', (request) =>
+    serveMedia(mediaFolder, request.url, request.headers.get('range')),
+  );
   registerIpcHandlers(ipcMain, {
     ...createAppHandlers(app),
     ...createSettingsHandlers(settings),
@@ -226,17 +367,42 @@ async function start(): Promise<void> {
     }),
     ...createBrowserHandlers(browser),
     ...createFacebookHandlers(facebook, (url) => shell.openExternal(url), notifyAccountsChanged),
-    ...createMediaHandlers(media, () => notify('media:changed')),
-    ...createPostsHandlers(posts, () => notify('posts:changed')),
+    ...createMediaHandlers(media, videoRules, () => notify('media:changed')),
+    ...createPostsHandlers(posts, (savedId) => {
+      if (savedId !== undefined) targets.recheck(savedId);
+      notify('posts:changed');
+    }),
+    ...createNotifyHandlers(telegram),
+    ...createAssistedHandlers(assisted, () => shell.openPath(app.getPath('userData'))),
+    ...createSchedulerHandlers({
+      ...{ targets, accounts, posts, scheduler, settings },
+      view: createStatusView({ getDb, targets, accounts, isPaused }),
+      openExternal: (url) => shell.openExternal(url),
+      onChanged: () => notify('posts:changed'),
+    }),
   });
-  browser.attach(createMainWindow());
+  const tray = createTray(settings, mainI18n, openWindow);
+  const openMainWindow = (): void => {
+    const win = createMainWindow();
+    browser.attach(win);
+    tray.keepRunning(win);
+  };
+  openMainWindow();
+  scheduler.start();
+  void folders.cleanUp((name) => {
+    try {
+      return targets.get(name).status !== 'publishing';
+    } catch {
+      return false; // From another copy of the app.
+    }
+  });
+  powerMonitor.on('resume', () => scheduler.tick());
+  app.on('will-quit', () => scheduler.stop());
   // Tests with prepared statuses turn the first check off.
   if (app.isPackaged || !process.env['SMM_TEST_NO_AUTO_CHECK']) health.start();
   app.on('will-quit', () => health.stop());
 
-  app.on('activate', () => {
-    if (!mainWindow) browser.attach(createMainWindow());
-  });
+  app.on('activate', openWindow);
 }
 
 // The single-instance lock is keyed to userData, so the override comes first.
