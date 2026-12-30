@@ -42,6 +42,12 @@ export function GenerateImagesDialog({
       }),
     [session],
   );
+  useEffect(
+    () => () => {
+      void call('images:close', { session }).catch(() => undefined);
+    },
+    [session],
+  );
   const close = (): void => {
     void call('images:close', { session });
     onClose();

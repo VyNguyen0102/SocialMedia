@@ -85,6 +85,11 @@ export function CalendarPage(): React.JSX.Element {
   ).toISOString();
   const items = useItems(from, to);
 
+  const weekRef = useCallback((element: HTMLDivElement | null) => {
+    // Opens at the time when posts usually start.
+    if (element && element.scrollTop === 0) element.scrollTop = 7 * HOUR_PX;
+  }, []);
+
   const accountOf = (id: string | null): AccountRow | undefined =>
     accounts.find((account) => account.id === id);
   const isShown = (id: string | null): boolean =>
@@ -232,13 +237,7 @@ export function CalendarPage(): React.JSX.Element {
             ))}
           </div>
         ) : (
-          <div
-            className="week"
-            ref={(element) => {
-              // Opens at the time when posts usually start.
-              if (element && element.scrollTop === 0) element.scrollTop = 7 * HOUR_PX;
-            }}
-          >
+          <div className="week" ref={weekRef}>
             <div className="week-hours">
               <div className="week-head" />
               {HOURS.map((hour) => (

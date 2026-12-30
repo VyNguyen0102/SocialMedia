@@ -161,11 +161,33 @@ export function createVideoJobs({
       if ('data' in result) {
         await writeFile(path, result.data);
       } else {
-        const response = await fetch(result.url, {
-          headers: adapter.headersFor(result.url),
-          signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
-        });
-        if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+        const signal = AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS);
+        let currentUrl = result.url;
+        let response: Response | null = null;
+        for (let hops = 0; hops < 6; hops++) {
+          if (
+            !URL.canParse(currentUrl) ||
+            !['http:', 'https:'].includes(new URL(currentUrl).protocol)
+          ) {
+            throw new Error('Unsupported video download URL');
+          }
+          const next = await fetch(currentUrl, {
+            headers: adapter.headersFor(currentUrl),
+            redirect: 'manual',
+            signal,
+          });
+          if (next.status >= 300 && next.status < 400) {
+            const location = next.headers.get('location');
+            if (!location) throw new Error(`HTTP ${next.status}`);
+            currentUrl = new URL(location, currentUrl).href;
+            continue;
+          }
+          response = next;
+          break;
+        }
+        if (!response || !response.ok || !response.body) {
+          throw new Error(`HTTP ${response?.status ?? 'redirect'}`);
+        }
         await pipeline(
           Readable.fromWeb(response.body as ReadableStream<Uint8Array>),
           createWriteStream(path),

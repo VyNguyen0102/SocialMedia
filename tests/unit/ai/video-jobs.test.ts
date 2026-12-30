@@ -138,6 +138,26 @@ it('Gemini: runs in the background and sends the key to its own host only', asyn
   expect(t.sent.at(-1)).toMatchObject({ url: VIDEO, headers: {} });
 });
 
+it('Gemini: follows a redirect without the key', async () => {
+  const t = setup('gemini', ({ method, url }) => {
+    if (method === 'POST') return json({ id: 'i1', status: 'in_progress' });
+    if (url === 'http://ai.test/file') {
+      return new Response(null, { status: 302, headers: { location: VIDEO } });
+    }
+    if (url === VIDEO) return new Response('video');
+    const content = [{ type: 'video', uri: 'http://ai.test/file' }];
+    return json({ status: 'completed', steps: [{ type: 'model_output', content }] });
+  });
+  const id = await t.add();
+  await t.jobs.tick();
+  expect(t.job(id)?.status).toBe('succeeded');
+  expect(t.sent.slice(-2)).toMatchObject([
+    { url: 'http://ai.test/file', headers: { 'x-goog-api-key': 'test-key-1' } },
+    { url: VIDEO },
+  ]);
+  expect(t.sent.at(-1)?.headers).toEqual({});
+});
+
 it('TC-6, 7: goes on after a restart without sending the job again', async () => {
   let state: object = { status: 'processing' };
   const t = setup(

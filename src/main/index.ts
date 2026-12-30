@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   app,
   BrowserWindow,
@@ -101,6 +102,7 @@ import { resolveContent, type PostContent } from './posts/resolve-content';
 import { createPostsService } from './posts/service';
 import { createSchedulerHandlers } from './scheduler/handlers';
 import { createNotifyHandlers } from './notify/handlers';
+import { netFetch } from './ai/net-fetch';
 import { createProxyFetch } from './notify/proxy-fetch';
 import { createTelegramNotifier } from './notify/telegram';
 import { TELEGRAM_TOKEN_NAME } from '../shared/notify/types';
@@ -132,12 +134,24 @@ function createMainWindow(): BrowserWindow {
   const win = new BrowserWindow(mainWindowOptions());
   setMainWindow(win);
 
+  const devUrl = process.env['ELECTRON_RENDERER_URL'];
+  const devOrigin =
+    !app.isPackaged && devUrl && URL.canParse(devUrl) ? new URL(devUrl).origin : null;
+  const prodIndex = pathToFileURL(join(__dirname, '../renderer/index.html')).href;
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event, url) => {
+    const allowed =
+      devOrigin !== null
+        ? URL.canParse(url) && new URL(url).origin === devOrigin
+        : url === prodIndex || url.startsWith(`${prodIndex}#`);
+    if (!allowed) event.preventDefault();
+  });
+
   win.once('ready-to-show', () => win.show());
   win.webContents.on('did-finish-load', () => {
     sendEvent(win.webContents, 'app:ready', { version: app.getVersion() });
   });
 
-  const devUrl = process.env['ELECTRON_RENDERER_URL'];
   if (!app.isPackaged && devUrl) {
     void win.loadURL(devUrl);
   } else {
@@ -221,7 +235,7 @@ async function start(): Promise<void> {
   secrets.onChange(updateKnownSecrets);
   updateKnownSecrets();
   const ai = createAiRegistry(getDb, secrets);
-  const aiFetch: AiFetch = (url, init) => net.fetch(url, init);
+  const aiFetch: AiFetch = netFetch;
   const endpoints = getFacebookEndpoints(app.isPackaged);
 
   const accounts = createAccountsRepository(getDb);
@@ -421,8 +435,8 @@ async function start(): Promise<void> {
   const testTimeout = app.isPackaged ? undefined : process.env['SMM_ASSISTED_TIMEOUT_MS'];
   const assisted = createAssistedService({
     ...{ targets, accounts, folders, mediaFolder, getContent: contentOf },
-    openPage: (accountId) => {
-      const contents = browser.openHome(accountId);
+    openPage: async (accountId) => {
+      const contents = await browser.openHome(accountId);
       return { page: createPage(contents), getUrl: () => contents.getURL() };
     },
     showPage: (accountId) => {

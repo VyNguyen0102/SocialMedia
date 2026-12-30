@@ -79,9 +79,11 @@ function geminiVideos(fetch: AiFetch, config: AiProviderConfig): VideoAdapter {
       if (video?.uri) return { url: video.uri };
       return video?.data ? { data: Buffer.from(video.data, 'base64') } : null;
     },
-    // The key must not go to any other host.
+    // The key must not go to any other origin (scheme + host + port).
     headersFor: (url): Record<string, string> =>
-      new URL(url).host === new URL(base).host ? { 'x-goog-api-key': key } : {},
+      URL.canParse(url) && URL.canParse(base) && new URL(url).origin === new URL(base).origin
+        ? { 'x-goog-api-key': key }
+        : {},
   };
 }
 

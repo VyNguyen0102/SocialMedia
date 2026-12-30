@@ -81,3 +81,19 @@ it('TC-5: sends nothing while turned off', async () => {
   await vi.runAllTimersAsync();
   expect(sent).toHaveLength(0);
 });
+
+it('scrubs URL-encoded bot tokens from thrown fetch errors', async () => {
+  const token = '123456:fake-secret-token';
+  const telegram = createTelegramNotifier({
+    settings: {
+      get: ((key: string) => (key === 'telegram.chatId' ? '1' : true)) as never,
+    },
+    getToken: () => token,
+    i18n: { t: ((key: string) => key) as never, getLanguage: () => 'en' },
+    fetch: (url) => Promise.reject(new Error(`Failed to fetch ${url}`)),
+  });
+  const message = await telegram.sendTest();
+  expect(message).not.toContain('123456');
+  expect(message).not.toContain('fake-secret-token');
+  expect(message).toContain('/bot***/sendMessage');
+});

@@ -38,7 +38,7 @@ export function dialogUrl(
 
 /** Returns null if the URL is not the redirect that ends the login. */
 export function readRedirect(url: string, redirectUrl: string, state: string): LoginOutcome | null {
-  if (!URL.canParse(url)) return null;
+  if (!URL.canParse(url) || !URL.canParse(redirectUrl)) return null;
   const target = new URL(url);
   const redirect = new URL(redirectUrl);
   if (target.origin !== redirect.origin || target.pathname !== redirect.pathname) return null;

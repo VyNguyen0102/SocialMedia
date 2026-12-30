@@ -51,7 +51,11 @@ export async function startFakeAi(video?: Buffer) {
       }
       if (path === '/v1/models/owner/video/predictions') return json({ id: 'p1' });
       if (path === '/v1/predictions/p1') return json(state.prediction);
-      if (path === '/result.mp4') return response.writeHead(200).end(video);
+      // Real providers send the browser on to their storage.
+      if (path === '/result.mp4') {
+        return response.writeHead(302, { Location: '/stored.mp4' }).end();
+      }
+      if (path === '/stored.mp4') return response.writeHead(200).end(video);
       return json({}, path === '/v1/predictions/p1/cancel' ? 200 : 404);
     });
   });

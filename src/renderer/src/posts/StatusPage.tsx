@@ -94,16 +94,24 @@ function RowActions({
 export function StatusPage(): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const [filter, setFilter] = useState<StatusFilter>('all');
-  const [offset, setOffset] = useState(0);
+  const [rawOffset, setOffset] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const accounts = useAccounts()?.accounts ?? [];
   const paused = useLiveData('scheduler:get', 'posts:changed')?.paused ?? false;
-  const load = useCallback(() => call('targets:list', { filter, offset }), [filter, offset]);
+  const load = useCallback(
+    () => call('targets:list', { filter, offset: rawOffset }),
+    [filter, rawOffset],
+  );
   const page = useLiveQuery(load, 'posts:changed');
 
   const total = page?.counts[filter] ?? 0;
+  const offset =
+    page && rawOffset > 0 && rawOffset >= total
+      ? Math.max(0, Math.floor((total - 1) / STATUS_PAGE_SIZE) * STATUS_PAGE_SIZE)
+      : rawOffset;
+  if (offset !== rawOffset) setOffset(offset);
   const run = async (action: () => Promise<void>): Promise<void> => {
     setError(null);
     try {

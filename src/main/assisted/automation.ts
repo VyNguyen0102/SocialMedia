@@ -38,16 +38,22 @@ export async function fill(
 ): Promise<boolean> {
   if (text === '') return true;
   const box = `${findScript(selectors.composerTextbox)}[0]`;
-  await page.evaluate(`((box, text) => {
+  const pasted = await page.evaluate(`((box, text) => {
+    if (!box) return false;
     box.focus();
     const data = new DataTransfer();
     data.setData('text/plain', text);
     box.dispatchEvent(
       new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
     );
+    return true;
   })(${box}, ${JSON.stringify(text)})`);
+  if (!pasted) return false;
   return waitUntil(
-    async () => normalize(String(await page.evaluate(`${box}.innerText`))) === normalize(text),
+    async () => {
+      const textValue = await page.evaluate(`(${box})?.innerText`);
+      return typeof textValue === 'string' && normalize(textValue) === normalize(text);
+    },
     { ...options, timeoutMs: Math.min(options.timeoutMs, READ_BACK_MS) },
   );
 }

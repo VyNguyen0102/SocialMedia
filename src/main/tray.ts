@@ -44,9 +44,12 @@ export function createTray(
   return {
     keepRunning(win) {
       const hide = (): void => {
+        if (quitting || win.isDestroyed()) return;
         if (!win.isFullScreen()) return win.hide();
         // Hiding a full-screen window leaves an empty space on macOS.
-        win.once('leave-full-screen', () => win.hide());
+        win.once('leave-full-screen', () => {
+          if (!quitting && !win.isDestroyed()) win.hide();
+        });
         win.setFullScreen(false);
       };
       win.on('close', (event) => {

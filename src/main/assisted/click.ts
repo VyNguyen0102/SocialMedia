@@ -15,7 +15,14 @@ export async function click(page: Page, selectors: Selectors, key: string): Prom
   const forbidden = selectors.postButton.map(({ css }) => css);
   const clicked = await page.evaluate(`((element, forbidden) => {
     if (!element) return 'missing';
-    if (element.type === 'submit' || forbidden.some((css) => element.closest(css))) return 'forbidden';
+    const isForbidden = (css) => {
+      try {
+        return Boolean(element.closest(css));
+      } catch {
+        return true;
+      }
+    };
+    if (element.type === 'submit' || forbidden.some(isForbidden)) return 'forbidden';
     element.click();
     return 'clicked';
   })(${findScript(selectors[key as SelectorKey])}[0], ${JSON.stringify(forbidden)})`);

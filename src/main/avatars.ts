@@ -26,14 +26,42 @@ export function avatarUrl({ avatarPath }: Account): string | null {
   return name ? `${SCHEME}://file/${name}` : null;
 }
 
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+
 /** Downloads a picture and returns its path relative to userData. */
 export async function saveAvatar(accountId: string, url: string): Promise<string> {
+  if (!URL.canParse(url)) throw new Error('Invalid avatar URL');
+  const { protocol: scheme } = new URL(url);
+  if (scheme !== 'https:' && scheme !== 'http:') throw new Error('Unsupported avatar URL scheme');
   const response = await net.fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const contentLength = Number(response.headers.get('content-length'));
+  if (Number.isFinite(contentLength) && contentLength > MAX_AVATAR_BYTES) {
+    throw new Error('Avatar too large');
+  }
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  if (response.body) {
+    const reader = response.body.getReader();
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_AVATAR_BYTES) {
+          await reader.cancel();
+          throw new Error('Avatar too large');
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
   const avatarPath = `avatars/${accountId}.jpg`;
   const file = avatarFile(avatarPath);
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, Buffer.from(await response.arrayBuffer()));
+  await writeFile(file, Buffer.concat(chunks));
   return avatarPath;
 }
 

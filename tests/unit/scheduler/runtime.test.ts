@@ -151,4 +151,13 @@ describe('scheduler', () => {
     t.scheduler.stop();
     expect(t.row(id)).toMatchObject({ status: 'due', assisted_from_status: null });
   });
+
+  it('postNow on an overdue personal target stays due on the next tick', () => {
+    const t = setup();
+    const id = t.target(t.account('Me', 'personal'), 'overdue', t.minutes(-25 * 60));
+    t.scheduler.postNow(id);
+    expect(t.targets.get(id).status).toBe('due');
+    t.scheduler.tick();
+    expect(t.targets.get(id).status).toBe('due');
+  });
 });

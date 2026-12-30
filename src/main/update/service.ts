@@ -54,6 +54,7 @@ export function createUpdateService(deps: UpdateServiceDeps): UpdateService {
   let announced: string | null = null;
   let warned = false;
   let timer: NodeJS.Timeout | undefined;
+  let applyToken = 0;
 
   const change = (next: Partial<UpdateState>): void => {
     state = { ...state, ...next };
@@ -71,6 +72,7 @@ export function createUpdateService(deps: UpdateServiceDeps): UpdateService {
     if (!warned) warn(`Update check failed: ${String(err).split('\n', 1)[0]}`);
     warned = true;
     if (state.restart === 'waiting') {
+      applyToken += 1;
       holdPosts(false);
       change({ restart: null });
     }
@@ -112,12 +114,14 @@ export function createUpdateService(deps: UpdateServiceDeps): UpdateService {
       if (!updater || state.checking) return;
       change({ checking: true, result: null });
       await run();
+      if (state.checking) change({ checking: false, result: state.result ?? 'failed' });
     },
     async apply() {
       const { banner, version } = state;
       if (banner === 'available') return openExternal(`${RELEASES_URL}/tag/v${version}`);
       if (banner !== 'ready' || state.restart === 'waiting') return;
       if (isBusy()) return change({ restart: 'busy' });
+      const token = ++applyToken;
       change({ restart: 'waiting' });
       holdPosts(true);
       let timeout: NodeJS.Timeout | undefined;
@@ -128,10 +132,17 @@ export function createUpdateService(deps: UpdateServiceDeps): UpdateService {
         }),
       ]);
       clearTimeout(timeout);
+      if (token !== applyToken) return;
       if (inTime && !isBusy()) return updater?.quitAndInstall();
       holdPosts(false);
       change({ restart: 'busy' });
     },
-    dismiss: () => change({ banner: null, restart: null }),
+    dismiss() {
+      if (state.restart === 'waiting') {
+        applyToken += 1;
+        holdPosts(false);
+      }
+      change({ banner: null, restart: null });
+    },
   };
 }

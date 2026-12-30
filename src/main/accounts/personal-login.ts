@@ -54,11 +54,18 @@ export function createPersonalLogin(
   onUnfinished: (accountId: string) => void,
 ): PersonalLogin {
   const windows = new Map<string, BrowserWindow>();
-  const sessions = new Set<Session>();
+  const sessions = new Map<string, Session>();
+  const ALLOWED_PERMISSIONS = ['fullscreen', 'clipboard-sanitized-write'];
 
   const openWindow = (account: Account, partition: string): void => {
     const accountSession = session.fromPartition(partition);
-    sessions.add(accountSession);
+    accountSession.setPermissionRequestHandler((_contents, permission, allow) =>
+      allow(ALLOWED_PERMISSIONS.includes(permission)),
+    );
+    accountSession.setPermissionCheckHandler((_contents, permission) =>
+      ALLOWED_PERMISSIONS.includes(permission),
+    );
+    sessions.set(account.id, accountSession);
     const win = new BrowserWindow({
       width: 1000,
       height: 760,
@@ -124,9 +131,12 @@ export function createPersonalLogin(
       if (existing) existing.focus();
       else openWindow(account, account.partition);
     },
-    close: (accountId) => windows.get(accountId)?.destroy(),
+    close(accountId) {
+      sessions.delete(accountId);
+      windows.get(accountId)?.destroy();
+    },
     async flush() {
-      await Promise.all([...sessions].map((s) => s.cookies.flushStore()));
+      await Promise.all([...sessions.values()].map((s) => s.cookies.flushStore()));
     },
   };
 }

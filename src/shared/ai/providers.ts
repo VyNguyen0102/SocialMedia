@@ -160,6 +160,21 @@ export function workflowError(text: string): AiFieldError | null {
 }
 
 /** The same rules for the form and for saving. An empty result means valid. */
+/** Whether a saved key may be used with changed values: it must not reach another server. */
+export function keepsKey(
+  saved: Pick<AiProviderInput, 'kind' | 'type' | 'baseUrl'>,
+  input: Pick<AiProviderInput, 'kind' | 'type' | 'baseUrl'>,
+): boolean {
+  const [from, to] = [saved.baseUrl.trim(), input.baseUrl.trim()];
+  return (
+    saved.kind === input.kind &&
+    saved.type === input.type &&
+    isHttpUrl(from) &&
+    isHttpUrl(to) &&
+    new URL(from).origin === new URL(to).origin
+  );
+}
+
 export function validateProvider(
   input: AiProviderInput,
   { takenNames, hasKey }: { takenNames: string[]; hasKey: boolean },

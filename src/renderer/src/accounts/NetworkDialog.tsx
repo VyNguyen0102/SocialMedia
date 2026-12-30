@@ -181,19 +181,34 @@ export function NetworkDialog({
   onClose: () => void;
 }): React.JSX.Element {
   const { t } = useTranslation();
-  const [saved, setSaved] = useState<NetworkInfo | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<{ id: string; info: NetworkInfo } | null>(null);
+  const [loadError, setLoadError] = useState<{ id: string; text: string } | null>(null);
 
   useEffect(() => {
-    call('accounts:getNetwork', { id: account.id }).then(setSaved, (err: unknown) =>
-      setError(errorText(t, err)),
+    let active = true;
+    call('accounts:getNetwork', { id: account.id }).then(
+      (info) => {
+        if (active) {
+          setLoaded({ id: account.id, info });
+          setLoadError(null);
+        }
+      },
+      (err: unknown) => {
+        if (active) setLoadError({ id: account.id, text: errorText(t, err) });
+      },
     );
+    return () => {
+      active = false;
+    };
   }, [account.id, t]);
+
+  const saved = loaded?.id === account.id ? loaded.info : null;
+  const error = loadError?.id === account.id ? loadError.text : null;
 
   return (
     <Dialog title={t('network.title', { name: account.name })} onClose={onClose}>
       {error && <p role="alert">{error}</p>}
-      {saved && <NetworkForm account={account} saved={saved} onClose={onClose} />}
+      {saved && <NetworkForm key={account.id} account={account} saved={saved} onClose={onClose} />}
     </Dialog>
   );
 }

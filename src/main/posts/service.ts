@@ -160,7 +160,7 @@ export function createPostsService({
     // The other accounts have content of their own, which is checked below.
     const own = variations.map(({ accountId }) => accountId);
     const onBase = targets.filter(({ id }) => !own.includes(id));
-    verify(base, onBase);
+    if (onBase.length > 0 || targets.length === 0) verify(base, onBase);
     for (const { accountId, text: ownText, mediaIds: ownMedia } of variations) {
       const target = targets.find(({ id }) => id === accountId);
       if (target) verify(applyVariation(base, { text: ownText, media: ownMedia }), [target]);

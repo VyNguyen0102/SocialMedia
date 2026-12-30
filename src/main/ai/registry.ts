@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { aiType, validateProvider } from '../../shared/ai/providers';
+import { aiType, keepsKey, validateProvider } from '../../shared/ai/providers';
 import type { AiKind, AiProvider, AiProviderInput, AiProviderOptions } from '../../shared/ai/types';
 import { APP_SECRET_OWNER_ID } from '../../shared/secrets/types';
 import type { Db } from '../db/database';
@@ -29,7 +29,7 @@ export interface AiRegistry {
   /** Throws NOT_FOUND. */
   getConfig(id: string): AiProviderConfig;
   getDefault(kind: AiKind): AiProviderConfig | null;
-  /** The form's values as a provider, with the stored key if the field is empty. */
+  /** The form's values as a provider, with the stored key if the field is empty and the server is the same. */
   toConfig(input: AiProviderInput): AiProviderConfig;
 }
 
@@ -96,13 +96,15 @@ export function createAiRegistry(getDb: () => Db, secrets: SecretStore): AiRegis
     save(input) {
       const { kind, type, options } = input;
       const id = input.id ?? randomUUID();
-      if (input.id !== undefined && find(id).kind !== kind) {
+      const saved = input.id === undefined ? null : find(id);
+      if (saved && saved.kind !== kind) {
         throw new CodedError('INVALID_PROVIDER', 'The kind of a provider cannot change');
       }
       const others = rows(kind).filter((row) => row.id !== id);
+      const reuse = saved !== null && keepsKey(saved, input);
       const errors = validateProvider(input, {
         takenNames: others.map(({ name }) => name),
-        hasKey: readKey(id) !== null,
+        hasKey: reuse && readKey(id) !== null,
       });
       if (!aiType(kind, type) || Object.keys(errors).length > 0) {
         throw new CodedError('INVALID_PROVIDER', `invalid_config: ${JSON.stringify(errors)}`);
@@ -127,6 +129,7 @@ export function createAiRegistry(getDb: () => Db, secrets: SecretStore): AiRegis
             isDefault: others.length === 0 ? 1 : 0,
           });
         if (apiKey !== '') secrets.setSecret('app', APP_SECRET_OWNER_ID, secretName(id), apiKey);
+        else if (saved && !reuse) secrets.deleteSecret('app', APP_SECRET_OWNER_ID, secretName(id));
       })();
       return id;
     },
@@ -154,9 +157,11 @@ export function createAiRegistry(getDb: () => Db, secrets: SecretStore): AiRegis
 
     toConfig({ apiKey, id = '', baseUrl, model, ...rest }) {
       const typed = apiKey.trim();
+      const saved = id === '' ? undefined : rows(rest.kind).find((row) => row.id === id);
+      const reuse = saved !== undefined && keepsKey(saved, { ...rest, baseUrl });
       return {
         ...{ ...rest, id, baseUrl: baseUrl.trim(), model: model.trim() },
-        key: typed !== '' ? typed : id === '' ? null : readKey(id),
+        key: typed !== '' ? typed : reuse ? readKey(id) : null,
       };
     },
   };

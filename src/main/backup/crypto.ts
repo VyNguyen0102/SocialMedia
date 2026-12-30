@@ -47,7 +47,11 @@ export async function decryptSecrets(text: string, password: string): Promise<Se
     // Other values could make this computer work for hours.
     const known = Object.entries(PARAMS).every(([name, value]) => data[name] === value);
     if (data['kdf'] !== 'scrypt' || !known) throw damaged();
-    const decode = (name: string): Buffer => Buffer.from(String(data[name]), 'base64');
+    const decode = (name: string): Buffer => {
+      const value = data[name];
+      if (typeof value !== 'string') throw damaged();
+      return Buffer.from(value, 'base64');
+    };
     const parts = {
       ...{ salt: decode('salt'), iv: decode('iv') },
       ...{ tag: decode('tag'), ciphertext: decode('ciphertext') },
@@ -72,7 +76,12 @@ export async function decryptSecrets(text: string, password: string): Promise<Se
   } catch {
     throw new CodedError('WRONG_PASSWORD', 'Wrong password');
   }
-  const entries: unknown = JSON.parse(plain);
+  let entries: unknown;
+  try {
+    entries = JSON.parse(plain);
+  } catch {
+    throw damaged();
+  }
   if (!Array.isArray(entries) || !entries.every(isEntry)) throw damaged();
   return entries;
 }

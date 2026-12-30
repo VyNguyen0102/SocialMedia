@@ -122,7 +122,13 @@ export async function generateImages(
   const send = (url: string, init: RequestInit, timeoutSec = SYNC_SEC) =>
     request(fetch, url, { ...init, timeoutSec, key, cancel: signal } satisfies RequestOptions);
   const download = async (url: unknown): Promise<Buffer> => {
-    if (typeof url !== 'string') throw new AiError('bad_response', 'Provider returned no images');
+    if (
+      typeof url !== 'string' ||
+      !URL.canParse(url) ||
+      !['http:', 'https:'].includes(new URL(url).protocol)
+    ) {
+      throw new AiError('bad_response', 'Provider returned no images');
+    }
     try {
       return (await send(url, {})).bytes;
     } catch (err) {
@@ -231,7 +237,12 @@ export async function generateImages(
     try {
       const batch = await adapter(missing);
       if (batch.length === 0) throw new AiError('failed', 'Provider returned no images');
-      if (!batch.every((data) => detectImageFormat(data) !== null)) {
+      if (
+        !batch.every((data) => {
+          const format = detectImageFormat(data);
+          return format !== null && format !== 'other';
+        })
+      ) {
         throw new AiError('failed', 'Provider returned non-image data');
       }
       images.push(...batch.slice(0, missing));

@@ -11,9 +11,14 @@ function initials(name: string): string {
 }
 
 export function Avatar({ account }: { account: AccountRow }): React.JSX.Element {
-  const [failed, setFailed] = useState(false);
-  return account.avatarUrl && !failed ? (
-    <img className="avatar" src={account.avatarUrl} alt="" onError={() => setFailed(true)} />
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  return account.avatarUrl && failedUrl !== account.avatarUrl ? (
+    <img
+      className="avatar"
+      src={account.avatarUrl}
+      alt=""
+      onError={() => setFailedUrl(account.avatarUrl)}
+    />
   ) : (
     <span className="avatar" aria-hidden="true">
       {initials(account.name)}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   AI_TYPES,
   aiType,
+  keepsKey,
   TIMEOUT_SEC,
   validateProvider,
   type AiField,
@@ -51,9 +52,10 @@ export function ProviderDialog({
     ...(provider && { id: provider.id }),
     ...{ kind, type, name, baseUrl, model, options, apiKey },
   };
+  const savedKey = provider && keepsKey(provider, input) ? provider.maskedKey : null;
   const errors = validateProvider(input, {
     takenNames: others.map((other) => other.name),
-    hasKey: provider?.maskedKey != null,
+    hasKey: savedKey !== null,
   });
   const problem = (field: AiField): React.JSX.Element | null => {
     const code = tried ? errors[field] : undefined;
@@ -141,8 +143,8 @@ export function ProviderDialog({
             value={apiKey}
             onChange={(event) => setApiKey(event.target.value)}
           />
-          {provider?.maskedKey != null && (
-            <p className="muted">{t('settings.ai.keySaved', { masked: provider.maskedKey })}</p>
+          {savedKey !== null && (
+            <p className="muted">{t('settings.ai.keySaved', { masked: savedKey })}</p>
           )}
           {problem('apiKey')}
         </div>

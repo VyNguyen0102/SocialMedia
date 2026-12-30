@@ -32,7 +32,7 @@ export interface BrowserService {
   activate(accountId: string): void;
   close(accountId: string): void;
   /** Opens the tab, loads the website's first page and returns the tab's contents. */
-  openHome(accountId: string): WebContents;
+  openHome(accountId: string): Promise<WebContents>;
   setLayout(layout: Layout): void;
   run(accountId: string, action: BrowserAction): void;
   navigate(accountId: string, address: string): void;
@@ -194,11 +194,11 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
       update(closeTab(state, accountId));
       onClosed(accountId);
     },
-    openHome(accountId) {
+    async openHome(accountId) {
       update(openTab(state, accountId, homeUrl));
       const contents = ensureView(accountId)?.webContents;
       if (!contents) throw new CodedError('NOT_FOUND', 'Personal account not found');
-      void contents.loadURL(homeUrl).catch(() => undefined);
+      await contents.loadURL(homeUrl).catch(() => undefined);
       return contents;
     },
     setLayout: (layout) => update(setLayout(state, layout)),

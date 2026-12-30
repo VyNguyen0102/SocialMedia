@@ -27,6 +27,21 @@ function setup() {
     setWebRTCIPHandlingPolicy: vi.fn(),
     on: vi.fn(),
   };
+  let currentUserAgent =
+    'Mozilla/5.0 (X) AppleWebKit/1 (KHTML, like Gecko) app/1 Chrome/9 Electron/4 Safari/1';
+  const accountSession = {
+    setProxy: async (config: unknown) => {
+      await Promise.resolve();
+      steps.push(JSON.stringify(config));
+    },
+    closeAllConnections: async () => void steps.push('close'),
+    getUserAgent: () => currentUserAgent,
+    setUserAgent: (agent: string) => {
+      currentUserAgent = agent;
+      steps.push(agent);
+    },
+    enableNetworkEmulation: () => undefined,
+  };
   const network = createAccountNetwork({
     accounts,
     secrets: {
@@ -36,26 +51,16 @@ function setup() {
       deleteSecret: (_type, _id, name) => saved.delete(name),
     },
     transaction: (run) => db.transaction(run)(),
-    getSession: () => ({
-      setProxy: async (config) => {
-        await Promise.resolve();
-        steps.push(JSON.stringify(config));
-      },
-      closeAllConnections: async () => void steps.push('close'),
-      getUserAgent: () =>
-        'Mozilla/5.0 (X) AppleWebKit/1 (KHTML, like Gecko) app/1 Chrome/9 Electron/4 Safari/1',
-      setUserAgent: (agent) => void steps.push(agent),
-      enableNetworkEmulation: () => undefined,
-    }),
+    getSession: () => accountSession,
     getContents: () => [page],
     reloadTabs: () => void steps.push('reload'),
     testProxy: vi.fn(),
     onProblemsChanged: () => undefined,
     log: { warn: vi.fn(), error: vi.fn() },
   });
-  const answer = (isProxy = true) => {
+  const answer = (isProxy = true, host = '10.0.0.1', port = 8080) => {
     const callback = vi.fn();
-    const handled = network.answer(account.id, page, { isProxy, host: 'p', port: 1 }, callback);
+    const handled = network.answer(account.id, page, { isProxy, host, port }, callback);
     return { handled, calls: callback.mock.calls };
   };
   const loaded = (url: string, status: number) =>
@@ -123,6 +128,32 @@ describe('network settings', () => {
     t.saved.clear();
     t.loaded('http://a.test/', 200);
     expect(t.answer().calls).toEqual([[]]);
+  });
+
+  it('refuses proxy credentials for a different host or port and restores default UA when cleared', async () => {
+    const t = setup();
+    await t.network.save(
+      t.account.id,
+      input({ proxyUsername: 'u', password: 'p', userAgent: 'Custom/1.0' }),
+    );
+    expect(t.answer(true, 'other.proxy', 8080).calls).toEqual([[]]);
+    expect(t.answer(true, '10.0.0.1', 9999).calls).toEqual([[]]);
+    expect(t.answer(true, '10.0.0.1', 8080).calls).toEqual([['u', 'p']]);
+
+    t.steps.length = 0;
+    await t.network.save(t.account.id, input({ proxyUsername: 'u', userAgent: '' }));
+    expect(t.steps).toContain(
+      'Mozilla/5.0 (X) AppleWebKit/1 (KHTML, like Gecko) Chrome/9 Safari/1',
+    );
+  });
+
+  it.each([
+    ['Proxy.Example.com', 'proxy.example.com'],
+    ['0:0:0:0:0:0:0:1', '[::1]'],
+  ])('logs in to %s, which Electron calls %s', async (proxyHost, reported) => {
+    const t = setup();
+    await t.network.save(t.account.id, input({ proxyHost, proxyUsername: 'u', password: 'p' }));
+    expect(t.answer(true, reported, 8080).calls).toEqual([['u', 'p']]);
   });
 
   it('keeps the saved password, and drops it without a username', async () => {

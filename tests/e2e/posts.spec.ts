@@ -75,6 +75,17 @@ test('TC-1, TC-2, TC-5: write a draft with media and targets, reopen and delete 
   await expect(page.getByText('No posts yet')).toBeVisible();
 });
 
+test('a post whose accounts all have their own text needs no common text', async () => {
+  seedAccounts(userData, [{ name: 'Shop' }]);
+  const page = await openPosts();
+  await page.getByRole('link', { name: 'New post' }).click();
+  await page.getByRole('checkbox', { name: /Shop/ }).check();
+  await page.getByRole('tab', { name: 'Shop' }).click();
+  await page.getByLabel('Text', { exact: true }).fill('Only for the shop');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.locator('.post')).toHaveCount(1);
+});
+
 test('TC-6: the counter turns red and blocks saving', async () => {
   seedAccounts(userData, [{ name: 'Shop' }]);
   const page = await openPosts();

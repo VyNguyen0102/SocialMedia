@@ -29,11 +29,14 @@ export function PostEditorPage(): React.JSX.Element {
   const { postId = 'new' } = useParams();
   const accounts = useAccounts();
   const library = useMedia();
-  const [post, setPost] = useState<Post | null>(postId === 'new' ? NEW_POST : null);
-  const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<{ id: string; post: Post } | null>(null);
+  const [loadError, setLoadError] = useState<{ id: string; text: string } | null>(null);
   const navigate = useNavigate();
   const passedOn = (useLocation().state as EditorState | null)?.skipped ?? [];
-  const [refused, setRefused] = useState<SkippedTarget[] | null>(null);
+  const [refusedState, setRefusedState] = useState<{
+    id: string;
+    skipped: SkippedTarget[];
+  } | null>(null);
   // A new form starts from the saved post.
   const [version, setVersion] = useState(0);
 
@@ -42,15 +45,34 @@ export function PostEditorPage(): React.JSX.Element {
       await navigate(`/posts/${id}`, { replace: true, state: { skipped } satisfies EditorState });
       return;
     }
-    setPost(await call('posts:get', { id }));
-    setRefused(skipped);
-    setVersion(version + 1);
+    const fresh = await call('posts:get', { id });
+    setLoaded({ id, post: fresh });
+    setRefusedState({ id, skipped });
+    setVersion((v) => v + 1);
   };
 
   useEffect(() => {
     if (postId === 'new') return;
-    call('posts:get', { id: postId }).then(setPost, (err: unknown) => setError(errorText(t, err)));
+    let active = true;
+    call('posts:get', { id: postId }).then(
+      (next) => {
+        if (active) {
+          setLoaded({ id: postId, post: next });
+          setLoadError(null);
+        }
+      },
+      (err: unknown) => {
+        if (active) setLoadError({ id: postId, text: errorText(t, err) });
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, [postId, t]);
+
+  const post = postId === 'new' ? NEW_POST : loaded?.id === postId ? loaded.post : null;
+  const error = loadError?.id === postId ? loadError.text : null;
+  const refused = refusedState?.id === postId ? refusedState.skipped : null;
 
   return (
     <>

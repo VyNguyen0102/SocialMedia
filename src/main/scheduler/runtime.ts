@@ -71,7 +71,8 @@ export function createScheduler({
   /** The status change claims the target: a second attempt to start it fails. */
   const dispatch = (target: Target, account: Account): void => {
     if (account.authMode === 'browser') {
-      targets.transition(target.id, 'due');
+      const values = target.status === 'overdue' ? { scheduled_at: now().toISOString() } : {};
+      targets.transition(target.id, 'due', values);
       onDue(target);
       return;
     }

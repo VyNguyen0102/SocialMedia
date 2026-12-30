@@ -163,7 +163,11 @@ export function AccountsPage(): React.JSX.Element {
       )}
 
       {networkOf && (
-        <NetworkDialog account={networkOf} onClose={() => setParams({}, { replace: true })} />
+        <NetworkDialog
+          key={networkOf.id}
+          account={networkOf}
+          onClose={() => setParams({}, { replace: true })}
+        />
       )}
       {dialog !== null && typeof dialog === 'object' && 'connect' in dialog && (
         <ConnectDialog platform={dialog.connect} onClose={closeDialog} />

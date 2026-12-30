@@ -32,6 +32,7 @@ export interface NetworkContents {
     event: 'did-navigate',
     listener: (event: unknown, url: string, httpResponseCode: number) => void,
   ): unknown;
+  once?(event: 'destroyed', listener: () => void): unknown;
 }
 
 export interface ProxyChallenge {
@@ -83,6 +84,12 @@ export function proxyPasswordName(accountId: string): string {
   return `proxy.${accountId}`;
 }
 
+/** One spelling per host: Electron reports lower case, and IPv6 in brackets. */
+function hostKey(host: string): string {
+  const url = `http://${host.includes(':') && !host.startsWith('[') ? `[${host}]` : host}`;
+  return URL.canParse(url) ? new URL(url).hostname : host.toLowerCase();
+}
+
 export function proxyConfig({ proxyType, proxyHost, proxyPort }: NetworkSettings): ProxyConfig {
   if (proxyType === 'none') return { mode: 'direct' };
   const host = proxyHost.includes(':') ? `[${proxyHost}]` : proxyHost;
@@ -101,6 +108,8 @@ export function createAccountNetwork(deps: AccountNetworkDeps): AccountNetwork {
   const problems = new Set<string>();
   /** Challenges that got the saved login since the last page that loaded. */
   const answered = new Map<number, Set<string>>();
+  /** Original Electron UA per session before any custom override. */
+  const defaultUserAgents = new WeakMap<NetworkSession, string>();
 
   const policyOf = (accountId: string): 'default' | 'disable_non_proxied_udp' =>
     proxied.has(accountId) ? 'disable_non_proxied_udp' : 'default';
@@ -146,7 +155,12 @@ export function createAccountNetwork(deps: AccountNetworkDeps): AccountNetwork {
       target.enableNetworkEmulation({ offline: true });
       log.error(`Could not set the proxy of ${name}: ${String(err)}`);
     }
-    const userAgent = settings.userAgent || plainUserAgent(target.getUserAgent());
+    let baseUserAgent = defaultUserAgents.get(target);
+    if (baseUserAgent === undefined) {
+      baseUserAgent = target.getUserAgent();
+      defaultUserAgents.set(target, baseUserAgent);
+    }
+    const userAgent = settings.userAgent || plainUserAgent(baseUserAgent);
     target.setUserAgent(userAgent);
     for (const contents of getContents(id)) {
       contents.setUserAgent(userAgent);
@@ -190,6 +204,7 @@ export function createAccountNetwork(deps: AccountNetworkDeps): AccountNetwork {
 
     watch(accountId, contents) {
       contents.setWebRTCIPHandlingPolicy(policyOf(accountId));
+      contents.once?.('destroyed', () => answered.delete(contents.id));
       contents.on('did-navigate', (_event, url, status) => {
         // The app's own error page is a data: URL.
         if (!/^https?:/.test(url) || status === HTTP_PROXY_AUTH_REQUIRED) return;
@@ -200,13 +215,27 @@ export function createAccountNetwork(deps: AccountNetworkDeps): AccountNetwork {
 
     answer(accountId, { id }, { isProxy, host, port }, callback) {
       if (!isProxy) return false;
+      let settings: NetworkSettings;
+      try {
+        settings = accounts.getNetwork(accountId);
+      } catch {
+        callback();
+        return true;
+      }
+      if (
+        settings.proxyType === 'none' ||
+        hostKey(host) !== hostKey(settings.proxyHost) ||
+        port !== settings.proxyPort
+      ) {
+        callback();
+        return true;
+      }
       const key = `${host}:${String(port)}`;
       const seen = answered.get(id) ?? new Set<string>();
-      const { proxyUsername } = accounts.getNetwork(accountId);
       const password = seen.has(key) ? null : readPassword(accountId);
-      if (proxyUsername !== '' && password !== null) {
+      if (settings.proxyUsername !== '' && password !== null) {
         answered.set(id, seen.add(key));
-        callback(proxyUsername, password);
+        callback(settings.proxyUsername, password);
       } else {
         callback();
         log.warn(`The proxy of ${accounts.get(accountId).name} refused the login`);

@@ -48,8 +48,7 @@ export function createFacebookConnect({
   logError = console.error,
 }: FacebookConnectDeps): FacebookConnect {
   // Kept here because page tokens must not reach the renderer.
-  let found = new Map<string, PageWithToken>();
-  let foundOn: GraphPlatform = 'facebook';
+  let found = new Map<string, { page: PageWithToken; platform: GraphPlatform }>();
 
   const findPages = async (
     differentAccount: boolean,
@@ -79,12 +78,11 @@ export function createFacebookConnect({
   return {
     async connect(differentAccount, platform = 'facebook') {
       found = new Map();
-      foundOn = platform;
       const result = await findPages(differentAccount, platform);
       if (result.status !== 'ok') return result;
       const { pages, missingScopes } = result;
       if (pages.length === 0) return { status: 'no_pages', missingScopes };
-      found = new Map(pages.map((page) => [page.id, page]));
+      found = new Map(pages.map((page) => [page.id, { page, platform }]));
       return { status: 'pages', pages: pages.map(({ id, name }) => ({ id, name })), missingScopes };
     },
 
@@ -103,12 +101,12 @@ export function createFacebookConnect({
     },
 
     async savePages(ids) {
-      const pages = ids.map((id) => found.get(id)).filter((page) => page !== undefined);
+      const entries = ids.map((id) => found.get(id)).filter((entry) => entry !== undefined);
       const saved = transaction(() =>
-        pages.map((page) => {
+        entries.map(({ page, platform }) => {
           const account = accounts.upsert({
-            platform: foundOn,
-            type: foundOn === 'instagram' ? 'business' : 'fanpage',
+            platform,
+            type: platform === 'instagram' ? 'business' : 'fanpage',
             externalId: page.id,
             name: page.name,
             status: 'ok',

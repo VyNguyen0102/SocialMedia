@@ -80,6 +80,22 @@ it('TC-3: keeps one default per kind and manages keys', () => {
   expect(() => registry.save(input({ name: '' }))).toThrow('invalid_config');
 });
 
+it('a saved key never goes to another server', () => {
+  const { registry, secrets } = setup();
+  const id = registry.save(input({ type: 'openai', apiKey: KEY }));
+  const moved = input({ id, type: 'openai', baseUrl: 'http://other.test/v1' });
+  expect(registry.toConfig(moved).key).toBeNull();
+  expect(() => registry.save(moved)).toThrow('keyRequired');
+  expect(registry.getConfig(id)).toMatchObject({ key: KEY, baseUrl: 'http://localhost:1/v1' });
+  const samePlace = input({ id, type: 'openai', baseUrl: 'http://localhost:1/v2' });
+  expect(registry.toConfig(samePlace).key).toBe(KEY);
+
+  // This type works without a key, so the old one is dropped.
+  registry.save({ ...moved, type: 'ollama' });
+  expect(registry.getConfig(id).key).toBeNull();
+  expect(secrets.hasSecret('app', 'app', `ai-provider.${id}`)).toBe(false);
+});
+
 it('TC-6: the key never reaches the window', async () => {
   const { registry } = setup();
   const answers = fakeFetch(() => json({ error: { message: `no ${KEY} and abc` } }, 401));

@@ -122,7 +122,8 @@ export function chartSeries(all: StatsAccount[], shown: StatsAccount[]): ChartSe
 }
 
 function csvField(value: string | number): string {
-  const text = String(value);
+  let text = String(value);
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 

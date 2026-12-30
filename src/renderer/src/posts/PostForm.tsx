@@ -73,11 +73,12 @@ export function PostForm({
   const kindsOf = (items: PostMedia[]) =>
     items.map(({ id }) => library.find((item) => item.id === id)?.kind ?? 'image');
   const own = variations.filter(({ accountId }) => accountIds.includes(accountId));
-  const { errors, warnings } = validatePost({
-    ...{ text, link, mediaKinds: kindsOf(media) },
-    // The others have content of their own, which is checked below.
-    accounts: targets.filter(({ id }) => own.every(({ accountId }) => accountId !== id)),
-  });
+  // The others have content of their own, which is checked below.
+  const onBase = targets.filter(({ id }) => own.every(({ accountId }) => accountId !== id));
+  const { errors, warnings } =
+    onBase.length > 0 || targets.length === 0
+      ? validatePost({ text, link, mediaKinds: kindsOf(media), accounts: onBase })
+      : { errors: [], warnings: [] };
   const ownProblems = own.flatMap((variation) => {
     const account = targets.find(({ id }) => id === variation.accountId);
     if (!account) return [];
@@ -134,11 +135,14 @@ export function PostForm({
   );
 
   const [time, setTime] = useState(() => toLocalInput(new Date(Date.now() + 60 * 60 * 1000)));
+  const [saving, setSaving] = useState(false);
 
   /** Saves the post, then plans its targets that can still be planned. */
   const save = async (plan?: (ids: string[]) => Promise<ChangeResult>): Promise<void> => {
+    if (saving) return;
     setTried(true);
     if (lock === null && errors.length + ownProblems.length > 0) return;
+    setSaving(true);
     try {
       const id = await call('posts:save', {
         id: post.id || null,
@@ -162,6 +166,8 @@ export function PostForm({
       await navigate('/posts');
     } catch (err) {
       setError(errorText(t, err));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -171,13 +177,23 @@ export function PostForm({
     void save((ids) => call('targets:schedule', { ids, at: at.toISOString() }));
   };
   const takeSlot = async ({ id }: SkippedTarget, at: string): Promise<void> => {
-    const result = await call('targets:schedule', { ids: [id], at });
-    const rest = skipped.filter((target) => target.id !== id);
-    await onReload(post.id, [...rest, ...result.skipped]);
+    setError(null);
+    try {
+      const result = await call('targets:schedule', { ids: [id], at });
+      const rest = skipped.filter((target) => target.id !== id);
+      await onReload(post.id, [...rest, ...result.skipped]);
+    } catch (err) {
+      setError(errorText(t, err));
+    }
   };
   const unschedule = async (id: string): Promise<void> => {
-    await call('targets:unschedule', { ids: [id] });
-    await onReload(post.id, []);
+    setError(null);
+    try {
+      await call('targets:unschedule', { ids: [id] });
+      await onReload(post.id, []);
+    } catch (err) {
+      setError(errorText(t, err));
+    }
   };
 
   return (
@@ -312,12 +328,13 @@ export function PostForm({
             value={time}
             onChange={(event) => setTime(event.target.value)}
           />
-          <button type="button" className="button" onClick={schedule}>
+          <button type="button" className="button" disabled={saving} onClick={schedule}>
             {t('schedule.schedule')}
           </button>
           <button
             type="button"
             className="button"
+            disabled={saving}
             title={t('schedule.queueHint')}
             onClick={() => void save((ids) => call('targets:addToQueue', { ids }))}
           >
@@ -327,7 +344,7 @@ export function PostForm({
       )}
 
       <div className="actions">
-        <button className="button primary" disabled={lock === 'publishing'}>
+        <button className="button primary" disabled={saving || lock === 'publishing'}>
           {post.id === '' ? t('posts.saveDraft') : t('common.save')}
         </button>
         {post.id !== '' && (

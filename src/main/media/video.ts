@@ -92,7 +92,9 @@ export function readProbe(output: ProbeOutput, start: Buffer): VideoInfo | 'othe
   const streams = output.streams ?? [];
   const video = streams.find((s) => s.codec_type === 'video' && s.disposition?.attached_pic !== 1);
   const audio = streams.find((s) => s.codec_type === 'audio');
-  const duration = Number(output.format?.duration ?? video?.duration);
+  const formatDuration = Number(output.format?.duration);
+  const streamDuration = Number(video?.duration);
+  const duration = formatDuration > 0 ? formatDuration : streamDuration;
   if (!video?.width || !video.height || !video.codec_name || !(duration > 0)) return null;
 
   const matrix = video.side_data_list?.find((data) => data.rotation !== undefined)?.rotation;
@@ -133,14 +135,22 @@ export async function createPoster(
   { width, height, duration }: Pick<VideoInfo, 'width' | 'height' | 'duration'>,
 ): Promise<Buffer> {
   if (ffmpegPath === null) throw new Error('No ffmpeg for this computer');
-  const { stdout } = await run(
-    unpackedPath(ffmpegPath),
-    [
-      ...['-v', 'error', '-ss', duration > 1 ? '1' : '0', '-i', path, '-frames:v', '1'],
-      ...['-vf', `scale=${width}:${height},setsar=1`, '-c:v', 'mjpeg', '-q:v', '3'],
-      ...['-f', 'image2pipe', 'pipe:1'],
-    ],
-    { timeout: TIMEOUT_MS, maxBuffer: POSTER_MAX_BYTES, encoding: 'buffer', windowsHide: true },
-  );
-  return stdout;
+  const binary = unpackedPath(ffmpegPath);
+  const extract = async (atSeconds: string): Promise<Buffer> => {
+    const { stdout } = await run(
+      binary,
+      [
+        ...['-v', 'error', '-ss', atSeconds, '-i', path, '-frames:v', '1'],
+        ...['-vf', `scale=${width}:${height},setsar=1`, '-c:v', 'mjpeg', '-q:v', '3'],
+        ...['-f', 'image2pipe', 'pipe:1'],
+      ],
+      { timeout: TIMEOUT_MS, maxBuffer: POSTER_MAX_BYTES, encoding: 'buffer', windowsHide: true },
+    );
+    return stdout;
+  };
+  if (duration > 1) {
+    const frame = await extract('1');
+    if (frame.length > 0) return frame;
+  }
+  return extract('0');
 }

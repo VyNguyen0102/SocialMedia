@@ -11,17 +11,41 @@ import type { UiLanguage } from '../../shared/settings/schema';
 
 const SHEET = 'Posts';
 
-function cellText(cell: ExcelJS.Cell): string {
-  const raw = cell.value;
-  const value =
-    typeof raw === 'object' && raw !== null && 'result' in raw ? (raw.result ?? '') : raw;
+function extractValue(value: unknown): string {
+  if (value === null || value === undefined) return '';
   if (value instanceof Date) {
     // Excel has no time zones; the library puts the time shown in the cell into UTC.
     const rounded = new Date(value.getTime() + 30_000);
     return rounded.toISOString().slice(0, 16).replace('T', ' ');
   }
   if (typeof value === 'string') return value.trim();
-  return cell.text.trim();
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (typeof value === 'object') {
+    const obj = value as Record<string, unknown>;
+    if ('result' in obj) return extractValue(obj['result']);
+    if (Array.isArray(obj['richText'])) {
+      return obj['richText']
+        .map((part) =>
+          typeof part === 'object' &&
+          part !== null &&
+          typeof (part as { text?: unknown }).text === 'string'
+            ? (part as { text: string }).text
+            : '',
+        )
+        .join('')
+        .trim();
+    }
+    if ('hyperlink' in obj) {
+      const label = extractValue(obj['text']);
+      return label !== '' ? label : extractValue(obj['hyperlink']);
+    }
+    if (typeof obj['error'] === 'string') return obj['error'];
+  }
+  return '';
+}
+
+function cellText(cell: ExcelJS.Cell): string {
+  return extractValue(cell.value);
 }
 
 /** Reads the first sheet, or the one named Posts. Rows without any text are left out. */

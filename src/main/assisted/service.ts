@@ -31,8 +31,10 @@ export interface AssistedServiceDeps {
   targets: Pick<TargetsRepository, 'get' | 'startAssisted' | 'endAssisted'>;
   accounts: Pick<AccountsRepository, 'get'>;
   getContent: (postId: string, account: Account) => PostContent;
-  /** Shows the account's tab and starts loading the website's first page. */
-  openPage: (accountId: string) => { page: Page; getUrl: () => string };
+  /** Shows the account's tab and loads the website's first page. */
+  openPage: (
+    accountId: string,
+  ) => { page: Page; getUrl: () => string } | Promise<{ page: Page; getUrl: () => string }>;
   /** Brings the account's tab to the front. */
   showPage: (accountId: string) => void;
   loadSelectors: () => { selectors: Selectors; invalid: boolean };
@@ -87,7 +89,7 @@ export function createAssistedService({
     const content = getContent(targets.get(targetId).postId, account);
     const text = withLink(content, '\n\n');
     const files = orderedFiles(content.media.map(({ filePath }) => join(mediaFolder, filePath)));
-    const { page, getUrl } = openPage(accountId);
+    const { page, getUrl } = await openPage(accountId);
     const { selectors, invalid } = loadSelectors();
     flow.selectorsInvalid = invalid;
     const check = (): void => {
@@ -149,6 +151,9 @@ export function createAssistedService({
     else setAccountStatus(flow.accountId, flow.stop === 'CHECKPOINT' ? 'checkpoint' : 'logged_out');
     flow.phase = 'stopped';
     targets.endAssisted(flow.targetId, 'cancelled');
+    folders
+      .remove(flow.targetId)
+      .catch((removeErr: unknown) => logError(`Could not remove a folder: ${String(removeErr)}`));
     onChanged();
   };
 

@@ -61,7 +61,7 @@ test('SOC-12: a proxy and a user agent per account', async () => {
   await expect(dialog.getByText('Invalid host')).toBeVisible();
   await expect(dialog.getByText('Port must be 1-65535')).toBeVisible();
 
-  await dialog.getByLabel('Host').fill('127.0.0.1');
+  await dialog.getByLabel('Host').fill('LocalHost');
   await dialog.getByLabel('Port').fill(String(port));
   await dialog.getByLabel('Username').fill('user');
   await dialog.getByLabel('Password').fill('bad');
@@ -72,7 +72,10 @@ test('SOC-12: a proxy and a user agent per account', async () => {
   await dialog.getByRole('button', { name: 'Test proxy' }).click();
   await expect(dialog.getByRole('status')).toHaveText('External IP: 203.0.113.7');
   await takeScreenshot(page, 'SOC-12-network');
+  // The login that worked must not help a wrong one.
   await dialog.getByLabel('Password').fill('bad');
+  await dialog.getByRole('button', { name: 'Test proxy' }).click();
+  await expect(dialog.getByRole('status')).toHaveText('Proxy authentication failed');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();
 

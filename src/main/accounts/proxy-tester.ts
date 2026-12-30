@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { net, session } from 'electron';
 import { isIp, type NetworkSettings, type ProxyTestResult } from '../../shared/accounts/network';
 import { proxyConfig } from './network';
@@ -27,11 +26,13 @@ function readIp(body: string): string | null {
 
 /** Asks a website for the address it sees, in a session that no account uses. */
 export function createProxyTester({ echoUrl, timeoutMs }: ProxyTesterOptions) {
-  return async (
+  let queue: Promise<unknown> = Promise.resolve();
+
+  const runTest = async (
     settings: NetworkSettings,
     credentials: ProxyCredentials | null,
   ): Promise<ProxyTestResult> => {
-    const own = session.fromPartition(`proxy-test-${randomUUID()}`, { cache: false });
+    const own = session.fromPartition('proxy-test', { cache: false });
     await own.setProxy(proxyConfig(settings));
     const request = net.request({ url: echoUrl, session: own });
     let timer: NodeJS.Timeout | undefined;
@@ -60,6 +61,12 @@ export function createProxyTester({ echoUrl, timeoutMs }: ProxyTesterOptions) {
           response.on('data', (chunk) => {
             if (body.length < MAX_BODY) body += chunk.toString();
           });
+          response.on('error', ({ message }) =>
+            resolve({ ok: false, error: 'connection', detail: message.replace(/^net::/, '') }),
+          );
+          response.on('aborted', () =>
+            resolve({ ok: false, error: 'connection', detail: 'ERR_ABORTED' }),
+          );
           response.on('end', () => {
             const ip = readIp(body);
             resolve(ip === null ? { ok: false, error: 'response' } : { ok: true, ip });
@@ -71,7 +78,18 @@ export function createProxyTester({ echoUrl, timeoutMs }: ProxyTesterOptions) {
       clearTimeout(timer);
       request.abort();
       await own.closeAllConnections();
+      // Otherwise the next test would pass with this login instead of its own.
+      await own.clearAuthCache();
       await own.clearStorageData();
     }
+  };
+
+  return (
+    settings: NetworkSettings,
+    credentials: ProxyCredentials | null,
+  ): Promise<ProxyTestResult> => {
+    const next = queue.then(() => runTest(settings, credentials));
+    queue = next.catch(() => undefined);
+    return next;
   };
 }

@@ -25,13 +25,16 @@ export function StatsPage(): React.JSX.Element {
   const data = useLiveQuery(load, 'posts:changed');
   const accounts = useAccounts();
 
+  const activeAccount =
+    data?.accounts.some(({ key }) => key === accountKey) === true ? accountKey : '';
+  const activeTag = accounts?.tags.some(({ id }) => id === tagId) === true ? tagId : '';
   const nameOf = ({ name, deleted }: StatsAccount): string =>
     deleted ? t('stats.deleted', { name }) : name;
   const shown = (data?.accounts ?? []).filter(
     ({ key }) =>
-      (accountKey === '' || key === accountKey) &&
-      (tagId === '' ||
-        accounts?.accounts.find(({ id }) => id === key)?.tagIds.includes(tagId) === true),
+      (activeAccount === '' || key === activeAccount) &&
+      (activeTag === '' ||
+        accounts?.accounts.find(({ id }) => id === key)?.tagIds.includes(activeTag) === true),
   );
   const series = chartSeries(data?.accounts ?? [], shown);
 
@@ -63,7 +66,7 @@ export function StatsPage(): React.JSX.Element {
         </div>
         <select
           aria-label={t('status.account')}
-          value={accountKey}
+          value={activeAccount}
           onChange={(event) => setAccountKey(event.target.value)}
         >
           <option value="">{t('calendar.allAccounts')}</option>
@@ -75,7 +78,7 @@ export function StatsPage(): React.JSX.Element {
         </select>
         <select
           aria-label={t('tags.tags')}
-          value={tagId}
+          value={activeTag}
           onChange={(event) => setTagId(event.target.value)}
         >
           <option value="">{t('calendar.allTags')}</option>

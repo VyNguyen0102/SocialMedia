@@ -16,6 +16,11 @@ export function createReminder(
     });
     shown.set(id, notification);
     notification.on('click', () => onClick(id));
+    notification.on('close', ({ reason }) => {
+      // Windows then keeps it in the Action Center, where it can still be clicked.
+      if (reason === 'timedOut') return;
+      if (shown.get(id) === notification) shown.delete(id);
+    });
     notification.show();
   };
 }

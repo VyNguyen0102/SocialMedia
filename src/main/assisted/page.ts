@@ -14,7 +14,13 @@ export function findScript(candidates: Candidate[]): string {
   return `((candidates) => {
     const plain = (text) => (text || '').normalize('NFC').replace(/[\\u2018\\u2019]/g, "'").toLowerCase();
     for (const { css, text } of candidates) {
-      const found = [...document.querySelectorAll(css)].filter((element) => {
+      let elements;
+      try {
+        elements = [...document.querySelectorAll(css)];
+      } catch {
+        continue;
+      }
+      const found = elements.filter((element) => {
         if (element.type !== 'file' && element.getClientRects().length === 0) return false;
         if (!text) return true;
         const own = plain([element.getAttribute('aria-label'), element.textContent].join(' '));
@@ -35,18 +41,20 @@ export function createPage(contents: WebContents): Page {
       contents.executeJavaScriptInIsolatedWorld(WORLD_ID, [{ code: script }]) as Promise<unknown>,
     async setFiles(script, paths) {
       const { debugger: connection } = contents;
-      connection.attach('1.3');
+      const wasAttached = connection.isAttached();
+      if (!wasAttached) connection.attach('1.3');
       try {
-        const { result } = (await connection.sendCommand('Runtime.evaluate', {
+        const { result, exceptionDetails } = (await connection.sendCommand('Runtime.evaluate', {
           expression: script,
-        })) as { result: { objectId?: string } };
+        })) as { result: { objectId?: string }; exceptionDetails?: { text?: string } };
+        if (exceptionDetails) throw new Error(exceptionDetails.text ?? 'Script failed');
         if (result.objectId === undefined) throw new Error('No file input');
         await connection.sendCommand('DOM.setFileInputFiles', {
           files: paths,
           objectId: result.objectId,
         });
       } finally {
-        connection.detach();
+        if (!wasAttached && connection.isAttached()) connection.detach();
       }
     },
   };

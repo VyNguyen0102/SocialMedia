@@ -54,8 +54,11 @@ export function createTelegramNotifier({
       if (response.ok && body?.ok === true) return '';
       return body?.description ?? `HTTP ${response.status}`;
     } catch (err) {
-      // The address contains the token.
-      return String(err instanceof Error ? err.message : err).replaceAll(token, '***');
+      // The address contains the encoded token.
+      const encoded = encodeURIComponent(token);
+      return String(err instanceof Error ? err.message : err)
+        .replaceAll(encoded, '***')
+        .replaceAll(token, '***');
     }
   };
 

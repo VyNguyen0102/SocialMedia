@@ -127,6 +127,22 @@ it('TC-8: a manual check always ends with an answer', async () => {
   }
 });
 
+it('dismiss cancels an in-flight apply and check clears checking when no event fires', async () => {
+  const t = setup(true);
+  t.updater.emit('update-downloaded', { version: '2.0.0' });
+  const applied = t.service.apply();
+  expect(t.holdPosts.mock.calls).toEqual([[true]]);
+  t.service.dismiss();
+  expect(t.holdPosts.mock.calls).toEqual([[true], [false]]);
+  t.finishPosts();
+  await applied;
+  expect(t.updater.quitAndInstall).not.toHaveBeenCalled();
+
+  t.updater.checkForUpdates.mockResolvedValue(null);
+  await t.service.check();
+  expect(t.service.getState().checking).toBe(false);
+});
+
 it('TC-9: the tag has to be the version', () => {
   const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
   const check = (tag: string) =>

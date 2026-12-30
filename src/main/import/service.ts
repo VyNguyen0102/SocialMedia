@@ -59,7 +59,7 @@ const same = (a: string, b: string): boolean =>
 const isUrl = (text: string): boolean => /^https?:\/\//i.test(text);
 
 function parseTime(text: string): Date | null {
-  const match = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)(?::\d\d)?$/.exec(text);
+  const match = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)(?::[0-5]\d)?$/.exec(text);
   const date = match ? parseLocalTime(`${match[1]}T${match[2]}`) : null;
   // Otherwise February 30 would become March 2.
   return date && toLocalInput(date).startsWith(match?.[1] ?? '') ? date : null;
@@ -113,7 +113,7 @@ export function createImportService({
       at = parseTime(cells.schedule_time);
       if (!at) fail('schedule_time', 'badTime', cells.schedule_time);
       else if (at <= now()) fail('schedule_time', 'pastTime', cells.schedule_time);
-      else if (cells.accounts === '') fail('schedule_time', 'timeNeedsAccount');
+      else if (splitCell(cells.accounts).length === 0) fail('schedule_time', 'timeNeedsAccount');
     }
 
     const targetAccounts: Account[] = accounts.list().filter(({ id }) => accountIds.has(id));
@@ -156,14 +156,19 @@ export function createImportService({
       if (!response.ok || !response.body) {
         throw new Error(i18n.t('import.downloadFailed', { url: source, status: response.status }));
       }
-      const name = basename(decodeURIComponent(new URL(source).pathname)).replace(
-        /[\\/:*?"<>|]/g,
-        '_',
-      );
-      path = join(
-        folder,
-        name === '' || name.length > 120 ? `media${extname(name).slice(0, 8)}` : name,
-      );
+      const rawPath = new URL(source).pathname;
+      let decodedPath = rawPath;
+      try {
+        decodedPath = decodeURIComponent(rawPath);
+      } catch {
+        // Keep raw pathname when percent-encoding is malformed (e.g., "50%_off.jpg").
+      }
+      const name = basename(decodedPath).replace(/[\\/:*?"<>|]/g, '_');
+      const safeName =
+        name === '' || name === '.' || name === '..' || name.length > 120
+          ? `media${extname(name).slice(0, 8)}`
+          : name;
+      path = join(folder, safeName);
       await pipeline(
         Readable.fromWeb(response.body as ReadableStream<Uint8Array>),
         createWriteStream(path),

@@ -182,7 +182,9 @@ export function createStatusView({
     },
 
     pageUrl(targetId) {
-      const { externalId } = accounts.get(targets.get(targetId).accountId ?? '');
+      const { platform, externalId, name } = accounts.get(targets.get(targetId).accountId ?? '');
+      if (platform === 'instagram') return `https://www.instagram.com/${encodeURIComponent(name)}/`;
+      if (platform === 'threads') return `https://www.threads.com/@${encodeURIComponent(name)}`;
       return `https://www.facebook.com/${encodeURIComponent(externalId ?? '')}`;
     },
   };

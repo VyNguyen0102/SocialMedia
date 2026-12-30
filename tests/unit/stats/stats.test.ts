@@ -96,4 +96,10 @@ describe('stats', () => {
         '2026-12-29,k,"Cà Phê, ""Sài Gòn"" (deleted)",facebook,fanpage,0,0,0\r\n',
     );
   });
+
+  it('neutralizes CSV formula prefixes in account names', () => {
+    const accounts = [{ ...account('k', [1]), name: '=HYPERLINK("https://evil.test","x")' }];
+    const csv = buildCsv({ days: ['2026-12-28'], accounts });
+    expect(csv).toContain(`"'=HYPERLINK(""https://evil.test"",""x"")"`);
+  });
 });

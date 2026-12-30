@@ -32,12 +32,12 @@ export function withLink(
   return text.trim() === '' ? link : `${text}${separator}${link}`;
 }
 
-/** The text that counts for the limit. Facebook and text posts on Threads have a field for links. */
+/** The text that counts for the limit. Text-only posts on Facebook and Threads have a field for links. */
 export function publishedText(
   platform: Platform,
   content: { text: string; link: string; hasMedia: boolean },
 ): string {
-  const separate = platform === 'facebook' || (platform === 'threads' && !content.hasMedia);
+  const separate = (platform === 'facebook' || platform === 'threads') && !content.hasMedia;
   return separate && content.text.trim() !== '' ? content.text : withLink(content, '\n');
 }
 
