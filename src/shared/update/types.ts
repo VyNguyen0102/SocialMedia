@@ -1,4 +1,4 @@
-export const RELEASES_URL = 'https://github.com/VyNguyen0102/SocialMedia-releases/releases';
+export const RELEASES_URL = 'https://github.com/VyNguyen0102/SocialMedia/releases';
 
 export interface UpdateState {
   /** False in development, where there is nothing to update. */

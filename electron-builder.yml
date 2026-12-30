@@ -37,5 +37,5 @@ mac:
 publish:
   provider: github
   owner: VyNguyen0102
-  repo: SocialMedia-releases
+  repo: SocialMedia
   releaseType: draft

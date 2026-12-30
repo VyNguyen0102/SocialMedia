@@ -69,7 +69,7 @@ it('TC-3, TC-7: macOS opens the download page, and each version is shown once', 
   t.updater.emit('update-available', { version: '2.0.0' });
   await t.service.apply();
   expect(t.openExternal).toHaveBeenCalledWith(
-    'https://github.com/VyNguyen0102/SocialMedia-releases/releases/tag/v2.0.0',
+    'https://github.com/VyNguyen0102/SocialMedia/releases/tag/v2.0.0',
   );
   t.service.dismiss();
   await vi.advanceTimersByTimeAsync(6 * HOUR);

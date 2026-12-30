@@ -1,23 +1,19 @@
 # Phát hành bản mới
 
-## Chuẩn bị (một lần)
-
-1. Tạo repo **công khai** `VyNguyen0102/SocialMedia-releases` có ít nhất một commit (tick "Add a README"). App tải bản cập nhật từ đây.
-2. Tạo fine-grained personal access token trên GitHub: chỉ chọn repo `SocialMedia-releases`, quyền **Contents: Read and write**.
-3. Trong repo mã nguồn: Settings → Secrets and variables → Actions → thêm secret `RELEASES_TOKEN` với token đó. Khi token hết hạn, tạo token mới và thay secret.
+Khách tải bộ cài ở <https://github.com/VyNguyen0102/SocialMedia/releases/latest>. App cũng tìm bản cập nhật ở đó, nên repo này **phải luôn công khai**. Không cần token hay secret nào.
 
 ## Mỗi lần phát hành
 
-1. Tăng phiên bản và tạo tag: `npm version patch` (hoặc `minor`, `major`).
-2. `git push --follow-tags`. GitHub Actions build Windows, Mac Intel rồi Mac Apple Silicon.
-3. Mở bản nháp trong `SocialMedia-releases`, tải về cài thử, rồi bấm **Publish release**. App chỉ thấy bản đã publish.
+1. Nên build thử trước, không đăng gì lên: `git push origin main:release-check/thu`. Xem kết quả ở tab Actions, xong thì xóa nhánh: `git push origin --delete release-check/thu`.
+2. Tăng phiên bản và tạo tag: `npm version patch` (hoặc `minor`, `major`).
+3. `git push --follow-tags`. GitHub Actions build Windows, Mac Intel rồi Mac Apple Silicon, mở thử app trên từng hệ điều hành, và **tự publish** khi cả ba đều đạt. Nếu một máy lỗi thì bản phát hành vẫn là bản nháp, khách không thấy.
 
-## Cài lần đầu
+Hướng dẫn cài cho khách nằm trong `.github/release-notes.md`, được đưa vào trang của mỗi bản.
 
-App chưa có chứng chỉ trả phí nên hệ điều hành sẽ cảnh báo:
+## Cập nhật
 
-- **Windows:** More info → Run anyway. Các bản sau tự tải, bấm "Khởi động lại để cập nhật".
-- **macOS:** mở app một lần, rồi vào System Settings → Privacy & Security → Open Anyway. App chỉ báo có bản mới; bạn tự tải và cài đè.
+- **Windows:** các bản sau tự tải, bấm "Khởi động lại để cập nhật".
+- **macOS:** app chỉ báo có bản mới; người dùng tự tải và cài đè.
 
 ## Build trên máy mình
 
