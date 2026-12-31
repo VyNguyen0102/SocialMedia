@@ -15,6 +15,7 @@ import {
   shell,
   webContents,
   type OpenDialogOptions,
+  type WebContents,
 } from 'electron';
 import type { Account, Platform } from '../shared/accounts/types';
 import { APP_SECRET_NAME } from '../shared/facebook/types';
@@ -142,33 +143,37 @@ function setMainWindow(win: BrowserWindow): void {
   });
 }
 
-function createMainWindow(): BrowserWindow {
-  const win = new BrowserWindow(mainWindowOptions());
-  setMainWindow(win);
-
+/** Loads the app's page, at a route if there is a hash, and keeps it from going elsewhere. */
+function loadApp(contents: WebContents, hash = ''): void {
   const devUrl = process.env['ELECTRON_RENDERER_URL'];
   const devOrigin =
     !app.isPackaged && devUrl && URL.canParse(devUrl) ? new URL(devUrl).origin : null;
   const prodIndex = pathToFileURL(join(__dirname, '../renderer/index.html')).href;
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  win.webContents.on('will-navigate', (event, url) => {
+  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  contents.on('will-navigate', (event, url) => {
     const allowed =
       devOrigin !== null
         ? URL.canParse(url) && new URL(url).origin === devOrigin
         : url === prodIndex || url.startsWith(`${prodIndex}#`);
     if (!allowed) event.preventDefault();
   });
+  if (!app.isPackaged && devUrl) {
+    void contents.loadURL(hash ? `${devUrl}#${hash}` : devUrl);
+  } else {
+    void contents.loadFile(join(__dirname, '../renderer/index.html'), hash ? { hash } : {});
+  }
+}
+
+function createMainWindow(): BrowserWindow {
+  const win = new BrowserWindow(mainWindowOptions());
+  setMainWindow(win);
 
   win.once('ready-to-show', () => win.show());
   win.webContents.on('did-finish-load', () => {
     sendEvent(win.webContents, 'app:ready', { version: app.getVersion() });
   });
 
-  if (!app.isPackaged && devUrl) {
-    void win.loadURL(devUrl);
-  } else {
-    void win.loadFile(join(__dirname, '../renderer/index.html'));
-  }
+  loadApp(win.webContents);
   return win;
 }
 
@@ -223,6 +228,8 @@ async function start(): Promise<void> {
   if (restore?.ok) logger.info('Restored a backup');
 
   const getDb = (): Db => db;
+  /** Set once the browser exists. */
+  let noteContents = (): WebContents | null => null;
   const notify = (
     event:
       | 'accounts:changed'
@@ -238,6 +245,10 @@ async function start(): Promise<void> {
       | 'prompts:changed',
   ): void => {
     if (mainWindow) sendEvent(mainWindow.webContents, event, null);
+    if (event === 'accounts:changed' || event === 'browser:changed') {
+      const note = noteContents();
+      if (note) sendEvent(note, event, null);
+    }
   };
   const notifyAccountsChanged = (): void => notify('accounts:changed');
 
@@ -338,12 +349,14 @@ async function start(): Promise<void> {
     settings,
     homeUrl: (platform) => sites[platform].homeUrl,
     hasProxyProblem: (accountId) => network.hasProblem(accountId),
+    loadApp,
     onChanged: () => notify('browser:changed'),
     onClosed: (accountId) => {
       assisted.tabClosed(accountId);
       void health.checkAccount(accountId);
     },
   });
+  noteContents = () => browser.noteContents();
   app.on('before-quit', () => {
     void personalLogin.flush();
     void browser.flush();

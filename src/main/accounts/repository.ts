@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   ACCOUNT_NAME_MAX,
+  ACCOUNT_NOTE_MAX,
   type Account,
   type AccountStatus,
   type AccountType,
@@ -36,6 +37,7 @@ export interface AccountsRepository {
   recordCheckFailure(id: string, error: string): void;
   setExternalId(id: string, externalId: string): void;
   setAvatarPath(id: string, path: string | null): void;
+  setNote(id: string, note: string): void;
   /** Tag ids per account id. */
   tagLinks(): Map<string, string[]>;
   setTag(accountId: string, tagId: string, assigned: boolean): void;
@@ -50,7 +52,7 @@ export interface AccountsRepository {
 
 const COLUMNS = `id, platform, type, auth_mode AS authMode, external_id AS externalId, name,
   avatar_path AS avatarPath, status, last_checked_at AS lastCheckedAt,
-  last_check_error AS lastCheckError, last_check_failed_at AS lastCheckFailedAt, partition`;
+  last_check_error AS lastCheckError, last_check_failed_at AS lastCheckFailedAt, partition, note`;
 
 /** Personal accounts use the website; all others use an official API. */
 function authModeOf(type: AccountType): AuthMode {
@@ -152,6 +154,13 @@ export function createAccountsRepository(getDb: () => Db): AccountsRepository {
       update(id, { last_check_error: error, last_check_failed_at: now() }),
     setExternalId: (id, externalId) => update(id, { external_id: externalId }),
     setAvatarPath: (id, path) => update(id, { avatar_path: path }),
+
+    setNote(id, note) {
+      if (typeof note !== 'string' || note.length > ACCOUNT_NOTE_MAX) {
+        throw new CodedError('INVALID_ACCOUNT_NOTE', 'The note is too long');
+      }
+      update(repository.get(id).id, { note });
+    },
 
     tagLinks() {
       const links = new Map<string, string[]>();

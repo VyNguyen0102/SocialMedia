@@ -35,5 +35,6 @@ export function createBrowserHandlers(deps: BrowserHandlerDeps): IpcHandlers {
     'browser:navigate': (_event, { id, address }) =>
       toIpcResult(() => browser.navigate(id, address)),
     'browser:setBounds': (_event, panes) => toIpcResult(() => browser.setBounds(panes)),
+    'browser:setNoteOpen': (_event, { open }) => toIpcResult(() => browser.setNoteOpen(open)),
   };
 }

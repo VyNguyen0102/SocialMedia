@@ -47,6 +47,10 @@ App chưa có chứng chỉ trả phí nên hệ điều hành sẽ cảnh báo 
 
 Chọn giờ cho từng bài, hoặc bấm **Thêm vào hàng đợi** để app tìm giờ trống kế tiếp. Trong **Lịch**, kéo thả để đổi ngày. **Giới hạn đăng** của mỗi tài khoản đặt số bài mỗi ngày, khoảng cách giữa hai bài và khung giờ.
 
+### Ghi chú tài khoản
+
+Mỗi tài khoản có một ghi chú ngay trong danh sách **Tài khoản**, để bạn nhớ đang làm cho khách nào, dùng để làm gì, đăng chủ đề gì. Bấm **Thêm ghi chú** để viết; có chữ đậm, nghiêng, gạch chân, gạch ngang và danh sách. Khi đang mở tài khoản trong trình duyệt của app, bấm nút tròn nổi ở góc dưới bên trái trang web để xem và sửa ghi chú, app tự lưu.
+
 ### Bài mẫu
 
 Thư viện lưu những bài thật đáng học theo, ở **Bài viết → Bài mẫu**. Có ba cách thêm:

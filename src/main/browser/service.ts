@@ -23,6 +23,7 @@ import type { AccountsRepository } from '../accounts/repository';
 import { isWebUrl, restrictToWeb } from '../accounts/web-page';
 import { CodedError } from '../ipc/result';
 import type { SettingsRepository } from '../settings/repository';
+import { createNoteOverlay, type NoteOverlayDeps } from './note-overlay';
 
 export interface BrowserService {
   /** Shows the tabs in this window until it closes. */
@@ -40,6 +41,10 @@ export interface BrowserService {
   navigate(accountId: string, address: string): void;
   /** Places the visible tabs. An empty list hides all of them. */
   setBounds(panes: PaneBounds[]): void;
+  /** Makes room for the note editor over the page, or only for its button. */
+  setNoteOpen(open: boolean): void;
+  /** The page with the note button, or null. */
+  noteContents(): WebContents | null;
   /** Writes the cookies of the open tabs to disk. */
   flush(): Promise<void>;
 }
@@ -51,6 +56,7 @@ export interface BrowserServiceDeps {
   homeUrl: (platform: Platform) => string;
   /** The account's proxy refused the saved login. */
   hasProxyProblem: (accountId: string) => boolean;
+  loadApp: NoteOverlayDeps['loadApp'];
   onChanged: () => void;
   /** The user closed a tab. */
   onClosed: (accountId: string) => void;
@@ -74,6 +80,7 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
   const views = new Map<string, WebContentsView>();
   let window: BrowserWindow | null = null;
   let onScreen = false;
+  let visible: PaneBounds[] = [];
 
   const personal = (id: string): (Account & { partition: string }) | undefined => {
     const account = accounts.list().find((item) => item.id === id);
@@ -91,6 +98,7 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
     if (next === state) return;
     state = next;
     settings.set('browser.tabs', state);
+    showNote();
     onChanged();
   };
   const activate = (accountId: string): void => {
@@ -108,6 +116,19 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
     if (!tab) return;
     event.preventDefault();
     activate(tab.accountId);
+  };
+
+  const note = createNoteOverlay({
+    loadApp: deps.loadApp,
+    getLanguage: () => settings.get('ui.language'),
+    onCreated: (contents) => contents.on('before-input-event', onInput),
+  });
+  /** Keeps the note button over the active page. */
+  const showNote = (): void => {
+    if (!window || visible.length === 0) return note.hide();
+    // Without a pane the active tab was just opened, and its place comes next.
+    const pane = visible.find(({ accountId }) => accountId === state.active);
+    if (pane) note.show(window, pane);
   };
 
   const createView = (accountId: string, partition: string): WebContentsView => {
@@ -171,6 +192,8 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
         // Views outlive their window unless they are closed.
         window = null;
         onScreen = false;
+        visible = [];
+        note.destroy();
         for (const accountId of [...views.keys()]) destroyView(accountId);
       });
     },
@@ -230,7 +253,7 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
 
     setBounds(panes) {
       if (!window) return;
-      const visible = panes.filter(({ accountId }) => state.panes.includes(accountId));
+      visible = panes.filter(({ accountId }) => state.panes.includes(accountId));
       onScreen = visible.length > 0;
       for (const [accountId, view] of views) {
         if (visible.every((pane) => pane.accountId !== accountId)) view.setVisible(false);
@@ -247,7 +270,10 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
         });
         view.setVisible(true);
       }
+      showNote();
     },
+    setNoteOpen: (open) => note.setOpen(open),
+    noteContents: () => note.contents(),
 
     async flush() {
       await Promise.all(

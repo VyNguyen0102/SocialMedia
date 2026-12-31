@@ -49,15 +49,18 @@ const activeTab = (page: Page) => page.locator('.browser-tab[data-active]');
 function views() {
   return app.evaluate(({ BrowserWindow }) => {
     const [win] = BrowserWindow.getAllWindows();
-    return (win?.contentView.children ?? [])
-      .filter((view): view is Electron.WebContentsView => 'webContents' in view)
-      .filter((view) => view.webContents !== win?.webContents)
-      .map((view) => ({
-        partition: view.webContents.session.storagePath?.split(/[\\/]/).at(-1),
-        path: new URL(view.webContents.getURL() || 'http://x/loading').pathname,
-        visible: view.getVisible(),
-        ...view.getBounds(),
-      }));
+    return (
+      (win?.contentView.children ?? [])
+        .filter((view): view is Electron.WebContentsView => 'webContents' in view)
+        // Not the app's own page and note button.
+        .filter((view) => !view.webContents.getURL().startsWith('file:'))
+        .map((view) => ({
+          partition: view.webContents.session.storagePath?.split(/[\\/]/).at(-1),
+          path: new URL(view.webContents.getURL() || 'http://x/loading').pathname,
+          visible: view.getVisible(),
+          ...view.getBounds(),
+        }))
+    );
   });
 }
 
@@ -101,9 +104,9 @@ test('TC-1, TC-4: one tab per account in its own session', async () => {
       })
       .sort(),
   );
-  // Nothing else is open: the app's own page and one page per tab.
+  // Nothing else is open: the app's own page, its note button and one page per tab.
   const secure = 'true true false';
-  expect(preferences).toEqual([`app ${secure}`, `web ${secure}`, `web ${secure}`]);
+  expect(preferences).toEqual([`app ${secure}`, `app ${secure}`, `web ${secure}`, `web ${secure}`]);
   await page.getByRole('link', { name: 'Browser' }).click();
   await page.getByRole('button', { name: 'Close Lan' }).click();
   await expect(activeTab(page)).toContainText('Minh');
@@ -207,4 +210,68 @@ test('the status follows the pages of the tab', async () => {
   await expectStatus('Checkpoint');
   await go('/home');
   await expectStatus('Connected');
+});
+
+/** The view with the note button, relative to the web page that it lies over. */
+async function notePlace() {
+  const note = await app.evaluate(({ BrowserWindow }) => {
+    const children = BrowserWindow.getAllWindows()[0]?.contentView.children ?? [];
+    const last = children.at(-1) as Electron.WebContentsView | undefined;
+    return last?.webContents.getURL().endsWith('#/note')
+      ? { visible: last.getVisible(), ...last.getBounds() }
+      : null;
+  });
+  const web = (await views()).filter((view) => view.visible).sort((a, b) => a.x - b.x);
+  return { note, web };
+}
+
+test('the note button floats over the active page and opens the editor there', async () => {
+  const page = await openTabs(['Lan', 'Minh']);
+  const overlay = () => app.windows().find((win) => win.url().endsWith('#/note'));
+  await expect.poll(() => overlay() !== undefined).toBe(true);
+  const note = overlay() as Page;
+  const button = (name: string) => note.getByRole('button', { name, exact: true });
+  await expect(button('Add note')).toBeVisible();
+
+  const closed = await notePlace();
+  const pane = closed.web[0];
+  expect(closed.note).toMatchObject({ visible: true, width: 56, height: 56 });
+  expect(closed.note?.x).toBe((pane?.x ?? 0) + 42);
+  expect(closed.note?.y).toBe((pane?.y ?? 0) + (pane?.height ?? 0) - 22 - 56);
+
+  // The editor opens over the page, which keeps its size.
+  await button('Add note').click();
+  await expect(note.locator('.note-editor')).toBeFocused();
+  const open = await notePlace();
+  expect(open.web).toEqual(closed.web);
+  expect(open.note).toMatchObject({ x: closed.note?.x, width: 356, height: 396 });
+  await button('Bold').click();
+  await note.keyboard.type('Client Minh');
+  await takeScreenshot(note, 'note-floating-editor');
+
+  // Switching at once loses nothing, and each account shows its own note.
+  await tabs(page).filter({ hasText: 'Lan' }).getByRole('button').first().click();
+  await expect(note.locator('.note-panel')).toContainText('Note for Lan');
+  await expect(note.locator('.note-editor')).toHaveText('');
+  await tabs(page).filter({ hasText: 'Minh' }).getByRole('button').first().click();
+  await expect(note.locator('.note-editor b')).toHaveText('Client Minh');
+  await button('Close').click();
+  await expect(button('Edit note')).toBeVisible();
+  await expect.poll(async () => (await notePlace()).note?.width).toBe(56);
+
+  // It follows the active pane.
+  await page.getByText('2 panes').click();
+  await tabs(page).filter({ hasText: 'Lan' }).getByRole('button').first().click();
+  await expect(button('Add note')).toBeVisible();
+  await expect
+    .poll(async () => {
+      const place = await notePlace();
+      const active = await page.locator('.browser-pane[data-active] [data-pane]').boundingBox();
+      return Math.round((place.note?.x ?? 0) - (active?.x ?? 0));
+    })
+    .toBe(42);
+
+  await page.getByRole('link', { name: 'List' }).click();
+  await expect.poll(async () => (await notePlace()).note?.visible).toBe(false);
+  await expect(page.locator('.note-text')).toHaveText(['Client Minh']);
 });

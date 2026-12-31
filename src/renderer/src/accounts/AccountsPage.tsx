@@ -11,6 +11,7 @@ import { AddPersonalDialog } from './AddPersonalDialog';
 import { ConnectDialog } from './ConnectDialog';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { NetworkDialog } from './NetworkDialog';
+import { NoteDialog } from './NoteDialog';
 import { QueueRulesDialog } from './QueueRulesDialog';
 import { TagChecklist } from './TagChecklist';
 import { TagManagerDialog } from './TagManagerDialog';
@@ -23,6 +24,7 @@ type OpenDialog =
   | { delete: AccountRow }
   | { reconnect: AccountRow }
   | { queue: AccountRow }
+  | { note: AccountRow }
   | null;
 
 export function AccountsPage(): React.JSX.Element {
@@ -140,6 +142,7 @@ export function AccountsPage(): React.JSX.Element {
                   onDelete={() => setDialog({ delete: account })}
                   onReconnect={() => setDialog({ reconnect: account })}
                   onQueueRules={() => setDialog({ queue: account })}
+                  onNote={() => setDialog({ note: account })}
                   onNetwork={() => setParams({ network: account.id })}
                 />
               ))}
@@ -191,6 +194,9 @@ export function AccountsPage(): React.JSX.Element {
       )}
       {dialog !== null && typeof dialog === 'object' && 'queue' in dialog && (
         <QueueRulesDialog account={dialog.queue} onClose={closeDialog} />
+      )}
+      {dialog !== null && typeof dialog === 'object' && 'note' in dialog && (
+        <NoteDialog account={dialog.note} onClose={closeDialog} />
       )}
       {dialog !== null && typeof dialog === 'object' && 'delete' in dialog && (
         <DeleteAccountDialog account={dialog.delete} onClose={closeDialog} />

@@ -9,6 +9,7 @@ import { createTagsRepository } from '../../../src/main/accounts/tags-repository
 import { bundledMigrations } from '../../../src/main/db/bundled-migrations';
 import { migrate } from '../../../src/main/db/migrate';
 import { createSecretStore } from '../../../src/main/secrets/store';
+import { ACCOUNT_NOTE_MAX } from '../../../src/shared/accounts/types';
 import { matchesFilter, normalizeForSearch } from '../../../src/shared/accounts/search';
 import { useTempDb } from '../helpers/temp-db';
 
@@ -98,6 +99,22 @@ describe('accounts', () => {
     const { addPersonal, count } = setup();
     expect(() => addPersonal(name)).toThrow('1 to 100 characters');
     expect(count('accounts')).toBe(0);
+  });
+
+  it('every account has a note, which reconnecting keeps', () => {
+    const { accounts, addPage, addPersonal } = setup();
+    const page = addPage();
+    const other = addPersonal();
+    expect(page.note).toBe('');
+    accounts.setNote(page.id, '<b>Client A</b>');
+    expect(addPage('123', 'New').note).toBe('<b>Client A</b>');
+    expect(accounts.get(other.id).note).toBe('');
+
+    expect(() => accounts.setNote(page.id, 'x'.repeat(ACCOUNT_NOTE_MAX + 1))).toThrow('too long');
+    expect(() => accounts.setNote('missing', 'x')).toThrow('Account not found');
+    expect(accounts.get(page.id).note).toBe('<b>Client A</b>');
+    accounts.setNote(page.id, '');
+    expect(accounts.get(page.id).note).toBe('');
   });
 
   it('TC-18: search ignores case, accents and spaces, and has no wildcards', () => {

@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import Database from 'better-sqlite3';
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import type { Api } from '../../src/shared/ipc/api';
 import { startFakeFacebook } from './helpers/fake-facebook';
@@ -8,6 +9,12 @@ import { takeScreenshot } from './helpers/screenshot';
 import { seedAccounts } from './helpers/seed';
 
 declare const window: { api: Api };
+// The tests are compiled without the DOM types.
+declare const DataTransfer: new () => { setData(type: string, value: string): void };
+declare const ClipboardEvent: new (
+  type: string,
+  init: { clipboardData: unknown; bubbles: boolean },
+) => Event;
 
 let userData: string;
 let app: ElectronApplication;
@@ -30,7 +37,8 @@ async function launch(): Promise<Page> {
 }
 
 const rows = (page: Page) => page.locator('.account');
-const row = (page: Page, name: string) => rows(page).filter({ hasText: name });
+const row = (page: Page, name: string) =>
+  rows(page).filter({ has: page.locator('.account-name', { hasText: name }) });
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 /** Runs an action that opens a login window and returns that window. */
@@ -325,4 +333,69 @@ test('SOC-10: an expired page is found and reconnected', async () => {
   await button(page, 'Check now').click();
   await expect(page.getByText(/^Last check failed: /)).toHaveCount(2);
   await expect(page.locator('.badge')).toHaveText(['Connected', 'Token expired']);
+});
+
+test('every account has a note with basic formatting', async () => {
+  seedAccounts(userData, [{ name: 'Shop', tags: ['Food'] }, { name: 'Other' }]);
+  const page = await launch();
+  await expect(page.getByText('No note yet')).toHaveCount(2);
+  await row(page, 'Shop').getByRole('button', { name: 'Add note' }).click();
+  const editor = page.getByRole('textbox', { name: 'Note for Shop' });
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveAttribute('data-empty');
+  await button(page, 'Bold').click();
+  await expect(button(page, 'Bold')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.type('Client A');
+  await button(page, 'Bold').click();
+  await expect(button(page, 'Bold')).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Enter');
+  await button(page, 'Bulleted list').click();
+  await page.keyboard.type('Cakes');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Coffee');
+  await expect(editor).not.toHaveAttribute('data-empty');
+  await takeScreenshot(page, 'note-editor');
+  await button(page, 'Save').click();
+
+  const note = row(page, 'Shop').locator('.note-text');
+  await expect(note.locator('b')).toHaveText('Client A');
+  await expect(note.locator('li')).toHaveText(['Cakes', 'Coffee']);
+  await expect(page.getByText('No note yet')).toHaveCount(1);
+  await takeScreenshot(page, 'note-list');
+
+  // Pasted text keeps the basic formatting only.
+  await button(page, 'Edit note').click();
+  await expect(editor.locator('li')).toHaveCount(2);
+  await page.keyboard.press('ControlOrMeta+A');
+  await editor.evaluate((element) => {
+    const data = new DataTransfer();
+    data.setData(
+      'text/html',
+      '<p onclick="x()" style="color:red">Hi <strong>you</strong> <a href="https://x.test">link</a><img src="x" onerror="x()"></p><script>bad()</script>',
+    );
+    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+  });
+  await button(page, 'Save').click();
+  await expect(note).toHaveText('Hi you link');
+  await expect(note.locator('b')).toHaveText('you');
+  await expect(note.locator('a, img, script, [style], [onclick]')).toHaveCount(0);
+  await app.close();
+
+  // A stored note is cleaned as well, for example after restoring a changed backup.
+  const db = new Database(join(userData, 'app.db'));
+  db.prepare("UPDATE accounts SET note = ? WHERE name = 'Other'").run(
+    '<img src=x onerror=alert(1)><u>Safe</u>',
+  );
+  db.close();
+  const again = await launch();
+  await expect(row(again, 'Shop').locator('.note-text')).toHaveText('Hi you link');
+  await expect(row(again, 'Other').locator('.note-text')).toHaveText('Safe');
+  await expect(again.locator('.note-text img')).toHaveCount(0);
+
+  // Deleting all text brings the empty state back.
+  await row(again, 'Other').getByRole('button', { name: 'Edit note' }).click();
+  await again.keyboard.press('ControlOrMeta+A');
+  await again.keyboard.press('Backspace');
+  await button(again, 'Save').click();
+  await expect(again.getByText('No note yet')).toHaveCount(1);
 });

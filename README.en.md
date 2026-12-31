@@ -47,6 +47,10 @@ For posts to go out on time, the computer must be on and the app running. The ap
 
 Choose a time for each post, or click **Add to queue** to use the next free time. In **Calendar**, drag posts to another day. The **Posting limits** of each account set the posts per day, the time between posts and the hours to post in.
 
+### Account notes
+
+Every account has a note right in the **Accounts** list, to remember which client it is for, what it is used for and what it posts about. Click **Add note** to write; it supports bold, italic, underline, strikethrough and lists. While an account is open in the app's browser, click the round button floating at the bottom left of the web page to read and edit its note; it is saved automatically.
+
 ### Sample posts
 
 A library of real posts worth learning from, in **Posts → Samples**. There are three ways to add them:

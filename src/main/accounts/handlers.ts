@@ -49,6 +49,7 @@ export function createAccountHandlers(deps: AccountHandlerDeps): IpcHandlers {
         lastCheckFailedAt: account.lastCheckFailedAt,
         tagIds: links.get(account.id) ?? [],
         sameUserAs: older?.name ?? null,
+        note: account.note,
       };
     });
   };
@@ -85,6 +86,8 @@ export function createAccountHandlers(deps: AccountHandlerDeps): IpcHandlers {
       toIpcResult(() => personalLogin.open(accounts.get(id))),
     'accounts:setTag': (_event, { accountId, tagId, assigned }) =>
       toIpcResult(() => changing(() => accounts.setTag(accountId, tagId, assigned))),
+    'accounts:setNote': (_event, { id, note }) =>
+      toIpcResult(() => changing(() => accounts.setNote(id, note))),
     'accounts:getNetwork': (_event, { id }) => toIpcResult(() => network.get(id)),
     'accounts:setNetwork': (_event, { id, settings }) =>
       toIpcResultAsync(() => network.save(id, settings)),

@@ -120,6 +120,7 @@
     "INVALID_SECRET_KEY": "This value cannot be saved here.",
     "NOT_FOUND": "This item no longer exists.",
     "INVALID_ACCOUNT_NAME": "Enter a name of 1 to 100 characters.",
+    "INVALID_ACCOUNT_NOTE": "The note is too long. Shorten it and save again.",
     "TAG_NAME_REQUIRED": "Tag name is required",
     "TAG_NAME_TOO_LONG": "Max 30 characters",
     "TAG_NAME_TAKEN": "A tag with this name already exists",
@@ -737,6 +738,21 @@
       "WRONG_STATUS": "Not possible with status \"{{status}}\".",
       "NO_ACCOUNT": "The account was deleted."
     }
+  },
+  "note": {
+    "add": "Add note",
+    "edit": "Edit note",
+    "empty": "No note yet",
+    "title": "Note for {{name}}",
+    "placeholder": "Client, purpose, post topics…",
+    "format": "Formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strikeThrough": "Strikethrough",
+    "insertUnorderedList": "Bulleted list",
+    "insertOrderedList": "Numbered list",
+    "autosave": "Saved automatically"
   },
   "queue": {
     "button": "Posting limits",

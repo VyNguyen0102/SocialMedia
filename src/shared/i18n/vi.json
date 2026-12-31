@@ -119,6 +119,7 @@
     "INVALID_SECRET_KEY": "Không thể lưu giá trị này ở đây.",
     "NOT_FOUND": "Mục này không còn tồn tại.",
     "INVALID_ACCOUNT_NAME": "Hãy nhập tên từ 1 đến 100 ký tự.",
+    "INVALID_ACCOUNT_NOTE": "Ghi chú quá dài. Hãy rút gọn rồi lưu lại.",
     "TAG_NAME_REQUIRED": "Hãy nhập tên nhãn",
     "TAG_NAME_TOO_LONG": "Tối đa 30 ký tự",
     "TAG_NAME_TAKEN": "Đã có nhãn trùng tên",
@@ -723,6 +724,21 @@
       "WRONG_STATUS": "Không làm được khi trạng thái là \"{{status}}\".",
       "NO_ACCOUNT": "Tài khoản đã bị xóa."
     }
+  },
+  "note": {
+    "add": "Thêm ghi chú",
+    "edit": "Sửa ghi chú",
+    "empty": "Chưa có ghi chú",
+    "title": "Ghi chú của {{name}}",
+    "placeholder": "Khách hàng, mục đích sử dụng, chủ đề bài đăng…",
+    "format": "Định dạng",
+    "bold": "Đậm",
+    "italic": "Nghiêng",
+    "underline": "Gạch chân",
+    "strikeThrough": "Gạch ngang",
+    "insertUnorderedList": "Danh sách dấu chấm",
+    "insertOrderedList": "Danh sách đánh số",
+    "autosave": "Tự động lưu"
   },
   "queue": {
     "button": "Giới hạn đăng",

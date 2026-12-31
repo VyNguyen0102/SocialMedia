@@ -185,6 +185,7 @@ export interface IpcChannelMap {
   'targets:openPage': ChannelSpec<[{ id: string }], IpcResult<void>>;
   'targets:addToQueue': ChannelSpec<[{ ids: string[] }], IpcResult<ChangeResult>>;
   'targets:unschedule': ChannelSpec<[{ ids: string[] }], IpcResult<ChangeResult>>;
+  'accounts:setNote': ChannelSpec<[{ id: string; note: string }], IpcResult<void>>;
   'accounts:getQueueRules': ChannelSpec<[{ id: string }], IpcResult<QueueRules>>;
   'accounts:setQueueRules': ChannelSpec<[{ id: string; rules: QueueRules }], IpcResult<void>>;
   'media:getVideoRules': ChannelSpec<[], IpcResult<VideoRule[]>>;
@@ -262,6 +263,7 @@ export interface IpcChannelMap {
   'browser:run': ChannelSpec<[{ id: string; action: BrowserAction }], IpcResult<void>>;
   'browser:navigate': ChannelSpec<[{ id: string; address: string }], IpcResult<void>>;
   'browser:setBounds': ChannelSpec<[PaneBounds[]], IpcResult<void>>;
+  'browser:setNoteOpen': ChannelSpec<[{ open: boolean }], IpcResult<void>>;
   /** The posts on the account's open page. */
   'browser:readPosts': ChannelSpec<[{ id: string }], IpcResult<PagePosts>>;
   /** Opens the text of a post that starts with start; false if the post is gone. */
@@ -385,6 +387,7 @@ export const IPC_CHANNELS = {
   'targets:openPage': true,
   'targets:addToQueue': true,
   'targets:unschedule': true,
+  'accounts:setNote': true,
   'accounts:getQueueRules': true,
   'accounts:setQueueRules': true,
   'media:getVideoRules': true,
@@ -431,6 +434,7 @@ export const IPC_CHANNELS = {
   'browser:run': true,
   'browser:navigate': true,
   'browser:setBounds': true,
+  'browser:setNoteOpen': true,
   'browser:readPosts': true,
   'browser:showWholePost': true,
   'bookmarks:list': true,

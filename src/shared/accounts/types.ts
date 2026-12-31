@@ -35,6 +35,8 @@ export interface Account {
   lastCheckFailedAt: string | null;
   /** Electron session partition; null for api accounts. */
   partition: string | null;
+  /** Simple HTML; empty if there is no note. Clean it before showing it. */
+  note: string;
 }
 
 export interface Tag {
@@ -57,6 +59,8 @@ export interface AccountRow {
   tagIds: string[];
   /** Name of an older personal profile that is logged in as the same user. */
   sameUserAs: string | null;
+  /** Simple HTML; empty if there is no note. Clean it before showing it. */
+  note: string;
 }
 
 export interface AccountsData {
@@ -71,6 +75,8 @@ export type DeleteAccountResult = { deleted: true } | { deleted: false; blocking
 
 export const TAG_NAME_MAX = 30;
 export const ACCOUNT_NAME_MAX = 100;
+/** Includes the formatting tags. */
+export const ACCOUNT_NOTE_MAX = 20_000;
 
 /** The first one is the default. */
 export const TAG_COLORS = [

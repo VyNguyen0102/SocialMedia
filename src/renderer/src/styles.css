@@ -407,12 +407,89 @@ dialog::backdrop {
   list-style: none;
 }
 
-.account {
+.account,
+.account-row {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.account {
   padding: 12px 4px;
   border-top: 1px solid var(--border);
+}
+
+.account.with-note {
+  display: block;
+}
+
+/* Starts below the account's name. */
+.account-note {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  margin: 6px 0 0 52px;
+  font-size: 13px;
+}
+
+.account-note .link {
+  flex: none;
+}
+
+.note-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.account-note .note-text {
+  max-height: 100px;
+  overflow: auto;
+}
+
+.note-text :is(ul, ol) {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.note-text ul {
+  list-style: disc;
+}
+
+.note-text ol {
+  list-style: decimal;
+}
+
+.note-toolbar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.note-toolbar .button {
+  justify-content: center;
+  min-width: 34px;
+  padding: 4px 8px;
+}
+
+.note-toolbar .button[aria-pressed='true'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.note-editor {
+  height: 220px;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.note-editor[data-empty]::before {
+  float: left;
+  height: 0;
+  color: var(--muted);
+  content: attr(data-placeholder);
+  pointer-events: none;
 }
 
 .account-main {
@@ -1001,6 +1078,75 @@ textarea {
   flex: 1;
   gap: 8px;
   min-height: 0;
+}
+
+/* The view over the web page. */
+[data-overlay] body {
+  overflow: hidden;
+  background: transparent;
+}
+
+/* The margin leaves room for the shadow. */
+.note-button {
+  position: fixed;
+  bottom: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--accent);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+/* The account has a note. */
+.note-button[data-filled]::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  background: #22c55e;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  content: '';
+}
+
+.note-panel {
+  position: fixed;
+  inset: 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+}
+
+.note-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.note-panel header strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.note-panel .note-editor {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  margin-bottom: 6px;
 }
 
 .page-posts {
