@@ -6,6 +6,7 @@ import { AccountsPage } from './accounts/AccountsPage';
 import { BrowserPage } from './browser/BrowserPage';
 import { CalendarPage } from './calendar/CalendarPage';
 import { Icon } from './components/Icon';
+import { ConnectPage } from './connect/ConnectPage';
 import { JobsLink } from './jobs/JobsLink';
 import { JobsPage } from './jobs/JobsPage';
 import { ImportPage } from './import/ImportPage';
@@ -47,6 +48,10 @@ export function App({ version }: { version: string }): React.JSX.Element {
           ))}
           <JobsLink />
         </nav>
+        <NavLink to="/connect" className="nav-item connect-link">
+          <Icon name="connect" />
+          {t('mcp.link')}
+        </NavLink>
         <p className="version" data-testid="app-version">
           {t('app.version', { version })}
         </p>
@@ -70,6 +75,7 @@ export function App({ version }: { version: string }): React.JSX.Element {
             <Route path="/posts/:postId" element={<PostEditorPage />} />
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/media" element={<MediaPage />} />
+            <Route path="/connect" element={<ConnectPage />} />
             <Route path="/jobs" element={<JobsPage />} />
             <Route path="/settings/:sectionId?" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/accounts" replace />} />

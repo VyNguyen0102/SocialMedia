@@ -31,7 +31,12 @@ const COMMON = `
     }
     return number;
   };
-  const isShown = (element) => element.getClientRects().length > 0;
+  const isShown = (element) =>
+    element.getClientRects().length > 0 && (!onlyNear || isNear(element));
+  const isNear = (element) => {
+    const { top, bottom } = element.getBoundingClientRect();
+    return bottom > -2 * innerHeight && top < 3 * innerHeight;
+  };
   const outermost = (elements) =>
     elements.filter((element) => !elements.some((other) => other !== element && other.contains(element)));
   const MORE = /^(see more|xem thêm)$/i;
@@ -86,6 +91,11 @@ const FACEBOOK = `
     );
     const all = post.innerText;
     const start = all.indexOf(message.innerText);
+    // Newer pages show the numbers only inside the buttons.
+    const count = (name) => {
+      const mark = post.querySelector('[data-ad-rendering-role="' + name + '_button"]');
+      return (mark?.closest('[role="button"]') ?? mark)?.innerText ?? '';
+    };
     return {
       text: strip(message.innerText),
       truncated: Boolean(moreButton(message)),
@@ -93,7 +103,7 @@ const FACEBOOK = `
       link: link?.href ?? '',
       day: '',
       below: all.slice(start < 0 ? 0 : start + message.innerText.length).slice(0, 2000),
-      counts: {},
+      counts: { likes: count('like'), comments: count('comment'), shares: count('share') },
     };
   };
 `;
@@ -139,14 +149,17 @@ const SCRIPTS: Record<SamplePlatform, string> = {
 
 const POSTS_MAX = 100;
 
+/** near: only posts around the visible part, however many the page has. */
 export async function readPagePosts(
   page: Pick<Page, 'evaluate'>,
   platform: SamplePlatform,
   isOwnLink: (url: string) => boolean,
+  near = false,
 ): Promise<Omit<PagePost, 'sampleId'>[]> {
   const raw = (await page.evaluate(`(() => {
+    const onlyNear = ${String(near)};
     ${SCRIPTS[platform]}
-    return find().slice(0, ${String(POSTS_MAX)}).flatMap((post) => {
+    return find()${near ? '' : `.slice(0, ${String(POSTS_MAX)})`}.flatMap((post) => {
       const found = read(post);
       return found && found.text !== '' ? [{ element: numberOf(post), ...found }] : [];
     });
@@ -174,6 +187,7 @@ export async function showWholePost(
   start: string,
 ): Promise<boolean> {
   return (await page.evaluate(`(async () => {
+    const onlyNear = false;
     ${SCRIPTS[platform]}
     const post = state.elements.get(${String(element)})?.deref();
     // The website uses its elements again for other posts.

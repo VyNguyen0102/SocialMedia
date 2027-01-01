@@ -2,19 +2,13 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { mergePosts, type PagePost } from '../../../shared/browser/page-posts';
-import { NO_ANALYSIS } from '../../../shared/samples/analysis';
-import { METRICS, type SampleInput } from '../../../shared/samples/types';
+import { toSampleInput } from '../../../shared/collect/scan';
+import { METRICS } from '../../../shared/samples/types';
 import { call, errorText } from '../ipc';
 
 const READ_EVERY_MS = 1500;
 /** A page that is left while it is read may never answer. */
 const GIVE_UP_MS = 6000;
-
-const toInput = (post: PagePost): SampleInput => ({
-  ...{ id: null, platform: post.platform, text: post.text, channel: post.channel },
-  ...{ link: post.link, publishedOn: post.publishedOn, note: '', tags: [], imageIds: [] },
-  ...{ manualResult: null, analysis: NO_ANALYSIS, metrics: post.metrics, recordedOn: null },
-});
 
 function PostCard({
   accountId,
@@ -48,7 +42,7 @@ function PostCard({
       if (!complete) setError(t('browser.posts.gone'));
       else {
         // A post that is in the library already gets the new numbers.
-        const { id } = await call('samples:save', { input: toInput(complete), merge: true });
+        const { id } = await call('samples:save', { input: toSampleInput(complete), merge: true });
         onSaved({ ...complete, sampleId: id });
       }
     } catch (err) {

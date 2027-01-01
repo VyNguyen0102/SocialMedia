@@ -61,8 +61,12 @@ h1 {
   font-weight: 600;
 }
 
+.connect-link {
+  margin-top: auto;
+}
+
 .version {
-  margin: auto 10px 0;
+  margin: 8px 10px 0;
   color: var(--muted);
   font-size: 12px;
 }
@@ -1220,6 +1224,158 @@ textarea {
 .browser-pane [data-pane] {
   flex: 1;
   min-height: 0;
+}
+
+.browser-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.browser-head .page-tabs {
+  flex: 1;
+}
+
+.browser-main > .empty {
+  flex: 1;
+}
+
+.fetch-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fetch-item > :last-child {
+  flex-shrink: 0;
+}
+
+/* Scan of a page */
+.scan-panel {
+  display: flex;
+  flex: 0 0 320px;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.scan-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scan-panel p,
+.scan-panel .field {
+  margin: 0;
+}
+
+.scan-panel form {
+  display: grid;
+  gap: 16px;
+}
+
+.scan-panel input[type='number'] {
+  width: 100px;
+}
+
+.scan-panel progress {
+  width: 100%;
+}
+
+.scan-panel .actions {
+  flex-wrap: wrap;
+}
+
+.scan-count {
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.scan-panel dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 10px 0;
+  border-block: 1px solid var(--border);
+}
+
+.scan-panel dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.scan-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scan-panel li {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.scan-panel li .page-post-text {
+  -webkit-line-clamp: 2;
+}
+
+/* Connection for AI apps */
+.connect {
+  max-width: 760px;
+}
+
+.connect section {
+  margin-top: 28px;
+}
+
+.connect li {
+  margin-bottom: 6px;
+}
+
+.connect-code {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-side);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.connect-code pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.connect-examples {
+  padding: 0;
+  list-style: none;
+}
+
+.connect-examples li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.connect-examples p {
+  margin: 4px 0 0;
+}
+
+.connect-examples .button {
+  flex-shrink: 0;
 }
 
 /* Scheduling */

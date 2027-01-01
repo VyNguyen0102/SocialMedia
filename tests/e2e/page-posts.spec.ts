@@ -68,6 +68,7 @@ test('posts of a page are listed while scrolling and saved as samples', async ()
   // The first post leaves the page, but stays in the list.
   await inPage('scrolled()');
   await expect(posts).toHaveCount(3);
+  await expect(posts.nth(2)).toContainText('Likes: 11,000 · Comments: 113 · Shares: 208');
   await expect(posts.nth(2)).toContainText('Bài nền màu');
   await posts.nth(0).getByRole('button', { name: 'Save as sample' }).click();
   await expect(posts.nth(0)).toContainText('Saved. Open');

@@ -1,3 +1,4 @@
+import { isIdList } from '../collect/fetch';
 import { isTabsState, NO_TABS, type TabsState } from '../browser/tabs';
 import { DEFAULT_CLICHES, isClicheList } from '../maker/check';
 import { DEFAULT_RESULT_RULES, isResultRules, type ResultRules } from '../samples/result';
@@ -42,6 +43,14 @@ export interface SettingValues {
   'telegram.proxyUrl': string;
   /** When a sample post counts as a winner. */
   'samples.resultRules': ResultRules;
+  /** The user knows that scanning can get an account blocked. */
+  'collect.riskAccepted': boolean;
+  /** Ids of accounts and bookmarks that are left out when new posts are read. */
+  'collect.excluded': string[];
+  /** AI apps on this computer can use the app. */
+  'mcp.enabled': boolean;
+  /** They can also plan posts. */
+  'mcp.canSchedule': boolean;
   /** Words that a new post should not have. */
   'maker.cliches': string[];
 }
@@ -82,6 +91,10 @@ export const SETTINGS_SCHEMA: { [K in SettingKey]: SettingDefinition<SettingValu
     default: '',
   },
   'samples.resultRules': { validate: isResultRules, default: DEFAULT_RESULT_RULES },
+  'collect.riskAccepted': { validate: isBoolean, default: false },
+  'collect.excluded': { validate: isIdList, default: [] },
+  'mcp.enabled': { validate: isBoolean, default: false },
+  'mcp.canSchedule': { validate: isBoolean, default: true },
   'maker.cliches': { validate: isClicheList, default: DEFAULT_CLICHES },
 };
 

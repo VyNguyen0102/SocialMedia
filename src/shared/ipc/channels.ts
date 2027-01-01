@@ -41,6 +41,9 @@ import type {
 import type { VideoRule } from '../media/video-rules';
 import type { Bookmark } from '../browser/bookmarks';
 import type { PagePosts } from '../browser/page-posts';
+import type { BookmarkState, Fetch, FetchAction } from '../collect/fetch';
+import type { Scan, ScanAction, ScanOptions } from '../collect/scan';
+import type { McpInfo } from '../mcp/types';
 import type { AssistedInfo, AssistedOutcome } from '../assisted/types';
 import type { QueueRules } from '../scheduler/slots';
 import type {
@@ -275,6 +278,20 @@ export interface IpcChannelMap {
   'bookmarks:list': ChannelSpec<[], IpcResult<Bookmark[]>>;
   'bookmarks:save': ChannelSpec<[Omit<Bookmark, 'id'>], IpcResult<void>>;
   'bookmarks:delete': ChannelSpec<[{ id: string }], IpcResult<void>>;
+  /** The scan of a page for its best posts, or null; collect:changed reports changes. */
+  'collect:get': ChannelSpec<[], IpcResult<Scan | null>>;
+  /** Scans the open page of the account. */
+  'collect:start': ChannelSpec<[ScanOptions & { accountId: string }], IpcResult<void>>;
+  'collect:run': ChannelSpec<[{ action: ScanAction }], IpcResult<void>>;
+  /** The pass over all bookmarks for new posts, or null; collect:changed reports changes. */
+  'collect:getFetch': ChannelSpec<[], IpcResult<Fetch | null>>;
+  'collect:fetch': ChannelSpec<[], IpcResult<void>>;
+  /** Reads again what failed for the account. */
+  'collect:retryFetch': ChannelSpec<[{ accountId: string }], IpcResult<void>>;
+  'collect:runFetch': ChannelSpec<[{ action: FetchAction }], IpcResult<void>>;
+  'collect:bookmarks': ChannelSpec<[], IpcResult<BookmarkState[]>>;
+  /** The connection for AI apps; mcp:changed reports changes. */
+  'mcp:get': ChannelSpec<[], IpcResult<McpInfo>>;
 }
 
 /** Event map: event name -> payload type. */
@@ -288,6 +305,8 @@ export interface IpcEventMap {
   'samples:changed': null;
   'products:changed': null;
   'browser:changed': null;
+  'collect:changed': null;
+  'mcp:changed': null;
   /** AI providers changed. */
   'ai:changed': null;
   'prompts:changed': null;
@@ -440,6 +459,15 @@ export const IPC_CHANNELS = {
   'bookmarks:list': true,
   'bookmarks:save': true,
   'bookmarks:delete': true,
+  'collect:get': true,
+  'collect:start': true,
+  'collect:run': true,
+  'collect:getFetch': true,
+  'collect:fetch': true,
+  'collect:retryFetch': true,
+  'collect:runFetch': true,
+  'collect:bookmarks': true,
+  'mcp:get': true,
 } as const satisfies Record<IpcChannel, true>;
 
 /** Runtime allow-list of events. */
@@ -452,6 +480,8 @@ export const IPC_EVENTS = {
   'samples:changed': true,
   'products:changed': true,
   'browser:changed': true,
+  'collect:changed': true,
+  'mcp:changed': true,
   'assisted:changed': true,
   'ai:changed': true,
   'prompts:changed': true,

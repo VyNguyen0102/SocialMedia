@@ -11,7 +11,12 @@ import { useAccounts } from '../accounts/useAccounts';
 import { call, errorText } from '../ipc';
 import { useLiveData } from '../useLiveData';
 import { BookmarkBar } from './BookmarkBar';
+import { FetchOptions } from './FetchOptions';
+import { FetchPanel } from './FetchPanel';
 import { PostsPanel } from './PostsPanel';
+import { ScanPanel } from './ScanPanel';
+
+type Panel = 'posts' | 'scan' | 'fetch' | 'options' | 'none';
 
 function TabStrip({
   info,
@@ -55,12 +60,12 @@ function TabStrip({
 
 function Toolbar({
   info,
-  showsPosts,
-  onShowPosts,
+  panel,
+  onShow,
 }: {
   info: BrowserInfo;
-  showsPosts: boolean;
-  onShowPosts: (show: boolean) => void;
+  panel: Panel;
+  onShow: (panel: Panel) => void;
 }): React.JSX.Element | null {
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
@@ -118,13 +123,16 @@ function Toolbar({
             spellCheck={false}
           />
         </form>
-        <button
-          className="button"
-          aria-pressed={showsPosts}
-          onClick={() => onShowPosts(!showsPosts)}
-        >
-          {t('browser.posts.show')}
-        </button>
+        {(['posts', 'scan'] as const).map((name) => (
+          <button
+            key={name}
+            className="button"
+            aria-pressed={panel === name}
+            onClick={() => onShow(panel === name ? 'none' : name)}
+          >
+            {t(`browser.${name}.show`)}
+          </button>
+        ))}
         <div className="segmented" role="radiogroup" aria-label={t('browser.layout')}>
           {LAYOUTS.map((layout) => (
             <label key={layout}>
@@ -197,22 +205,52 @@ export function BrowserPage(): React.JSX.Element {
   const accounts = useAccounts()?.accounts;
   const flows = useLiveData('assisted:list', 'assisted:changed');
   const bookmarks = useLiveData('bookmarks:list', 'browser:changed');
-  const [showsPosts, setShowsPosts] = useState(false);
+  const scan = useLiveData('collect:get', 'collect:changed');
+  const [chosen, setPanel] = useState<Panel | null>(null);
+  const fetch = useLiveData('collect:getFetch', 'collect:changed');
+  // What is going on is shown until the user chooses something else.
+  const panel = chosen ?? (fetch ? 'fetch' : scan ? 'scan' : 'none');
+  const [asksRisk, setAsksRisk] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const isFetching = fetch !== null && fetch.status !== 'done';
+
+  const startFetch = async (): Promise<void> => {
+    setAsksRisk(false);
+    setFetchError(null);
+    try {
+      await call('collect:fetch');
+    } catch (err) {
+      setFetchError(errorText(t, err));
+    }
+  };
+  const onFetch = async (): Promise<void> => {
+    setPanel('fetch');
+    if (isFetching) return;
+    if (await window.api.settings.get('collect.riskAccepted')) await startFetch();
+    else setAsksRisk(true);
+  };
   const active = info?.tabs.find(({ accountId }) => accountId === info.active);
 
   return (
     <div className="browser">
-      <AccountsTabs />
-      {info?.tabs.length === 0 && (
-        <div className="empty">
-          <h2>{t('browser.emptyTitle')}</h2>
-          <p className="muted">{t('browser.emptyText')}</p>
-        </div>
-      )}
+      <div className="browser-head">
+        <AccountsTabs />
+        <button className="button primary" onClick={() => void onFetch()}>
+          {t(isFetching ? 'browser.fetch.showProgress' : 'browser.fetch.start')}
+        </button>
+        <button
+          className="button"
+          aria-pressed={panel === 'options'}
+          disabled={isFetching}
+          onClick={() => setPanel(panel === 'options' ? 'none' : 'options')}
+        >
+          {t('browser.fetch.options.show')}
+        </button>
+      </div>
       {info && accounts && info.tabs.length > 0 && (
         <>
           <TabStrip info={info} accounts={accounts} />
-          <Toolbar info={info} showsPosts={showsPosts} onShowPosts={setShowsPosts} />
+          <Toolbar info={info} panel={panel} onShow={setPanel} />
           {active && bookmarks && (
             <BookmarkBar key={active.accountId} tab={active} bookmarks={bookmarks} />
           )}
@@ -233,18 +271,59 @@ export function BrowserPage(): React.JSX.Element {
                 accountName={accounts.find(({ id }) => id === flow.accountId)?.name ?? ''}
               />
             ))}
-          <div className="browser-main">
-            <Panes info={info} accounts={accounts} />
-            {active && showsPosts && (
-              <PostsPanel
-                // Another page starts a new list.
-                key={`${active.accountId} ${cleanAddress(active.url)}`}
-                accountId={active.accountId}
-                onClose={() => setShowsPosts(false)}
-              />
-            )}
-          </div>
         </>
+      )}
+      {info && accounts && (
+        <div className="browser-main">
+          {info.tabs.length > 0 ? (
+            <Panes info={info} accounts={accounts} />
+          ) : (
+            <div className="empty">
+              <h2>{t('browser.emptyTitle')}</h2>
+              <p className="muted">{t('browser.emptyText')}</p>
+            </div>
+          )}
+          {panel === 'fetch' && (
+            <FetchPanel
+              fetch={fetch}
+              accounts={accounts}
+              error={fetchError}
+              asksRisk={asksRisk}
+              onAccept={() => {
+                void window.api.settings.set('collect.riskAccepted', true);
+                void startFetch();
+              }}
+              onClose={() => {
+                setAsksRisk(false);
+                setFetchError(null);
+                setPanel('none');
+              }}
+            />
+          )}
+          {panel === 'options' && bookmarks && (
+            <FetchOptions
+              accounts={accounts}
+              bookmarks={bookmarks}
+              onClose={() => setPanel('none')}
+            />
+          )}
+          {active && panel === 'scan' && (
+            <ScanPanel
+              tab={active}
+              accounts={accounts}
+              scan={scan}
+              onClose={() => setPanel('none')}
+            />
+          )}
+          {active && panel === 'posts' && (
+            <PostsPanel
+              // Another page starts a new list.
+              key={`${active.accountId} ${cleanAddress(active.url)}`}
+              accountId={active.accountId}
+              onClose={() => setPanel('none')}
+            />
+          )}
+        </div>
       )}
     </div>
   );

@@ -51,7 +51,8 @@ import { createAiRegistry } from './ai/registry';
 import { createVideoJobHandlers, createVideoJobs } from './ai/video-jobs';
 import { createAssistedHandlers } from './assisted/handlers';
 import { createPage } from './assisted/page';
-import { createSites, isSiteUrl } from './accounts/sites';
+import { createSites, isLoginUrl, isSiteUrl, isUnfinishedLoginUrl } from './accounts/sites';
+import { pageName } from '../shared/browser/bookmarks';
 import { loadSelectors } from './assisted/selectors';
 import { createAssistedService } from './assisted/service';
 import { autoUpdater } from 'electron-updater';
@@ -61,6 +62,13 @@ import { createBackupHandlers } from './backup/handlers';
 import { createBackupService } from './backup/service';
 import { openWithRestore, type StartResult } from './backup/swap';
 import { createBookmarksRepository } from './browser/bookmarks';
+import { createFetcher } from './collect/fetcher';
+import { createMcpServer } from './mcp/server';
+import { createMcpTools } from './mcp/tools';
+import { createCollectHandlers } from './collect/handlers';
+import type { ScanPage } from './collect/reader';
+import { createCollectRepository } from './collect/repository';
+import { createScanner } from './collect/scanner';
 import { readPagePosts, showWholePost } from './browser/page-posts';
 import { createBrowserHandlers } from './browser/handlers';
 import { createBrowserService } from './browser/service';
@@ -90,7 +98,7 @@ import { createThreadsHandlers } from './threads/handlers';
 import { createImportHandlers } from './import/handlers';
 import { createImportService } from './import/service';
 import { sendEvent } from './ipc/events';
-import { CodedError } from './ipc/result';
+import { CodedError, toIpcResult } from './ipc/result';
 import { createAppHandlers } from './ipc/handlers';
 import { registerIpcHandlers } from './ipc/register';
 import { getOsLocale } from './locale/os-locale';
@@ -236,6 +244,8 @@ async function start(): Promise<void> {
       | 'media:changed'
       | 'posts:changed'
       | 'samples:changed'
+      | 'collect:changed'
+      | 'mcp:changed'
       | 'products:changed'
       | 'browser:changed'
       | 'update:changed'
@@ -409,6 +419,47 @@ async function start(): Promise<void> {
     if (!contents || platform === 'instagram' || !isSiteUrl(site, contents.getURL())) return null;
     return { platform, site, page: createPage(contents) };
   };
+  const testPause = testEnv('SMM_TEST_SCAN_PAUSE_MS');
+  const bookmarks = createBookmarksRepository(getDb);
+  const isLoggedIn = async ({ partition, platform }: Pick<Account, 'partition' | 'platform'>) =>
+    partition !== null &&
+    (await findLoginUser(session.fromPartition(partition), sites[platform])) !== null;
+  const collectDeps = {
+    ...{ repository: createCollectRepository(getDb), samples },
+    pageOf: (accountId: string): ScanPage | null => {
+      const contents = browser.contentsOf(accountId);
+      const opened = accounts.list().some(({ id }) => id === accountId) && postsPageOf(accountId);
+      if (!contents || !opened) return null;
+      const { platform, page, site } = opened;
+      const url = contents.getURL();
+      return {
+        ...{ platform, page, url, title: pageName(contents.getTitle()) },
+        isOwnLink: (link: string) => isSiteUrl(site, link),
+        blocked: isLoginUrl(site, url) || isUnfinishedLoginUrl(site, url),
+        shown: browser.isShown(accountId),
+      };
+    },
+    open: (accountId: string, url: string) => browser.openPage(accountId, url),
+    onChanged: () => notify('collect:changed'),
+    onSaved: () => notify('samples:changed'),
+    logError: (message: string) => logger.warn(message),
+    ...(testPause && { pauseMs: Number(testPause) }),
+  };
+  const scanner = createScanner({ ...collectDeps, isBusy: () => fetcher.isRunning() });
+  const fetcher = createFetcher({
+    ...collectDeps,
+    accounts: () => accounts.list(),
+    bookmarks: () => bookmarks.list(),
+    excluded: () => settings.get('collect.excluded'),
+    hasTab: (accountId) => browser.getInfo().tabs.some((tab) => tab.accountId === accountId),
+    closeTab: (accountId) => browser.close(accountId),
+    isLoggedIn: async (accountId) => {
+      const account = accounts.list().find(({ id }) => id === accountId);
+      return account !== undefined && (await isLoggedIn(account));
+    },
+    isInUse: (accountId) => assisted.list().some((flow) => flow.accountId === accountId),
+    isScanOpen: () => scanner.isOpen(),
+  });
   media.setUsageProvider({
     getUsage: (id) => ({
       ...posts.mediaUsage.getUsage(id),
@@ -492,9 +543,7 @@ async function start(): Promise<void> {
       }
     },
     sites,
-    isLoggedIn: async ({ partition, platform }) =>
-      partition !== null &&
-      (await findLoginUser(session.fromPartition(partition), sites[platform])) !== null,
+    isLoggedIn,
     loadSelectors: (platform) => {
       const suffix = platform === 'facebook' ? '' : `-${platform}`;
       return loadSelectors(
@@ -571,6 +620,37 @@ async function start(): Promise<void> {
     if (key !== 'scheduler.paused') return;
     notify('posts:changed');
     scheduler.tick();
+  });
+
+  const mcp = createMcpServer({
+    userData: app.getPath('userData'),
+    callTool: createMcpTools({
+      ...{ accounts, samples, posts, fetcher },
+      targets: {
+        schedule: (...args) => {
+          const result = targets.schedule(...args);
+          scheduler.tick();
+          return result;
+        },
+        unschedule: (ids) => targets.unschedule(ids),
+      },
+      resultRules: () => settings.get('samples.resultRules'),
+      canSchedule: () => settings.get('mcp.canSchedule'),
+      riskAccepted: () => settings.get('collect.riskAccepted'),
+      showBrowser: () => {
+        openWindow();
+        if (mainWindow) {
+          sendEvent(mainWindow.webContents, 'app:navigate', { path: '/accounts/browser' });
+        }
+      },
+      onSamplesChanged: () => notify('samples:changed'),
+      onPostsChanged: () => notify('posts:changed'),
+    }),
+    onChanged: () => notify('mcp:changed'),
+    logError: (message) => logger.warn(message),
+  });
+  settings.onChange((key) => {
+    if (key === 'mcp.enabled') void mcp.setEnabled(settings.get('mcp.enabled'));
   });
 
   const studio = createImageStudio({
@@ -681,7 +761,7 @@ async function start(): Promise<void> {
       onChanged: notifyAccountsChanged,
     }),
     ...createBrowserHandlers({
-      ...{ browser, bookmarks: createBookmarksRepository(getDb) },
+      ...{ browser, bookmarks },
       readPosts: async (accountId) => {
         const open = postsPageOf(accountId);
         if (!open) return { supported: false, posts: [] };
@@ -701,6 +781,14 @@ async function start(): Promise<void> {
       },
       onChanged: () => notify('browser:changed'),
     }),
+    ...createCollectHandlers(scanner, fetcher),
+    'mcp:get': () =>
+      toIpcResult(() => ({
+        ...{ enabled: settings.get('mcp.enabled'), ...mcp.state() },
+        command: process.execPath,
+        args: [join(__dirname, 'mcp-bridge.js'), app.getPath('userData')],
+        env: { ELECTRON_RUN_AS_NODE: '1' },
+      })),
     ...createFacebookHandlers(facebook, (url) => shell.openExternal(url), notifyAccountsChanged),
     ...createThreadsHandlers(threads, notifyAccountsChanged),
     ...createMediaHandlers(media, videoRules, createImageCropper(media, mediaFolder), () => {
@@ -788,6 +876,8 @@ async function start(): Promise<void> {
       onChanged: () => notify('posts:changed'),
     }),
   });
+  void mcp.setEnabled(settings.get('mcp.enabled'));
+  app.on('will-quit', () => mcp.stop());
   const tray = createTray(settings, mainI18n, openWindow);
   const openMainWindow = (): void => {
     const win = createMainWindow();

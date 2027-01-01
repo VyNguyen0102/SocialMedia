@@ -34,6 +34,10 @@ export interface BrowserService {
   close(accountId: string): void;
   /** Opens the tab, loads the website's first page and returns the tab's contents. */
   openHome(accountId: string): Promise<WebContents>;
+  /** Opens the address in the account's tab. */
+  openPage(accountId: string, url: string): Promise<void>;
+  /** The user can see the account's page. */
+  isShown(accountId: string): boolean;
   /** The open page of an account, or null. */
   contentsOf(accountId: string): WebContents | null;
   setLayout(layout: Layout): void;
@@ -176,6 +180,14 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
     return view;
   };
 
+  const load = async (accountId: string, url: string): Promise<WebContents> => {
+    update(openTab(state, accountId, url));
+    const contents = ensureView(accountId)?.webContents;
+    if (!contents) throw new CodedError('NOT_FOUND', 'Personal account not found');
+    await contents.loadURL(url).catch(() => undefined);
+    return contents;
+  };
+
   const destroyView = (accountId: string): void => {
     const view = views.get(accountId);
     if (!view) return;
@@ -225,12 +237,16 @@ export function createBrowserService(deps: BrowserServiceDeps): BrowserService {
       onClosed(accountId);
     },
     async openHome(accountId) {
-      update(openTab(state, accountId, homeOf(accountId)));
-      const contents = ensureView(accountId)?.webContents;
-      if (!contents) throw new CodedError('NOT_FOUND', 'Personal account not found');
-      await contents.loadURL(homeOf(accountId)).catch(() => undefined);
-      return contents;
+      return load(accountId, homeOf(accountId));
     },
+    async openPage(accountId, url) {
+      await load(accountId, url);
+    },
+    isShown: (accountId) =>
+      window !== null &&
+      window.isVisible() &&
+      !window.isMinimized() &&
+      visible.some((pane) => pane.accountId === accountId),
     contentsOf: (accountId) => views.get(accountId)?.webContents ?? null,
     setLayout: (layout) => update(setLayout(state, layout)),
 

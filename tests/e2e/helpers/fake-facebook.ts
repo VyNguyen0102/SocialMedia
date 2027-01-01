@@ -26,7 +26,12 @@ export async function startFakeFacebook() {
     const cookie = { 'Set-Cookie': 'c_user=1000; Max-Age=86400; Path=/' };
 
     const path = url.pathname.replace(/^\/v\d+\.\d/, '');
-    if (path === '/' && home !== null) {
+    // A page that only members can see.
+    if (path === '/groups/9/') return redirect('/login');
+    if (path === '/groups/2/' && typeof home === 'string') {
+      return html(home.replaceAll('Bài số', 'Tin số'), cookie);
+    }
+    if ((path === '/' || path === '/groups/1/') && home !== null) {
       return typeof home === 'string' ? html(home, cookie) : redirect(home.redirect, cookie);
     }
     if (path === '/login') {

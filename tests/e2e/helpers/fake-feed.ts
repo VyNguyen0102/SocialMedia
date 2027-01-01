@@ -1,3 +1,15 @@
+/** Newer pages have the numbers only in the buttons. */
+const BUTTONS = [
+  ['like', '11K'],
+  ['comment', '113'],
+  ['share', '208'],
+]
+  .map(
+    ([name, count]) =>
+      `<div role="button"><div data-ad-rendering-role="${name}_button"></div><span>${count}</span></div>`,
+  )
+  .join('');
+
 /** A group with three posts. The third appears after scrolling, when the first goes away. */
 export function facebookFeed(origin: string): string {
   const post = (index: number, name: string, message: string, link: string, counts: string) =>
@@ -37,9 +49,41 @@ export function facebookFeed(origin: string): string {
         ] as const),
         ...(['/groups/1/posts/12/', ''] as const),
       )}
-      <div id="later" hidden>${post(3, 'Hoa', '<div dir="auto">Bài nền màu</div>', '/groups/1/posts/13/', '')}</div>
+      <div id="later" hidden>${post(3, 'Hoa', '<div dir="auto">Bài nền màu</div>', '/groups/1/posts/13/', BUTTONS)}</div>
     </div>`;
 }
+
+/** A group that loads 10 posts at a time while scrolling, 30 in all, and repeats one. */
+export const LONG_FEED = `<!doctype html><meta charset="utf-8"><title>Hội Mẹ Bỉm | Facebook</title>
+  <style>.post { min-height: 250px; }</style><div role="feed" id="feed"></div>
+  <script>
+    const order = [...Array(30).keys()];
+    order.splice(20, 0, 3);
+    let next = 0;
+    const button = (name, count) => '<div role="button"><div data-ad-rendering-role="' + name + '_button"></div><span>' + (count || '') + '</span></div>';
+    const add = () => {
+      for (const index of order.slice(next, next + 10)) {
+        const post = document.createElement('div');
+        post.className = 'post';
+        post.setAttribute('aria-posinset', String(index));
+        post.innerHTML = '<h3><a href="/u">Người ' + (index % 4) + '</a></h3><div data-ad-rendering-role="story_message">Bài số ' + index +
+          (index === 29 ? '… <div role="button" style="display: inline" class="more">Xem thêm</div>' : ' hết') + '</div>' +
+          button('like', index * 10) + button('comment', index);
+        document.getElementById('feed').append(post);
+      }
+      next += 10;
+    };
+    add();
+    addEventListener('click', ({ target }) => {
+      if (target.className === 'more') target.parentElement.textContent = 'Bài số 29 và phần còn lại';
+    });
+    let loading = false;
+    addEventListener('scroll', () => {
+      if (loading || innerHeight + scrollY < document.body.scrollHeight - 300) return;
+      loading = true;
+      setTimeout(() => { add(); loading = false; }, 100);
+    });
+  </script>`;
 
 export const THREADS_FEED = `<!doctype html><meta charset="utf-8"><title>Threads</title>
   <div data-pressable-container="true">

@@ -153,7 +153,11 @@
     "WRONG_PASSWORD": "Sai mật khẩu",
     "DISK_FULL": "Không đủ dung lượng ổ đĩa",
     "INVALID_SAMPLE": "Không lưu được bài mẫu này. Hãy kiểm tra các ô.",
-    "INVALID_PRODUCT": "Nhập tên sản phẩm và kiểm tra độ dài các ô."
+    "INVALID_PRODUCT": "Nhập tên sản phẩm và kiểm tra độ dài các ô.",
+    "SCAN_BUSY": "Đang có một lần quét khác. Hãy kết thúc lần quét đó trước.",
+    "PAGE_NOT_SCANNABLE": "Hãy mở một trang, trang cá nhân hoặc nhóm trước. Không quét được Bảng tin.",
+    "INVALID_SCAN": "Nhập số nguyên: từ 1 đến 100 phần trăm và ít nhất 1 bài.",
+    "NOTHING_TO_FETCH": "Chưa có dấu trang nào để đọc. Hãy lưu dấu trang các trang và nhóm cần theo dõi, hoặc xem lại Tùy chọn."
   },
   "accounts": {
     "addFanpage": "Thêm fanpage",
@@ -705,6 +709,108 @@
       "saved": "Đã lưu. Mở xem",
       "noName": "Không rõ người đăng",
       "gone": "Chưa đọc được toàn bộ nội dung. Hãy cuộn lại tới bài này, bấm \"Xem thêm\" trên trang rồi thử lại."
+    },
+    "scan": {
+      "show": "Quét trang này",
+      "title": "Quét trang này",
+      "unsupported": "Hãy mở một trang, trang cá nhân hoặc nhóm trên Facebook hoặc Threads trước. Không quét được Bảng tin.",
+      "percent": "Lưu những bài tốt nhất (% số bài đã đọc)",
+      "percentHint": "Xếp theo tổng lượt thích và bình luận.",
+      "range": "Quét đến đâu",
+      "toEnd": "Đến hết trang",
+      "limited": "Dừng sau một số bài",
+      "max": "Số bài",
+      "start": "Bắt đầu quét",
+      "keepOpen": "Giữ trang này hiện trên màn hình khi quét. Trang lớn có thể mất nhiều thời gian.",
+      "groupOrder": "Nhóm sẽ được mở lại với bài mới nhất trước.",
+      "risk": {
+        "title": "Trước khi quét",
+        "strong": "Tài khoản có thể bị hạn chế hoặc khóa.",
+        "text": "Facebook và Threads không cho thu thập bài tự động khi chưa được phép. Nên dùng tài khoản phụ, không dùng tài khoản quản lý trang chính.",
+        "does": "App chỉ cuộn, đọc và mở \"Xem thêm\". App dừng ngay khi trang yêu cầu đăng nhập hoặc xác minh.",
+        "accept": "Tôi hiểu và chấp nhận rủi ro"
+      },
+      "running": "Đang quét",
+      "paused": "Đã tạm dừng",
+      "stopped": "Đã dừng",
+      "done": "Đã quét xong",
+      "read": "bài đã đọc",
+      "wouldSave": "Sẽ lưu nếu dừng bây giờ",
+      "withoutNumbers": "Không thấy lượt thích hay bình luận",
+      "waiting": "Đang chờ: hãy để trang này hiện trên màn hình để quét tiếp.",
+      "reason": {
+        "user": "Bạn đã tạm dừng.",
+        "login": "Trang yêu cầu đăng nhập hoặc xác minh. Hãy xử lý trên trang rồi quét tiếp. Nếu trang báo bị giới hạn, nên ngừng quét bằng tài khoản này một thời gian.",
+        "moved": "Đang mở một trang khác. Quét tiếp để quay lại trang đang quét.",
+        "error": "Không đọc được trang. Hãy kiểm tra trang rồi quét tiếp.",
+        "interrupted": "App đã đóng trong lúc quét. Các bài đã đọc vẫn còn đây."
+      },
+      "stoppedHint": "Trang chưa được đọc hết.",
+      "pause": "Tạm dừng",
+      "resume": "Quét tiếp",
+      "stop": "Dừng",
+      "save": "Lưu những bài tốt nhất",
+      "saveCount": "Số bài sẽ lưu",
+      "discard": "Bỏ kết quả",
+      "added": "bài mẫu mới",
+      "chosen": "Được chọn",
+      "updated": "Đã có, cập nhật số liệu",
+      "skipped": "Bỏ qua: đã xóa trước đây, hoặc trùng nội dung của người khác",
+      "unsaved": "Chưa lưu: không đọc được toàn bộ nội dung",
+      "unsavedTitle": "Các bài chưa lưu",
+      "noneChosen": "Không thấy bài nào có lượt thích hay bình luận nên chưa lưu bài nào.",
+      "manyWithout": "Nhiều bài không có lượt thích hay bình luận nên xếp hạng có thể sai.",
+      "open": "Xem bài mẫu",
+      "readTotal": "Bài đã đọc"
+    },
+    "fetch": {
+      "title": "Bài mới",
+      "start": "Lấy bài mới",
+      "showProgress": "Xem tiến độ",
+      "running": "Đang lấy bài mới",
+      "paused": "Đã tạm dừng",
+      "done": "Đã lấy xong bài mới",
+      "progress": "Dấu trang {{done}} trên {{total}}",
+      "showPage": "Hiện trang",
+      "retry": "Chạy lại",
+      "reading_other": "Đã đọc {{count}} bài",
+      "readingFirst_other": "Quét lần đầu, đã đọc {{count}} bài",
+      "doneFirst_other": "Quét lần đầu: 20% tốt nhất của {{count}} bài",
+      "doneNew": "Đã lấy hết bài mới",
+      "doneNone": "Không có bài mới",
+      "saved_other": "{{count}} bài mới",
+      "unsaved_other": "{{count}} bài chưa lưu: không đọc được toàn bộ nội dung",
+      "status": {
+        "waiting": "Đang chờ",
+        "running": "Đang đọc",
+        "done": "Xong",
+        "failed": "Chưa xong",
+        "skipped": "Bỏ qua"
+      },
+      "reason": {
+        "login": "Trang yêu cầu đăng nhập hoặc xác minh.",
+        "accountStopped": "Bỏ qua vì tài khoản này cần đăng nhập hoặc xác minh.",
+        "unavailable": "Không thấy bài nào. Trang có thể đã bị xóa, riêng tư hoặc trống, hoặc tab đã mở trang khác.",
+        "error": "Không đọc được trang.",
+        "inUse": "Bạn đang đăng bài bằng tài khoản này.",
+        "stopped": "Đã dừng khi chưa đọc xong. Lần sau app đọc lại từ đầu trang.",
+        "same": "Đã đọc qua một dấu trang khác."
+      },
+      "loginHelp": "Hãy đăng nhập hoặc xác minh trên trang rồi chạy lại. Nếu trang báo bị giới hạn, nên ngừng quét bằng tài khoản này một thời gian.",
+      "left": "Không quét:",
+      "leftInstagram": "{{name}} (app chưa đọc được Instagram)",
+      "leftEmpty": "{{name}} (chưa có dấu trang của trang hoặc nhóm)",
+      "options": {
+        "show": "Tùy chọn",
+        "title": "Tùy chọn lấy bài mới",
+        "hint": "App nhớ lựa chọn này cho các lần sau. Dấu trang mới được chọn sẵn.",
+        "never": "Chưa từng quét: sẽ quét hết và lưu 20% tốt nhất",
+        "last": "Lần gần nhất: {{date}}",
+        "unreadable": "Không đọc được bài từ trang này",
+        "instagram": "App chưa đọc được Instagram",
+        "empty": "Chưa có dấu trang. Hãy mở trang cần theo dõi và lưu dấu trang.",
+        "save": "Lưu lựa chọn"
+      }
     }
   },
   "schedule": {
@@ -1308,6 +1414,64 @@
       "title": "Từ sáo rỗng",
       "hint": "Mỗi dòng một từ hoặc cụm từ",
       "invalid": "Tối đa {{count}} dòng, mỗi dòng không quá {{length}} ký tự."
+    }
+  },
+  "mcp": {
+    "link": "Kết nối AI",
+    "title": "Kết nối Claude với app",
+    "intro": "Claude có thể đọc các bài trong Bài mẫu, tìm trend, viết bài và đưa vào lịch đăng của bạn. Kết nối này dùng MCP, chuẩn để ứng dụng AI làm việc với chương trình khác.",
+    "stepOn": "1. Bật kết nối",
+    "enable": "Cho ứng dụng AI trên máy này dùng app",
+    "allowSchedule": "Cho phép lên lịch đăng bài",
+    "scheduleHint": "Bài đã lên lịch sẽ được đăng đúng giờ mà không hỏi lại. Giờ đăng luôn cách lúc lên lịch ít nhất 15 phút, và bạn có thể sửa trong Lịch. Nếu tắt mục này, AI chỉ tạo được bản nháp.",
+    "off": "Kết nối đang tắt.",
+    "noCall": "Kết nối đang bật. Chưa có ứng dụng AI nào dùng từ lúc mở app.",
+    "lastCall": "Dùng lần cuối lúc {{time}}: {{tool}}",
+    "error": "Không mở được kết nối: {{error}}",
+    "stepClient": "2. Thêm app vào Claude",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "copySetup": "Sao chép cấu hình",
+    "copyExample": "Sao chép: {{title}}",
+    "desktop": {
+      "name": "Claude Desktop",
+      "one": "Trong Claude, mở Settings > Developer rồi bấm Edit Config.",
+      "two": "Dán nội dung bên dưới vào file claude_desktop_config.json rồi lưu. Nếu file đã có mcpServers, chỉ thêm phần social-media-manager vào đó.",
+      "three": "Thoát hẳn Claude rồi mở lại."
+    },
+    "code": {
+      "name": "Claude Code",
+      "one": "Mở terminal trên máy đã cài Claude Code.",
+      "two": "Dán lệnh bên dưới rồi nhấn Enter.",
+      "three": "Chạy claude và gõ /mcp để kiểm tra social-media-manager đã kết nối."
+    },
+    "stepAsk": "3. Ra yêu cầu cho Claude",
+    "askHint": "Sao chép một ví dụ rồi sửa theo ý bạn.",
+    "examples": {
+      "trends": {
+        "title": "Phân tích trend mới nhất",
+        "text": "Dùng social-media-manager lấy các bài mới. Khi lấy xong, phân tích các bài trong 7 ngày qua: chủ đề, câu mở đầu và dạng bài nào được nhiều lượt thích và bình luận nhất? Cho tôi 5 trend mạnh nhất, mỗi trend kèm bài ví dụ và số liệu."
+      },
+      "series": {
+        "title": "Viết một loạt bài",
+        "text": "Đọc các bài mới tốt nhất trong social-media-manager. Viết 10 bài mới của riêng mình theo các trend đó, không sao chép. Cho tôi xem trước, rồi lưu vào Bài mẫu."
+      },
+      "plan": {
+        "title": "Lên kế hoạch và lịch đăng",
+        "text": "Xem các tài khoản và các bài đã lên lịch trong social-media-manager. Đề xuất kế hoạch đăng bài 7 ngày tới dạng bảng gồm ngày, giờ, tài khoản và chủ đề. Khi tôi đồng ý thì tạo bài và lên lịch."
+      },
+      "all": {
+        "title": "Làm trọn quy trình",
+        "text": "Dùng social-media-manager: lấy các bài mới, phân tích trend mới nhất, viết 7 bài cho tuần tới dựa trên các trend đó, lưu vào Bài mẫu và tạo bản nháp. Sau đó đề xuất lịch đăng và chờ tôi đồng ý rồi mới lên lịch."
+      }
+    },
+    "goodToKnow": "Cần biết",
+    "notes": {
+      "open": "App phải đang mở khi Claude sử dụng.",
+      "data": "Các bài mà Claude đọc sẽ được gửi đến dịch vụ AI bạn đang dùng.",
+      "samples": "Bài mẫu do AI viết được gắn nhãn AI để không lẫn với bài thật.",
+      "visible": "Khi lấy bài mới, trình duyệt của app sẽ mở và phải hiện trên màn hình đến khi xong. Trước đó, bạn cần tự bấm \"Lấy bài mới\" trong app một lần.",
+      "manual": "Bài của tài khoản cá nhân không tự đăng. App sẽ nhắc bạn khi đến giờ."
     }
   }
 }

@@ -154,7 +154,11 @@
     "WRONG_PASSWORD": "Wrong password",
     "DISK_FULL": "Not enough free disk space",
     "INVALID_SAMPLE": "This sample cannot be saved. Check its fields.",
-    "INVALID_PRODUCT": "Enter a product name and check the lengths."
+    "INVALID_PRODUCT": "Enter a product name and check the lengths.",
+    "SCAN_BUSY": "Another scan is open. Finish it first.",
+    "PAGE_NOT_SCANNABLE": "Open a page, profile or group first. The news feed cannot be scanned.",
+    "INVALID_SCAN": "Enter whole numbers: 1 to 100 percent, and at least 1 post.",
+    "NOTHING_TO_FETCH": "No bookmark to read. Bookmark the pages and groups to follow, or check the options."
   },
   "accounts": {
     "addFanpage": "Add fanpage",
@@ -719,6 +723,113 @@
       "saved": "Saved. Open",
       "noName": "Unknown author",
       "gone": "The whole text could not be read. Scroll back to this post, click \"See more\" on the page and try again."
+    },
+    "scan": {
+      "show": "Scan this page",
+      "title": "Scan this page",
+      "unsupported": "Open a page, profile or group on Facebook or Threads first. The news feed cannot be scanned.",
+      "percent": "Save the best posts (% of all posts read)",
+      "percentHint": "Ranked by likes and comments together.",
+      "range": "How far",
+      "toEnd": "To the end of the page",
+      "limited": "Stop after a number of posts",
+      "max": "Number of posts",
+      "start": "Start scan",
+      "keepOpen": "Keep this page on the screen while it is scanned. A large page can take a long time.",
+      "groupOrder": "The group is opened again with its newest posts first.",
+      "risk": {
+        "title": "Before you scan",
+        "strong": "Your account can be restricted or blocked.",
+        "text": "Facebook and Threads do not allow posts to be collected automatically without permission. Use a second account, not the one that manages your main page.",
+        "does": "The app only scrolls, reads and opens \"See more\". It stops as soon as the website asks for a login or a check.",
+        "accept": "I understand and accept the risk"
+      },
+      "running": "Scanning",
+      "paused": "Paused",
+      "stopped": "Stopped",
+      "done": "Scan finished",
+      "read": "posts read",
+      "wouldSave": "Would be saved now",
+      "withoutNumbers": "No likes or comments found",
+      "waiting": "Waiting: show this page on the screen to go on.",
+      "reason": {
+        "user": "You paused the scan.",
+        "login": "The website asks for a login or a check. Do it on the page, then go on. If it reports a limit, stop scanning with this account for a while.",
+        "moved": "Another page is open. Go on to return to the scanned page.",
+        "error": "The page could not be read. Check it, then go on.",
+        "interrupted": "The app was closed during this scan. The posts that were read are still here."
+      },
+      "stoppedHint": "The page was not read to its end.",
+      "pause": "Pause",
+      "resume": "Go on",
+      "stop": "Stop",
+      "save": "Save the best posts",
+      "saveCount": "Posts to save",
+      "discard": "Discard",
+      "added": "new samples",
+      "chosen": "Chosen",
+      "updated": "Already saved, numbers updated",
+      "skipped": "Skipped: deleted before, or same text from someone else",
+      "unsaved": "Not saved: whole text not readable",
+      "unsavedTitle": "Posts that were not saved",
+      "noneChosen": "No post with likes or comments was found, so nothing was saved.",
+      "manyWithout": "Many posts show no likes or comments, so the ranking may be wrong.",
+      "open": "Show samples",
+      "readTotal": "Posts read"
+    },
+    "fetch": {
+      "title": "New posts",
+      "start": "Get new posts",
+      "showProgress": "Show progress",
+      "running": "Getting new posts",
+      "paused": "Paused",
+      "done": "New posts saved",
+      "progress": "Bookmark {{done}} of {{total}}",
+      "showPage": "Show page",
+      "retry": "Run again",
+      "reading_one": "{{count}} post read",
+      "reading_other": "{{count}} posts read",
+      "readingFirst_one": "First scan, {{count}} post read",
+      "readingFirst_other": "First scan, {{count}} posts read",
+      "doneFirst_one": "First scan: best 20% of {{count}} post",
+      "doneFirst_other": "First scan: best 20% of {{count}} posts",
+      "doneNew": "All new posts read",
+      "doneNone": "No new posts",
+      "saved_one": "{{count}} new",
+      "saved_other": "{{count}} new",
+      "unsaved_one": "{{count}} post was not saved: whole text not readable",
+      "unsaved_other": "{{count}} posts were not saved: whole text not readable",
+      "status": {
+        "waiting": "Waiting",
+        "running": "Reading",
+        "done": "Done",
+        "failed": "Not finished",
+        "skipped": "Skipped"
+      },
+      "reason": {
+        "login": "The website asks for a login or a check.",
+        "accountStopped": "Skipped, because this account needs a login or a check.",
+        "unavailable": "No posts found. The page may be gone, private or empty, or another page was opened in its tab.",
+        "error": "The page could not be read.",
+        "inUse": "You are posting with this account.",
+        "stopped": "Stopped before the page was finished. It is read from the top next time.",
+        "same": "Already read with another bookmark."
+      },
+      "loginHelp": "Log in or finish the check on the page, then run again. If the website reports a limit, stop reading with this account for a while.",
+      "left": "Not read:",
+      "leftInstagram": "{{name}} (Instagram cannot be read yet)",
+      "leftEmpty": "{{name}} (no bookmark of a page or group)",
+      "options": {
+        "show": "Options",
+        "title": "Options for new posts",
+        "hint": "The choice is kept for the next times. New bookmarks are included.",
+        "never": "Never read: reads the whole page and saves the best 20%",
+        "last": "Last read: {{date}}",
+        "unreadable": "Posts cannot be read from this page",
+        "instagram": "Instagram cannot be read yet",
+        "empty": "No bookmark yet. Open a page to follow and bookmark it.",
+        "save": "Save choice"
+      }
     }
   },
   "schedule": {
@@ -1336,6 +1447,64 @@
       "title": "Worn-out words",
       "hint": "One word or phrase per line",
       "invalid": "Use at most {{count}} lines of up to {{length}} characters."
+    }
+  },
+  "mcp": {
+    "link": "Connect AI",
+    "title": "Connect Claude to this app",
+    "intro": "Claude can read the posts in your sample library, find trends, write posts and put them on your schedule. It uses MCP, the connection that AI apps have for other programs.",
+    "stepOn": "1. Switch the connection on",
+    "enable": "Let AI apps on this computer use this app",
+    "allowSchedule": "Let them schedule posts",
+    "scheduleHint": "Scheduled posts are published at their time without asking you again. New ones are at least 15 minutes ahead, and you can change them in the calendar. Without this, AI apps can only make drafts.",
+    "off": "The connection is off.",
+    "noCall": "The connection is on. No AI app has used it since this app was opened.",
+    "lastCall": "Last used at {{time}}: {{tool}}",
+    "error": "The connection could not be opened: {{error}}",
+    "stepClient": "2. Add the app to Claude",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copySetup": "Copy setup",
+    "copyExample": "Copy: {{title}}",
+    "desktop": {
+      "name": "Claude Desktop",
+      "one": "In Claude, open Settings > Developer and click Edit Config.",
+      "two": "Put the text below into the file claude_desktop_config.json and save it. If the file already has mcpServers, add only the social-media-manager part there.",
+      "three": "Quit Claude completely and open it again."
+    },
+    "code": {
+      "name": "Claude Code",
+      "one": "Open a terminal where Claude Code is installed.",
+      "two": "Paste the command below and press Enter.",
+      "three": "Start claude and type /mcp to check that social-media-manager is connected."
+    },
+    "stepAsk": "3. Ask Claude",
+    "askHint": "Copy an example and change it as you like.",
+    "examples": {
+      "trends": {
+        "title": "Find the latest trends",
+        "text": "Use social-media-manager to get the new posts. When that is done, analyze the posts of the last 7 days: which topics, openings and formats get the most likes and comments? Give me the 5 strongest trends, each with example posts and their numbers."
+      },
+      "series": {
+        "title": "Write a series of posts",
+        "text": "Read the best new posts in social-media-manager. Write 10 new posts of our own that follow those trends, without copying. Show them to me first, then save them as samples."
+      },
+      "plan": {
+        "title": "Plan and schedule",
+        "text": "Look at my accounts and the posts that are already scheduled in social-media-manager. Propose a posting plan for the next 7 days as a table with day, time, account and topic. After I agree, create the posts and schedule them."
+      },
+      "all": {
+        "title": "All in one",
+        "text": "Use social-media-manager: get the new posts, analyze the newest trends, write 7 posts for next week based on them, and save them as samples and as drafts. Then propose a schedule and wait for my OK before you schedule anything."
+      }
+    },
+    "goodToKnow": "Good to know",
+    "notes": {
+      "open": "This app has to be open while Claude uses it.",
+      "data": "The posts that Claude reads are sent to the AI service that you use.",
+      "samples": "Samples that an AI wrote get the tag AI, so that they are not mixed up with real posts.",
+      "visible": "Getting new posts opens the browser of this app. It has to stay visible until it is done. Click \"Get new posts\" there once yourself first.",
+      "manual": "Posts of personal accounts are not published automatically. The app reminds you at their time."
     }
   }
 }

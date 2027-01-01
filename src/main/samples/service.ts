@@ -22,6 +22,7 @@ import { CodedError } from '../ipc/result';
 export interface SamplesService {
   /** Newest first. */
   list(): Sample[];
+  get(id: string): Sample;
   /**
    * Saves nothing if another sample has the same text. With merge, a new sample then
    * updates that one: what the input leaves empty stays, tags and images are added.
@@ -48,7 +49,9 @@ type SampleRow = Omit<Sample, 'favorite' | 'tags' | 'images' | 'metrics' | 'anal
 };
 type MetricsRow = NonNullable<Sample['metrics']>;
 
-const hashOf = (text: string): string => createHash('sha256').update(textKey(text)).digest('hex');
+/** Same for texts that only differ in spaces or upper case. */
+export const hashOf = (text: string): string =>
+  createHash('sha256').update(textKey(text)).digest('hex');
 
 function groupBy<T extends { sampleId: string }>(rows: T[]): Map<string, Omit<T, 'sampleId'>[]> {
   const groups = new Map<string, Omit<T, 'sampleId'>[]>();
@@ -217,6 +220,7 @@ export function createSamplesService(
 
   return {
     list: () => load(null),
+    get,
     findSame,
     transaction: (run) => getDb().transaction(run)(),
 

@@ -22,7 +22,7 @@ Ba nguyên tắc cho mọi bước:
 | Tìm mẫu theo nhãn, từ khóa, số liệu, độ mới | Tìm theo vector (cần thêm một mô hình AI) |
 | Chạy trên máy người dùng, SQLite sẵn có | Máy chủ, PostgreSQL, Redis |
 
-Không tự động quét bài của kênh người khác.
+~~Không tự động quét bài của kênh người khác.~~ Đã thay đổi ngày 2027-01-01, xem [AUTO-COLLECT-PLAN.md](AUTO-COLLECT-PLAN.md).
 
 ## Các bước
 

@@ -46,6 +46,10 @@ export type IpcErrorCode =
   | 'BACKUP_BUSY'
   | 'WRONG_PASSWORD'
   | 'DISK_FULL'
+  | 'SCAN_BUSY'
+  | 'PAGE_NOT_SCANNABLE'
+  | 'INVALID_SCAN'
+  | 'NOTHING_TO_FETCH'
   | 'INTERNAL_ERROR';
 
 export type IpcResult<T> =
